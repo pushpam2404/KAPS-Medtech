@@ -6,7 +6,6 @@ export default defineConfig({
   env: cloudflare.env,
   ignorePatterns: cloudflare.ignorePatterns,
   rules: {
-    'unicorn/prefer-string-replace-all': 'off',
     'unicorn/prefer-top-level-await': 'off',
   },
   overrides: [

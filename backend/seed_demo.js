@@ -68,7 +68,7 @@ function samplePng(bars) {
 
 /** A one-page PDF with a line of text, as a data URL. */
 function samplePdf(text) {
-    const stream = `BT /F1 14 Tf 40 100 Td (${text.replace(/[()\\]/g, '')}) Tj ET`;
+    const stream = `BT /F1 14 Tf 40 100 Td (${text.replaceAll(/[()\\]/g, '')}) Tj ET`;
     const objects = [
         '<< /Type /Catalog /Pages 2 0 R >>',
         '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',

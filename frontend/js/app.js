@@ -21,7 +21,7 @@ const App = {
     },
 
     // Escape text before it goes into an innerHTML template.
-    esc: (value) => String(value ?? '').replace(/[&<>"']/g, (c) => (
+    esc: (value) => String(value ?? '').replaceAll(/[&<>"']/g, (c) => (
         { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
     )),
 
@@ -156,7 +156,7 @@ const App = {
     checkAuth(allowed) {
         let expired;
         try {
-            const payload = JSON.parse(atob(App.state.token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+            const payload = JSON.parse(atob(App.state.token.split('.')[1].replaceAll('-', '+').replaceAll('_', '/')));
             expired = payload.exp * 1000 < Date.now();
         } catch {
             expired = true;

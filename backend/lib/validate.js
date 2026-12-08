@@ -57,7 +57,7 @@ function isValidAttachment(v) {
 
 /** Escape LIKE wildcards so user text is matched literally. */
 function likePattern(text) {
-    return `%${text.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+    return `%${text.replaceAll(/[\\%_]/g, (c) => `\\${c}`)}%`;
 }
 
 module.exports = {

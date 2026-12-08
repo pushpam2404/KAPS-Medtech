@@ -15,7 +15,7 @@ const HOSTED = /neon\.tech|supabase\.(co|com)/;
 
 function resolveSsl(connectionString = '', env = process.env) {
     const urlMode = (connectionString.match(/[?&]sslmode=([^&]*)/) || [])[1];
-    const cleaned = connectionString.replace(/([?&])(sslmode|uselibpqcompat)=[^&]*&?/g, '$1').replace(/[?&]$/, '');
+    const cleaned = connectionString.replaceAll(/([?&])(sslmode|uselibpqcompat)=[^&]*&?/g, '$1').replace(/[?&]$/, '');
 
     let mode = (env.DATABASE_SSL || '').toLowerCase();
     if (!['verify', 'relaxed', 'off'].includes(mode)) { mode = ''; }
