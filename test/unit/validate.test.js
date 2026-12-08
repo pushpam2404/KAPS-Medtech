@@ -32,7 +32,7 @@ test('ids', () => {
 test('dates must be real calendar days', () => {
     assert.equal(toDate('2026-02-28'), '2026-02-28');
     assert.equal(toDate('2028-02-29'), '2028-02-29');
-    for (const v of ['2026-02-30', '2026-13-01', '2026-1-1', 'tomorrow', '', null, 20260101]) {
+    for (const v of ['2026-02-30', '2026-13-01', '2026-1-1', 'tomorrow', '', null, 20_260_101]) {
         assert.equal(toDate(v), null, String(v));
     }
 });

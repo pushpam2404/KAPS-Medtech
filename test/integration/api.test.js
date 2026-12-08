@@ -164,7 +164,7 @@ test('booking rules', async () => {
     });
 
     assert.equal((await book({ doctor_id: 'x' })).status, 400);
-    assert.equal((await book({ doctor_id: 999999 })).status, 400);
+    assert.equal((await book({ doctor_id: 999_999 })).status, 400);
     assert.equal((await book({ time: '10:17' })).status, 400);
     assert.equal((await book({ time: '18:00' })).status, 400, 'outside working hours');
     assert.equal((await book({ date: day(-5) })).status, 400);

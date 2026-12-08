@@ -22,13 +22,13 @@ const read = (file) => fs.readFileSync(path.join(__dirname, file), 'utf8');
 // ---------- Sample report files, generated so the repo needs no binaries ----------
 
 function crc32(buf) {
-    let c, crc = 0xffffffff;
+    let c, crc = 0xff_ff_ff_ff;
     for (const byte of buf) {
         c = (crc ^ byte) & 0xff;
-        for (let k = 0; k < 8; k++) { c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; }
+        for (let k = 0; k < 8; k++) { c = c & 1 ? 0xed_b8_83_20 ^ (c >>> 1) : c >>> 1; }
         crc = (crc >>> 8) ^ c;
     }
-    return (crc ^ 0xffffffff) >>> 0;
+    return (crc ^ 0xff_ff_ff_ff) >>> 0;
 }
 
 function pngChunk(type, data) {
