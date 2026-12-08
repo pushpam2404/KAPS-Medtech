@@ -40,7 +40,7 @@ const App = {
         const d = [...days].sort((a, b) => a - b);
         if (d.length === 7) { return 'Every day'; }
         const consecutive = d.length > 2 && d.every((n, i) => i === 0 || n === d[i - 1] + 1);
-        return consecutive ? `${names[d[0] - 1]} to ${names[d[d.length - 1] - 1]}` : d.map((n) => names[n - 1]).join(', ');
+        return consecutive ? `${names[d[0] - 1]} to ${names[d.at(-1) - 1]}` : d.map((n) => names[n - 1]).join(', ');
     },
 
     todayISO() {

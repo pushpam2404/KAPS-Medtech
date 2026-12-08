@@ -9,7 +9,7 @@ function rateLimiter({ windowMs, max, message }) {
     const sweep = setInterval(() => {
         const cutoff = Date.now() - windowMs;
         for (const [ip, times] of hits) {
-            if (times[times.length - 1] <= cutoff) { hits.delete(ip); }
+            if (times.at(-1) <= cutoff) { hits.delete(ip); }
         }
     }, windowMs);
     sweep.unref();
