@@ -16,7 +16,7 @@ const PLACEHOLDER_HASH = '$2b$10$nQZ/VD/PwBWWm4M0sHPsIeeQhwc2z16beXeJ6dgq/CG3UkD
 
 function codeMatches(given) {
     const expected = process.env.DOCTOR_SIGNUP_CODE;
-    if (!expected || typeof given !== 'string') return false;
+    if (!expected || typeof given !== 'string') {return false;}
     const a = crypto.createHash('sha256').update(given).digest();
     const b = crypto.createHash('sha256').update(expected).digest();
     return crypto.timingSafeEqual(a, b);
@@ -54,7 +54,7 @@ router.post('/signup', async (req, res) => {
             return res.status(400).json({ error: 'Choose a valid department' });
         }
         specialty = optionalText(body.specialty, 100);
-        if (specialty === null) return res.status(400).json({ error: 'Specialty is too long' });
+        if (specialty === null) {return res.status(400).json({ error: 'Specialty is too long' });}
         department = body.department;
     }
 
@@ -77,7 +77,7 @@ router.post('/signup', async (req, res) => {
         res.status(201).json({ message: 'User registered successfully' });
     } catch (err) {
         await client.query('ROLLBACK');
-        if (err.code === '23505') return res.status(409).json({ error: 'Email already exists' });
+        if (err.code === '23505') {return res.status(409).json({ error: 'Email already exists' });}
         throw err;
     } finally {
         client.release();
@@ -96,7 +96,7 @@ router.post('/login', async (req, res) => {
     ]);
     const user = rows[0];
     const match = await bcrypt.compare(password, user ? user.password_hash : PLACEHOLDER_HASH);
-    if (!user || !match) return res.status(401).json({ error: 'Invalid email or password' });
+    if (!user || !match) {return res.status(401).json({ error: 'Invalid email or password' });}
 
     const token = jwt.sign({ id: user.id, role: user.role, name: user.name }, process.env.JWT_SECRET, {
         algorithm: 'HS256',

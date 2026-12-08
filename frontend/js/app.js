@@ -33,7 +33,7 @@ const App = {
 
     // Dates from the API are plain YYYY-MM-DD; format them without a timezone shift.
     formatDate(iso) {
-        if (!iso) return '';
+        if (!iso) {return '';}
         const [y, m, d] = String(iso).slice(0, 10).split('-').map(Number);
         return new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
     },
@@ -42,7 +42,7 @@ const App = {
     formatDays(days) {
         const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
         const d = [...days].sort((a, b) => a - b);
-        if (d.length === 7) return 'Every day';
+        if (d.length === 7) {return 'Every day';}
         const consecutive = d.length > 2 && d.every((n, i) => i === 0 || n === d[i - 1] + 1);
         return consecutive ? `${names[d[0] - 1]} to ${names[d[d.length - 1] - 1]}` : d.map((n) => names[n - 1]).join(', ');
     },
@@ -57,12 +57,12 @@ const App = {
             el.insertAdjacentHTML('afterbegin', App.icon(el.dataset.icon));
         });
         const logout = document.getElementById('logoutBtn');
-        if (logout) logout.addEventListener('click', App.logout);
+        if (logout) {logout.addEventListener('click', App.logout);}
     },
 
     async api(endpoint, method = 'GET', body = null) {
         const headers = { 'Content-Type': 'application/json' };
-        if (App.state.token) headers.Authorization = `Bearer ${App.state.token}`;
+        if (App.state.token) {headers.Authorization = `Bearer ${App.state.token}`;}
 
         let res;
         try {
@@ -81,7 +81,7 @@ const App = {
             App.logout();
             throw { error: 'Session expired' };
         }
-        if (!res.ok) throw { ...(data || { error: `Request failed (${res.status})` }), status: res.status };
+        if (!res.ok) {throw { ...(data || { error: `Request failed (${res.status})` }), status: res.status };}
         return data;
     },
 
@@ -97,7 +97,7 @@ const App = {
 
     showToast(message, type = 'info') {
         const region = document.getElementById('toast-region');
-        if (!region) return;
+        if (!region) {return;}
         const toast = document.createElement('div');
         toast.className = `toast toast-${type}`;
         toast.textContent = message;
@@ -136,7 +136,7 @@ const App = {
 
     // Close a <dialog> when its backdrop is clicked.
     closeOnBackdrop(dlg) {
-        dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+        dlg.addEventListener('click', (e) => { if (e.target === dlg) {dlg.close();} });
     },
 
     login(token, role, user) {

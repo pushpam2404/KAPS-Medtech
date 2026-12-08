@@ -7,7 +7,7 @@ const {
 test('emails', () => {
     assert.ok(isEmail('a@b.co'));
     assert.ok(isEmail('  a@b.co '));
-    for (const v of ['a@b', 'a b@c.d', '', null, 5, {}, `${'x'.repeat(100)}@b.co`]) assert.equal(isEmail(v), false);
+    for (const v of ['a@b', 'a b@c.d', '', null, 5, {}, `${'x'.repeat(100)}@b.co`]) {assert.equal(isEmail(v), false);}
 });
 
 test('required and optional text', () => {
@@ -51,7 +51,7 @@ test('attachments: images and PDF as base64 data URLs only', () => {
         'data:image/png,notbase64',
         5,
         `data:image/png;base64,${'A'.repeat(3_000_000)}`,
-    ]) assert.equal(isValidAttachment(v), false, String(v).slice(0, 40));
+    ]) {assert.equal(isValidAttachment(v), false, String(v).slice(0, 40));}
 });
 
 test('LIKE wildcards are escaped', () => {

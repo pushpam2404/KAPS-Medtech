@@ -12,7 +12,7 @@ async function getDoctorDay(doctorId, date) {
          FROM Doctors WHERE id = $1`,
         [doctorId]
     );
-    if (!doc.rows.length) return null;
+    if (!doc.rows.length) {return null;}
     const { start, end, working_days: workingDays } = doc.rows[0];
 
     const [off, booked] = await Promise.all([

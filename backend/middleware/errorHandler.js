@@ -2,7 +2,7 @@
 function errorHandler(err, req, res, _next) {
     const status = err.status || err.statusCode || 500;
     console.error(`[error] ${req.method} ${req.path}: ${err.message}`);
-    if (status === 500 && process.env.NODE_ENV !== 'production') console.error(err.stack);
+    if (status === 500 && process.env.NODE_ENV !== 'production') {console.error(err.stack);}
 
     // Client errors raised by body-parser (bad JSON, too large) are safe to echo as 400/413.
     const message = status === 413 ? 'Request too large'

@@ -1,7 +1,7 @@
 // Doctor dashboard: the booked queue and the treatment form.
 
 document.addEventListener('DOMContentLoaded', () => {
-    if (!App.checkAuth(['doctor'])) return;
+    if (!App.checkAuth(['doctor'])) {return;}
 
     const $ = (id) => document.getElementById(id);
     const { esc, icon, formatDate } = App;
@@ -26,7 +26,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const byDay = new Map();
         for (const a of data) {
-            if (!byDay.has(a.appointment_date)) byDay.set(a.appointment_date, []);
+            if (!byDay.has(a.appointment_date)) {byDay.set(a.appointment_date, []);}
             byDay.get(a.appointment_date).push(a);
         }
 
@@ -53,15 +53,15 @@ document.addEventListener('DOMContentLoaded', () => {
     $('appointments-list').addEventListener('click', (e) => {
         const start = e.target.closest('.start-btn');
         const cancel = e.target.closest('.cancel-btn');
-        if (start) startTreatment(Number(start.dataset.aptId), Number(start.dataset.patientId), start.dataset.patientName, start);
-        if (cancel) cancelAppointment(Number(cancel.dataset.aptId), cancel.dataset.patientName);
+        if (start) {startTreatment(Number(start.dataset.aptId), Number(start.dataset.patientId), start.dataset.patientName, start);}
+        if (cancel) {cancelAppointment(Number(cancel.dataset.aptId), cancel.dataset.patientName);}
     });
 
     async function cancelAppointment(id, patient) {
         const ok = await App.confirm(`Cancel the appointment with ${patient}? They will need to book again.`, {
             confirmLabel: 'Cancel appointment', danger: true,
         });
-        if (!ok) return;
+        if (!ok) {return;}
         try {
             await App.api('/doctor/cancel', 'POST', { appointment_id: id });
             App.showToast('Appointment cancelled.', 'success');
@@ -91,7 +91,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <button type="button" class="icon-btn med-remove" aria-label="Remove medicine ${n}"></button>`;
         row.querySelector('.med-remove').insertAdjacentHTML('afterbegin', icon('x'));
         row.querySelector('.med-remove').addEventListener('click', () => {
-            if ($('med-rows').children.length > 1) row.remove();
+            if ($('med-rows').children.length > 1) {row.remove();}
         });
         $('med-rows').appendChild(row);
     }
@@ -102,7 +102,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function startTreatment(aptId, patientId, patientName, opener) {
         const data = await App.load(`/doctor/patient/${patientId}`);
-        if (!data) return;
+        if (!data) {return;}
 
         $('apt-id').value = aptId;
         $('p-name').textContent = patientName;
@@ -139,7 +139,7 @@ document.addEventListener('DOMContentLoaded', () => {
         el.textContent = message;
         el.hidden = false;
         if (field) { field.setAttribute('aria-invalid', 'true'); field.focus(); }
-        else el.scrollIntoView({ block: 'nearest' });
+        else {el.scrollIntoView({ block: 'nearest' });}
     }
 
     $('treatment-form').addEventListener('submit', async (e) => {
@@ -148,12 +148,12 @@ document.addEventListener('DOMContentLoaded', () => {
         $('diagnosis').removeAttribute('aria-invalid');
 
         const diagnosis = $('diagnosis').value.trim();
-        if (!diagnosis) return formError('Enter a diagnosis.', $('diagnosis'));
+        if (!diagnosis) {return formError('Enter a diagnosis.', $('diagnosis'));}
 
         let attached = null;
         const file = $('attached-reports').files[0];
         if (file) {
-            if (file.size > MAX_FILE) return formError('That file is over 2 MB. Choose a smaller one.', $('attached-reports'));
+            if (file.size > MAX_FILE) {return formError('That file is over 2 MB. Choose a smaller one.', $('attached-reports'));}
             try { attached = await toDataUrl(file); } catch { return formError('The file could not be read.', $('attached-reports')); }
         }
 
@@ -204,7 +204,7 @@ document.addEventListener('DOMContentLoaded', () => {
             t.tabIndex = n === i ? 0 : -1;
             panels[n].hidden = n !== i;
         });
-        if (focus) tabs[i].focus();
+        if (focus) {tabs[i].focus();}
         if (i === 1 && !scheduleLoaded) { scheduleLoaded = true; loadSchedule(); }
     }
     tabs.forEach((t, i) => {
@@ -249,7 +249,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function loadSchedule() {
         const a = await App.load('/doctor/availability');
-        if (a) renderSchedule(a);
+        if (a) {renderSchedule(a);}
         $('off-start').min = App.todayISO();
         $('off-end').min = App.todayISO();
     }
@@ -258,10 +258,10 @@ document.addEventListener('DOMContentLoaded', () => {
         e.preventDefault();
         setError('hours-error');
         const days = [...document.querySelectorAll('#hours-form input[name="day"]:checked')].map((b) => Number(b.value));
-        if (!days.length) return setError('hours-error', 'Choose at least one working day.');
+        if (!days.length) {return setError('hours-error', 'Choose at least one working day.');}
         const start = $('hours-start').value;
         const end = $('hours-end').value;
-        if (end <= start) return setError('hours-error', 'The last slot must end after the first one starts.');
+        if (end <= start) {return setError('hours-error', 'The last slot must end after the first one starts.');}
 
         const btn = e.target.querySelector('[type="submit"]');
         btn.disabled = true;
@@ -282,9 +282,9 @@ document.addEventListener('DOMContentLoaded', () => {
         e.preventDefault();
         setError('days-off-error');
         const start = $('off-start').value;
-        if (!start) return setError('days-off-error', 'Choose the first day off.');
+        if (!start) {return setError('days-off-error', 'Choose the first day off.');}
         const end = $('off-end').value || start;
-        if (end < start) return setError('days-off-error', 'The last day cannot be before the first.');
+        if (end < start) {return setError('days-off-error', 'The last day cannot be before the first.');}
         try {
             const r = await App.api('/doctor/days-off', 'POST', { start_date: start, end_date: end, reason: $('off-reason').value });
             e.target.reset();
@@ -299,7 +299,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     $('days-off-list').addEventListener('click', async (e) => {
         const btn = e.target.closest('.off-remove');
-        if (!btn) return;
+        if (!btn) {return;}
         try {
             await App.api(`/doctor/days-off/${btn.dataset.id}`, 'DELETE');
             renderSchedule(await App.api('/doctor/availability'));

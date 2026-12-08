@@ -41,20 +41,20 @@ router.get('/doctors', authenticateToken, async (req, res) => {
 router.get('/slots', authenticateToken, async (req, res) => {
     const doctorId = toId(req.query.doctor_id);
     const date = toDate(req.query.date);
-    if (!doctorId || !date) return res.status(400).json({ error: 'A valid doctor_id and date (YYYY-MM-DD) are required' });
+    if (!doctorId || !date) {return res.status(400).json({ error: 'A valid doctor_id and date (YYYY-MM-DD) are required' });}
 
     const day = await getDoctorDay(doctorId, date);
-    if (!day) return res.status(404).json({ error: 'Unknown doctor' });
+    if (!day) {return res.status(404).json({ error: 'Unknown doctor' });}
     res.json(day.free);
 });
 
 // Shared by booking and rescheduling. Returns an error string, or null when the slot is acceptable.
 async function checkSlotInput(doctorId, date, time) {
-    if (!date || !isHalfHour(time)) return 'A valid date (YYYY-MM-DD) and a half-hour time (HH:MM) are required';
+    if (!date || !isHalfHour(time)) {return 'A valid date (YYYY-MM-DD) and a half-hour time (HH:MM) are required';}
     const { rows } = await db.query(`SELECT ${notInThePast()} AS ok`, [date]);
-    if (!rows[0].ok) return 'Appointments cannot be in the past';
+    if (!rows[0].ok) {return 'Appointments cannot be in the past';}
     const day = await getDoctorDay(doctorId, date);
-    if (!day) return 'Unknown doctor';
+    if (!day) {return 'Unknown doctor';}
     if (!day.offered.includes(time)) {
         return day.dayOff ? 'The doctor is away on that day' : 'The doctor does not see patients at that time';
     }
@@ -68,10 +68,10 @@ router.post('/book', authenticateToken, async (req, res) => {
     const time = req.body?.time;
     const symptom = optionalText(req.body?.symptom, 255);
 
-    if (!doctorId) return res.status(400).json({ error: 'A valid doctor_id is required' });
-    if (symptom === null) return res.status(400).json({ error: 'Reason must be 255 characters or fewer' });
+    if (!doctorId) {return res.status(400).json({ error: 'A valid doctor_id is required' });}
+    if (symptom === null) {return res.status(400).json({ error: 'Reason must be 255 characters or fewer' });}
     const problem = await checkSlotInput(doctorId, date, time);
-    if (problem) return res.status(400).json({ error: problem });
+    if (problem) {return res.status(400).json({ error: problem });}
 
     try {
         await db.query(
@@ -82,8 +82,8 @@ router.post('/book', authenticateToken, async (req, res) => {
         res.status(201).json({ message: 'Appointment booked' });
     } catch (err) {
         // The partial unique index is the real guard against double booking.
-        if (err.code === '23505') return res.status(409).json({ error: 'This time slot has already been booked' });
-        if (err.code === '23503') return res.status(400).json({ error: 'Unknown doctor' });
+        if (err.code === '23505') {return res.status(409).json({ error: 'This time slot has already been booked' });}
+        if (err.code === '23503') {return res.status(400).json({ error: 'Unknown doctor' });}
         throw err;
     }
 });
@@ -97,12 +97,12 @@ router.get('/my-appointments', authenticateToken, async (req, res) => {
     if (filter === 'date') {
         const start = toDate(req.query.start);
         const end = toDate(req.query.end);
-        if (!start || !end) return res.status(400).json({ error: 'start and end must be YYYY-MM-DD' });
+        if (!start || !end) {return res.status(400).json({ error: 'start and end must be YYYY-MM-DD' });}
         where = 'AND a.appointment_date BETWEEN $2 AND $3';
         params.push(start, end);
     } else if (filter === 'reason') {
         const q = requiredText(req.query.q, 100);
-        if (!q) return res.status(400).json({ error: 'Search text is required' });
+        if (!q) {return res.status(400).json({ error: 'Search text is required' });}
         where = `AND a.symptom_description ILIKE $2`;
         params.push(likePattern(q));
     }
@@ -172,14 +172,14 @@ router.get('/reminders', authenticateToken, async (req, res) => {
 // GET /api/appointments/:id/record  (the patient or the treating doctor)
 router.get('/:id/record', authenticateToken, async (req, res) => {
     const { appointment, error } = await loadOwnedAppointment(req.params.id, req.user, { allowDoctor: true });
-    if (error) return res.status(error.status).json({ error: error.message });
+    if (error) {return res.status(error.status).json({ error: error.message });}
 
     const { rows } = await db.query(
         `SELECT mr.diagnosis, mr.advice, mr.follow_up_date, mr.attached_reports, ${PRESCRIPTIONS_JSON} AS prescriptions
          FROM MedicalRecords mr WHERE mr.appointment_id = $1`,
         [appointment.id]
     );
-    if (!rows.length) return res.status(404).json({ error: 'Record not found' });
+    if (!rows.length) {return res.status(404).json({ error: 'Record not found' });}
     res.json(rows[0]);
 });
 
@@ -189,18 +189,18 @@ router.put('/:id/reschedule', authenticateToken, async (req, res) => {
         status: 'Booked',
         statusError: 'Only booked appointments can be rescheduled',
     });
-    if (error) return res.status(error.status).json({ error: error.message });
+    if (error) {return res.status(error.status).json({ error: error.message });}
 
     const date = toDate(req.body?.date);
     const time = req.body?.time;
     const problem = await checkSlotInput(appointment.doctor_id, date, time);
-    if (problem) return res.status(400).json({ error: problem });
+    if (problem) {return res.status(400).json({ error: problem });}
 
     try {
         await db.query('UPDATE Appointments SET appointment_date = $1, appointment_time = $2 WHERE id = $3', [date, time, appointment.id]);
         res.json({ message: 'Rescheduled' });
     } catch (err) {
-        if (err.code === '23505') return res.status(409).json({ error: 'This time slot has already been booked' });
+        if (err.code === '23505') {return res.status(409).json({ error: 'This time slot has already been booked' });}
         throw err;
     }
 });
@@ -211,7 +211,7 @@ router.post('/:id/cancel', authenticateToken, async (req, res) => {
         status: 'Booked',
         statusError: 'Only booked appointments can be cancelled',
     });
-    if (error) return res.status(error.status).json({ error: error.message });
+    if (error) {return res.status(error.status).json({ error: error.message });}
 
     await db.query(`UPDATE Appointments SET status = 'Cancelled' WHERE id = $1 AND status = 'Booked'`, [appointment.id]);
     res.json({ message: 'Appointment cancelled' });

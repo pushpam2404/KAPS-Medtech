@@ -52,7 +52,7 @@ const day = (offset) => new Date(Date.now() + offset * 86_400_000).toISOString()
 function randomWednesday() {
     for (let n = 30 + Math.floor(Math.random() * 300); ; n++) {
         const d = day(n);
-        if (new Date(`${d}T00:00:00Z`).getUTCDay() === 3) return d;
+        if (new Date(`${d}T00:00:00Z`).getUTCDay() === 3) {return d;}
     }
 }
 const futureDate = randomWednesday();

@@ -1,7 +1,7 @@
 // Student and staff dashboard.
 
 document.addEventListener('DOMContentLoaded', () => {
-    if (!App.checkAuth(['student', 'staff'])) return;
+    if (!App.checkAuth(['student', 'staff'])) {return;}
 
     document.getElementById('welcome-msg').textContent = App.state.user.name || '';
     document.getElementById('role-badge').textContent = App.state.role;
@@ -44,11 +44,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function showView(id) {
         document.querySelectorAll('.nav-item').forEach((n) => {
-            if (n.dataset.view === id) n.setAttribute('aria-current', 'page');
-            else n.removeAttribute('aria-current');
+            if (n.dataset.view === id) {n.setAttribute('aria-current', 'page');}
+            else {n.removeAttribute('aria-current');}
         });
         document.querySelectorAll('.view').forEach((v) => { v.hidden = v.id !== id; });
-        if (loaders[id]) loaders[id]();
+        if (loaders[id]) {loaders[id]();}
     }
     document.querySelectorAll('.nav-item').forEach((item) => {
         item.addEventListener('click', () => showView(item.dataset.view));
@@ -67,15 +67,15 @@ document.addEventListener('DOMContentLoaded', () => {
         [1, 2, 3].forEach((n) => { $(`book-step-${n}`).hidden = n !== step; });
         document.querySelectorAll('.steps li').forEach((li) => {
             const n = Number(li.dataset.step);
-            if (n === step) li.setAttribute('aria-current', 'step');
-            else li.removeAttribute('aria-current');
+            if (n === step) {li.setAttribute('aria-current', 'step');}
+            else {li.removeAttribute('aria-current');}
             li.classList.toggle('done', n < step);
         });
     }
 
     // Fill the suggestion list from the symptom dictionary.
     App.load('/appointments/symptoms').then((rows) => {
-        if (rows) $('symptoms-datalist').innerHTML = rows.map((r) => `<option value="${esc(r.name)}">`).join('');
+        if (rows) {$('symptoms-datalist').innerHTML = rows.map((r) => `<option value="${esc(r.name)}">`).join('');}
     });
 
     function markSuggested(dept) {
@@ -99,7 +99,7 @@ document.addEventListener('DOMContentLoaded', () => {
         debounce = setTimeout(async () => {
             const seq = ++suggestSeq;
             const matches = await App.load(`/appointments/symptoms?q=${encodeURIComponent(text)}`);
-            if (seq !== suggestSeq || !matches) return; // a newer keystroke won
+            if (seq !== suggestSeq || !matches) {return;} // a newer keystroke won
             if (matches.length) {
                 suggestedDept = matches[0].department;
                 box.textContent = `Suggested department: ${suggestedDept}, from the symptom "${matches[0].name}". This is a keyword match, so pick a different department if it does not fit.`;
@@ -129,14 +129,14 @@ document.addEventListener('DOMContentLoaded', () => {
                     `Your description points to ${suggestedDept}, but you chose ${dept}. Continue with ${dept}?`,
                     { confirmLabel: `Continue with ${dept}` }
                 );
-                if (!go) return;
+                if (!go) {return;}
             }
 
             booking = { dept, reason, doctor: null, doctorName: '', date: null, time: null };
             $('selected-dept').textContent = dept;
 
             const doctors = await App.load(`/appointments/doctors?department=${encodeURIComponent(dept)}`);
-            if (!doctors) return;
+            if (!doctors) {return;}
             const list = $('doctors-list');
             doctorsById = new Map(doctors.map((d) => [d.id, d]));
             list.innerHTML = doctors.length
@@ -147,13 +147,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 : '<li class="hint">No doctors are listed in this department yet.</li>';
             goToStep(2);
             const first = list.querySelector('button');
-            if (first) first.focus();
+            if (first) {first.focus();}
         });
     });
 
     $('doctors-list').addEventListener('click', (e) => {
         const btn = e.target.closest('.pick');
-        if (!btn) return;
+        if (!btn) {return;}
         booking.doctor = Number(btn.dataset.doctorId);
         booking.doctorName = btn.dataset.name;
         $('selected-doctor').textContent = booking.doctorName;
@@ -168,7 +168,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Say why a day has no times: the doctor does not work that weekday, or it is simply full or blocked.
     function emptyDayMessage(doc, date) {
-        if (!doc) return 'No free times on this date. Try another day.';
+        if (!doc) {return 'No free times on this date. Try another day.';}
         const weekday = new Date(`${date}T00:00:00Z`).getUTCDay() || 7;
         return doc.working_days.includes(weekday)
             ? 'No free times on this date. The day may be full or the doctor may be away. Try another day.'
@@ -180,10 +180,10 @@ document.addEventListener('DOMContentLoaded', () => {
         booking.time = null;
         $('confirm-book-btn').hidden = true;
         const box = $('slots-container');
-        if (!booking.date) return box.replaceChildren();
+        if (!booking.date) {return box.replaceChildren();}
 
         const slots = await App.load(`/appointments/slots?doctor_id=${booking.doctor}&date=${booking.date}`);
-        if (!slots) return;
+        if (!slots) {return;}
         box.innerHTML = slots.length
             ? slots.map((t) => `<button type="button" class="slot" aria-pressed="false" data-time="${esc(t)}">${esc(t)}</button>`).join('')
             : `<p class="hint">${esc(emptyDayMessage(doctorsById.get(booking.doctor), booking.date))}</p>`;
@@ -191,7 +191,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     $('slots-container').addEventListener('click', (e) => {
         const slot = e.target.closest('.slot');
-        if (!slot) return;
+        if (!slot) {return;}
         $('slots-container').querySelectorAll('.slot').forEach((s) => s.setAttribute('aria-pressed', String(s === slot)));
         booking.time = slot.dataset.time;
         $('confirm-book-btn').hidden = false;
@@ -214,7 +214,7 @@ document.addEventListener('DOMContentLoaded', () => {
             showView('view-appointments');
         } catch (err) {
             App.showToast(err.error || 'Booking failed', 'error');
-            if (err.status === 409) $('book-date').dispatchEvent(new Event('change'));
+            if (err.status === 409) {$('book-date').dispatchEvent(new Event('change'));}
         } finally {
             btn.disabled = false;
             btn.textContent = 'Confirm booking';
@@ -271,13 +271,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const view = e.target.closest('.view-record-btn');
         const move = e.target.closest('.reschedule-btn');
         const cancel = e.target.closest('.cancel-apt-btn');
-        if (view) viewRecord(Number(view.dataset.aptId), view);
-        if (move) openReschedule(move);
+        if (view) {viewRecord(Number(view.dataset.aptId), view);}
+        if (move) {openReschedule(move);}
         if (cancel) {
             const ok = await App.confirm(`Cancel your appointment with ${cancel.dataset.doctor} on ${cancel.dataset.when}? The time goes back to other patients.`, {
                 confirmLabel: 'Cancel appointment', danger: true,
             });
-            if (!ok) return;
+            if (!ok) {return;}
             try {
                 await App.api(`/appointments/${cancel.dataset.aptId}/cancel`, 'POST');
                 App.showToast('Appointment cancelled.', 'success');
@@ -314,23 +314,23 @@ document.addEventListener('DOMContentLoaded', () => {
     const closeReschedule = () => reModal.close();
     $('reschedule-close').addEventListener('click', closeReschedule);
     $('reschedule-cancel').addEventListener('click', closeReschedule);
-    reModal.addEventListener('close', () => { if (re && re.opener.isConnected) re.opener.focus(); });
+    reModal.addEventListener('close', () => { if (re && re.opener.isConnected) {re.opener.focus();} });
 
     $('reschedule-date').addEventListener('change', async (e) => {
         re.time = null;
         $('reschedule-confirm').disabled = true;
         reError('');
         const box = $('reschedule-slots');
-        if (!e.target.value) return box.replaceChildren();
+        if (!e.target.value) {return box.replaceChildren();}
         const slots = await App.load(`/appointments/slots?doctor_id=${re.doctorId}&date=${e.target.value}`);
-        if (!slots) return;
+        if (!slots) {return;}
         box.innerHTML = slots.length
             ? slots.map((t) => `<button type="button" class="slot" aria-pressed="false" data-time="${esc(t)}">${esc(t)}</button>`).join('')
             : '<p class="hint">No free times on this date. The doctor may not work that day or may be away.</p>';
     });
     $('reschedule-slots').addEventListener('click', (e) => {
         const slot = e.target.closest('.slot');
-        if (!slot) return;
+        if (!slot) {return;}
         $('reschedule-slots').querySelectorAll('.slot').forEach((s) => s.setAttribute('aria-pressed', String(s === slot)));
         re.time = slot.dataset.time;
         $('reschedule-confirm').disabled = false;
@@ -346,7 +346,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (err) {
             reError(err.error || 'Could not move the appointment.');
             btn.disabled = false;
-            if (err.status === 409) $('reschedule-date').dispatchEvent(new Event('change'));
+            if (err.status === 409) {$('reschedule-date').dispatchEvent(new Event('change'));}
         }
     });
     $('filter-form').addEventListener('submit', (e) => { e.preventDefault(); loadAppointments(); });
@@ -389,9 +389,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const PDF_URL = /^data:application\/pdf;base64,[A-Za-z0-9+/]+={0,2}$/;
 
     function reportHtml(value) {
-        if (!value) return '';
-        if (IMAGE_URL.test(value)) return `<img class="report-img" src="${value}" alt="Report attached by your doctor">`;
-        if (PDF_URL.test(value)) return `<p><a class="btn btn-quiet btn-sm" href="${value}" download="report.pdf">Download report (PDF)</a></p>`;
+        if (!value) {return '';}
+        if (IMAGE_URL.test(value)) {return `<img class="report-img" src="${value}" alt="Report attached by your doctor">`;}
+        if (PDF_URL.test(value)) {return `<p><a class="btn btn-quiet btn-sm" href="${value}" download="report.pdf">Download report (PDF)</a></p>`;}
         return '<p class="hint">A report is attached in a format this page cannot show.</p>';
     }
 
@@ -401,7 +401,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function viewRecord(aptId, opener) {
         const rec = await App.load(`/appointments/${aptId}/record`);
-        if (!rec) return;
+        if (!rec) {return;}
         $('record-modal-content').innerHTML = `
             <dl class="facts">
                 <dt>Diagnosis</dt><dd>${esc(rec.diagnosis)}</dd>

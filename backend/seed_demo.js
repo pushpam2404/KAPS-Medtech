@@ -25,7 +25,7 @@ function crc32(buf) {
     let c, crc = 0xffffffff;
     for (const byte of buf) {
         c = (crc ^ byte) & 0xff;
-        for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+        for (let k = 0; k < 8; k++) {c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;}
         crc = (crc >>> 8) ^ c;
     }
     return (crc ^ 0xffffffff) >>> 0;
@@ -44,16 +44,16 @@ function pngChunk(type, data) {
 function samplePng(bars) {
     const w = 160, h = 90;
     const raw = Buffer.alloc((w * 3 + 1) * h, 255);
-    for (let y = 0; y < h; y++) raw[y * (w * 3 + 1)] = 0; // filter byte
+    for (let y = 0; y < h; y++) {raw[y * (w * 3 + 1)] = 0;} // filter byte
     const set = (x, y, [r, g, b]) => {
         const i = y * (w * 3 + 1) + 1 + x * 3;
         raw[i] = r; raw[i + 1] = g; raw[i + 2] = b;
     };
-    for (let x = 8; x < w - 8; x++) set(x, h - 10, [120, 140, 150]); // baseline
+    for (let x = 8; x < w - 8; x++) {set(x, h - 10, [120, 140, 150]);} // baseline
     bars.forEach((value, n) => {
         const x0 = 16 + n * 28;
         for (let x = x0; x < x0 + 20; x++) {
-            for (let y = h - 11; y > h - 11 - value; y--) set(x, y, [11, 92, 122]);
+            for (let y = h - 11; y > h - 11 - value; y--) {set(x, y, [11, 92, 122]);}
         }
     });
     const header = Buffer.alloc(13);
@@ -143,7 +143,7 @@ async function seedDemo(pool) {
     try {
         // Schema first, when the database is empty or from before the latest changes.
         const { rows } = await client.query("SELECT to_regclass('public.users') AS t");
-        if (!rows[0].t) await client.query(read('schema.sql'));
+        if (!rows[0].t) {await client.query(read('schema.sql'));}
         await client.query(read('migrations.sql'));
 
         await client.query('BEGIN');
@@ -171,7 +171,7 @@ async function seedDemo(pool) {
             [['neuro1@health.edu', 'cardio1@health.edu', 'gp1@health.edu', 'ortho1@health.edu']]
         );
         d.rows.forEach((r) => { docs[r.email] = r.id; });
-        if (Object.keys(docs).length < 4) throw new Error('Demo doctors are missing. Run npm run db:reset:demo.');
+        if (Object.keys(docs).length < 4) {throw new Error('Demo doctors are missing. Run npm run db:reset:demo.');}
 
         // Different working patterns, and one block of days off, so the slot picker has something to respect.
         await client.query('DELETE FROM DoctorDaysOff WHERE doctor_id = ANY($1)', [Object.values(docs)]);
@@ -194,7 +194,7 @@ async function seedDemo(pool) {
                  VALUES ($1, $2, CURRENT_DATE + $3::int, $4, $5, $6) RETURNING id`,
                 [ids[v.p], docs[v.d], v.day, v.t, v.status || 'Booked', v.why]
             );
-            if (!v.rec) continue;
+            if (!v.rec) {continue;}
             const m = await client.query(
                 `INSERT INTO MedicalRecords (appointment_id, diagnosis, advice, attached_reports, follow_up_date)
                  VALUES ($1, $2, $3, $4, CASE WHEN $5::int IS NULL THEN NULL ELSE CURRENT_DATE + $5::int END) RETURNING id`,

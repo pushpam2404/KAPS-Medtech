@@ -8,14 +8,14 @@ function authenticateToken(req, res, next) {
     }
 
     jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] }, (err, payload) => {
-        if (err) return res.status(401).json({ error: 'Session expired, please log in again' });
+        if (err) {return res.status(401).json({ error: 'Session expired, please log in again' });}
         req.user = payload;
         next();
     });
 }
 
 function requireDoctor(req, res, next) {
-    if (req.user.role !== 'doctor') return res.status(403).json({ error: 'Doctors only' });
+    if (req.user.role !== 'doctor') {return res.status(403).json({ error: 'Doctors only' });}
     next();
 }
 

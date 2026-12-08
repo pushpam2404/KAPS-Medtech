@@ -22,7 +22,7 @@ const app = express();
 
 // Behind Vercel's proxy, req.ip must come from X-Forwarded-For or every
 // visitor shares one rate-limit bucket. Elsewhere that header is spoofable.
-if (process.env.VERCEL || process.env.TRUST_PROXY) app.set('trust proxy', 1);
+if (process.env.VERCEL || process.env.TRUST_PROXY) {app.set('trust proxy', 1);}
 app.disable('x-powered-by');
 
 app.use((req, res, next) => {
@@ -68,7 +68,7 @@ app.get('/api/health', async (req, res) => {
 
 // The sign-in page offers these as one-click logins. Set DEMO_MODE=off for a real deployment.
 app.get('/api/demo-accounts', (req, res) => {
-    if ((process.env.DEMO_MODE || '').toLowerCase() === 'off') return res.json({ accounts: [] });
+    if ((process.env.DEMO_MODE || '').toLowerCase() === 'off') {return res.json({ accounts: [] });}
     res.json({ password: DEMO_PASSWORD, accounts: DEMO_ACCOUNTS });
 });
 

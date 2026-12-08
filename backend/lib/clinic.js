@@ -20,7 +20,7 @@ const fromMinutes = (n) => `${String(Math.floor(n / 60)).padStart(2, '0')}:${Str
 /** Half-hour slots that start at or after `start` and finish by `end`. */
 function generateSlots(start = DEFAULT_START, end = DEFAULT_END) {
     const slots = [];
-    for (let m = toMinutes(start); m + 30 <= toMinutes(end); m += 30) slots.push(fromMinutes(m));
+    for (let m = toMinutes(start); m + 30 <= toMinutes(end); m += 30) {slots.push(fromMinutes(m));}
     return slots;
 }
 
@@ -40,19 +40,19 @@ function isoWeekday(isoDate) {
  * daysOff rows look like { start_date, end_date } (YYYY-MM-DD, inclusive).
  */
 function offeredSlots({ start, end, workingDays }, isoDate, daysOff = []) {
-    if (!workingDays.includes(isoWeekday(isoDate))) return [];
-    if (daysOff.some((o) => o.start_date <= isoDate && isoDate <= o.end_date)) return [];
+    if (!workingDays.includes(isoWeekday(isoDate))) {return [];}
+    if (daysOff.some((o) => o.start_date <= isoDate && isoDate <= o.end_date)) {return [];}
     return generateSlots(start, end);
 }
 
 /** "5 days" -> 5, "2 weeks" -> 14, "1 month" -> 30, "ongoing" -> 0 (no end). */
 function parseDurationToDays(text) {
-    if (typeof text !== 'string') return 0;
+    if (typeof text !== 'string') {return 0;}
     const m = text.trim().toLowerCase().match(/^(\d+)\s*(day|week|month)?/);
-    if (!m) return 0;
+    if (!m) {return 0;}
     const n = parseInt(m[1], 10);
-    if (m[2] === 'week') return n * 7;
-    if (m[2] === 'month') return n * 30;
+    if (m[2] === 'week') {return n * 7;}
+    if (m[2] === 'month') {return n * 30;}
     return n;
 }
 
@@ -69,7 +69,7 @@ function addDays(isoDate, days) {
  */
 function isMedicineActive(visitDate, duration, today) {
     const days = parseDurationToDays(duration);
-    if (days === 0) return true;
+    if (days === 0) {return true;}
     return today < addDays(visitDate, days);
 }
 
@@ -95,19 +95,19 @@ function tokens(text) {
  */
 function matchSymptoms(text, symptoms) {
     const query = String(text).trim().toLowerCase();
-    if (query.length < 3) return [];
+    if (query.length < 3) {return [];}
     const queryTokens = new Set(tokens(query));
-    if (queryTokens.size === 0) return []; // only filler words such as "pain"
+    if (queryTokens.size === 0) {return [];} // only filler words such as "pain"
 
     const scored = [];
     symptoms.forEach((row, index) => {
         const name = row.name.toLowerCase();
         let score = 0;
-        if (name.includes(query) || query.includes(name)) score += 10;
+        if (name.includes(query) || query.includes(name)) {score += 10;}
         for (const t of tokens(name)) {
-            if (queryTokens.has(t)) score += 1;
+            if (queryTokens.has(t)) {score += 1;}
         }
-        if (score > 0) scored.push({ row, score, index });
+        if (score > 0) {scored.push({ row, score, index });}
     });
 
     return scored
