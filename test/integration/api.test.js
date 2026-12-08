@@ -21,7 +21,7 @@ let base;
 
 before(async () => {
     server = app.listen(0);
-    await new Promise((r) => server.once('listening', r));
+    await new Promise((r) => { server.once('listening', r); });
     base = `http://127.0.0.1:${server.address().port}/api`;
 });
 

@@ -6,7 +6,6 @@ export default defineConfig({
   env: cloudflare.env,
   ignorePatterns: cloudflare.ignorePatterns,
   rules: {
-    'no-promise-executor-return': 'off',
     'no-throw-literal': 'off',
     'no-useless-assignment': 'off',
     'quality/no-array-filter-map': 'off',
