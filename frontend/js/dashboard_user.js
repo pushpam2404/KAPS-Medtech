@@ -214,7 +214,7 @@ document.addEventListener('DOMContentLoaded', () => {
             showView('view-appointments');
         } catch (err) {
             App.showToast(err.error || 'Booking failed', 'error');
-            if (err.error && /already been booked/.test(err.error)) $('book-date').dispatchEvent(new Event('change'));
+            if (err.status === 409) $('book-date').dispatchEvent(new Event('change'));
         } finally {
             btn.disabled = false;
             btn.textContent = 'Confirm booking';
@@ -346,7 +346,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (err) {
             reError(err.error || 'Could not move the appointment.');
             btn.disabled = false;
-            if (/already been booked/.test(err.error || '')) $('reschedule-date').dispatchEvent(new Event('change'));
+            if (err.status === 409) $('reschedule-date').dispatchEvent(new Event('change'));
         }
     });
     $('filter-form').addEventListener('submit', (e) => { e.preventDefault(); loadAppointments(); });

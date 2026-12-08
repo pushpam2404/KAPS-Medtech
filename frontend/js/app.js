@@ -81,7 +81,7 @@ const App = {
             App.logout();
             throw { error: 'Session expired' };
         }
-        if (!res.ok) throw data || { error: `Request failed (${res.status})` };
+        if (!res.ok) throw { ...(data || { error: `Request failed (${res.status})` }), status: res.status };
         return data;
     },
 
