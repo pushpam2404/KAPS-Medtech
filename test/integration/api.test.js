@@ -31,12 +31,12 @@ after(async () => {
 });
 
 async function api(method, path, { token, body, raw } = {}) {
+    const headers = {};
+    if (body !== undefined || raw) { headers['Content-Type'] = 'application/json'; }
+    if (token) { headers.Authorization = `Bearer ${token}`; }
     const res = await fetch(base + path, {
         method,
-        headers: {
-            ...(body !== undefined || raw ? { 'Content-Type': 'application/json' } : {}),
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
+        headers,
         body: raw ?? (body === undefined ? undefined : JSON.stringify(body)),
     });
     let data = null;
