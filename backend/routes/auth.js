@@ -8,7 +8,7 @@ const { isEmail, requiredText, optionalText } = require('../lib/validate');
 
 const router = express.Router();
 
-const ROLES = ['student', 'staff', 'doctor'];
+const ROLES = new Set(['student', 'staff', 'doctor']);
 const MIN_PASSWORD = 8;
 const MAX_PASSWORD = 72; // bcrypt ignores everything past 72 bytes
 // Compared against when the email is unknown, so both failures take similar time.
@@ -30,7 +30,7 @@ router.post('/signup', async (req, res) => {
     const phone = optionalText(body.phone, 20);
     const { password, role } = body;
 
-    if (!name || !isEmail(body.email) || typeof password !== 'string' || !ROLES.includes(role)) {
+    if (!name || !isEmail(body.email) || typeof password !== 'string' || !ROLES.has(role)) {
         return res.status(400).json({ error: 'Name, a valid email, password and role are required' });
     }
     if (password.length < MIN_PASSWORD || Buffer.byteLength(password) > MAX_PASSWORD) {
