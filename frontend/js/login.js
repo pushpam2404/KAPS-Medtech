@@ -57,10 +57,10 @@ document.addEventListener('DOMContentLoaded', () => {
             try {
                 const res = await App.api('/auth/login', 'POST', { email: chip.dataset.email, password });
                 App.login(res.token, res.role, { name: res.name, id: res.id });
-            } catch (err) {
+            } catch (error) {
                 chips.forEach((c) => { c.disabled = false; });
                 selectTab(0);
-                showError('login-error', `${err.error || 'Sign in failed.'} If the demo data is missing, run npm run db:seed:demo.`);
+                showError('login-error', `${error.error || 'Sign in failed.'} If the demo data is missing, run npm run db:seed:demo.`);
             }
         });
     }).catch(() => { /* no demo accounts */ });
@@ -104,8 +104,8 @@ document.addEventListener('DOMContentLoaded', () => {
             try {
                 const res = await App.api('/auth/login', 'POST', { email: email.value, password: password.value });
                 App.login(res.token, res.role, { name: res.name, id: res.id });
-            } catch (err) {
-                showError('login-error', err.error || 'Sign in failed. Try again.');
+            } catch (error) {
+                showError('login-error', error.error || 'Sign in failed. Try again.');
             }
         });
     });
@@ -137,8 +137,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 doctorFields.hidden = true;
                 selectTab(0, true);
                 App.showToast('Account created. Sign in to continue.', 'success');
-            } catch (err) {
-                showError('signup-error', err.error || 'Could not create the account. Try again.');
+            } catch (error) {
+                showError('signup-error', error.error || 'Could not create the account. Try again.');
             }
         });
     });

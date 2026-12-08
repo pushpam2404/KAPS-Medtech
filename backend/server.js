@@ -60,8 +60,8 @@ app.get('/api/health', async (req, res) => {
     try {
         await db.query('SELECT 1');
         res.json({ status: 'OK', db: 'Connected' });
-    } catch (err) {
-        console.error(`[health] ${err.message}`);
+    } catch (error) {
+        console.error(`[health] ${error.message}`);
         res.status(503).json({ status: 'ERROR', error: 'Database connection failed' });
     }
 });

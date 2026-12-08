@@ -17,8 +17,8 @@ void (async () => {
         await db.pool.query(fs.readFileSync(path.join(__dirname, file), 'utf8'));
         console.log(migrate ? 'Migrations applied.' : 'Schema and demo data loaded.');
         await db.pool.end();
-    } catch (err) {
-        console.error('Failed:', err.message);
+    } catch (error) {
+        console.error('Failed:', error.message);
         process.exit(1);
     }
 })();

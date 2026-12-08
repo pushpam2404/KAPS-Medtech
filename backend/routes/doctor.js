@@ -148,9 +148,9 @@ router.post('/record', async (req, res) => {
         await client.query('COMMIT');
         await audit(req.user.id, 'record_create', 'appointment', r.appointmentId);
         res.json({ message: 'Record saved' });
-    } catch (err) {
+    } catch (error_) {
         await client.query('ROLLBACK');
-        throw err;
+        throw error_;
     } finally {
         client.release();
     }

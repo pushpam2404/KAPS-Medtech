@@ -90,8 +90,8 @@ const App = {
     async load(endpoint) {
         try {
             return await App.api(endpoint);
-        } catch (err) {
-            App.showToast(err.error || 'Something went wrong', 'error');
+        } catch (error) {
+            App.showToast(error.error || 'Something went wrong', 'error');
             return null;
         }
     },

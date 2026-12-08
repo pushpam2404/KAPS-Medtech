@@ -211,9 +211,9 @@ async function seedDemo(pool) {
 
         await client.query('COMMIT');
         return { patients: patients.length, appointments: VISITS.length, records };
-    } catch (err) {
+    } catch (error) {
         await client.query('ROLLBACK').catch(() => {});
-        throw err;
+        throw error;
     } finally {
         client.release();
     }
@@ -240,8 +240,8 @@ if (require.main === module) {
             console.log(`Demo data ready: ${r.patients} patients, ${r.appointments} appointments, ${r.records} records.`);
             console.log(`Sign in with any demo account (password ${DEMO_PASSWORD}); see README.`);
             await db.pool.end();
-        } catch (err) {
-            console.error('Seeding failed:', err.message);
+        } catch (error) {
+            console.error('Seeding failed:', error.message);
             process.exit(1);
         }
     })();

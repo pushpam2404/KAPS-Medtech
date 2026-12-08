@@ -66,8 +66,8 @@ document.addEventListener('DOMContentLoaded', () => {
             await App.api('/doctor/cancel', 'POST', { appointment_id: id });
             App.showToast('Appointment cancelled.', 'success');
             void loadQueue();
-        } catch (err) {
-            App.showToast(err.error || 'Could not cancel the appointment.', 'error');
+        } catch (error) {
+            App.showToast(error.error || 'Could not cancel the appointment.', 'error');
         }
     }
 
@@ -184,8 +184,8 @@ document.addEventListener('DOMContentLoaded', () => {
             modal.close();
             App.showToast('Visit saved and marked complete.', 'success');
             void loadQueue();
-        } catch (err) {
-            formError(err.error || 'Could not save the visit. Try again.');
+        } catch (error) {
+            formError(error.error || 'Could not save the visit. Try again.');
         } finally {
             btn.disabled = false;
             btn.textContent = 'Save and complete visit';
@@ -273,8 +273,8 @@ document.addEventListener('DOMContentLoaded', () => {
             App.showToast(a.outside_new_hours
                 ? `Hours saved. ${a.outside_new_hours} booked appointment(s) fall outside them; cancel or keep them from the queue.`
                 : 'Hours saved.', 'success');
-        } catch (err) {
-            setError('hours-error', err.error || 'Could not save the hours.');
+        } catch (error) {
+            setError('hours-error', error.error || 'Could not save the hours.');
         } finally {
             btn.disabled = false;
         }
@@ -294,8 +294,8 @@ document.addEventListener('DOMContentLoaded', () => {
             App.showToast(r.booked_in_range
                 ? `Days off added. ${r.booked_in_range} booked appointment(s) fall in that range; cancel them from the queue if you will be away.`
                 : 'Days off added.', r.booked_in_range ? 'info' : 'success');
-        } catch (err) {
-            setError('days-off-error', err.error || 'Could not add the days off.');
+        } catch (error) {
+            setError('days-off-error', error.error || 'Could not add the days off.');
         }
     });
 
@@ -306,8 +306,8 @@ document.addEventListener('DOMContentLoaded', () => {
             await App.api(`/doctor/days-off/${btn.dataset.id}`, 'DELETE');
             renderSchedule(await App.api('/doctor/availability'));
             App.showToast('Days off removed.', 'success');
-        } catch (err) {
-            App.showToast(err.error || 'Could not remove the days off.', 'error');
+        } catch (error) {
+            App.showToast(error.error || 'Could not remove the days off.', 'error');
         }
     });
 });

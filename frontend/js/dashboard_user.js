@@ -212,9 +212,9 @@ document.addEventListener('DOMContentLoaded', () => {
             markSuggested(null);
             goToStep(1);
             showView('view-appointments');
-        } catch (err) {
-            App.showToast(err.error || 'Booking failed', 'error');
-            if (err.status === 409) { $('book-date').dispatchEvent(new Event('change')); }
+        } catch (error) {
+            App.showToast(error.error || 'Booking failed', 'error');
+            if (error.status === 409) { $('book-date').dispatchEvent(new Event('change')); }
         } finally {
             btn.disabled = false;
             btn.textContent = 'Confirm booking';
@@ -282,8 +282,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 await App.api(`/appointments/${cancel.dataset.aptId}/cancel`, 'POST');
                 App.showToast('Appointment cancelled.', 'success');
                 void loadAppointments();
-            } catch (err) {
-                App.showToast(err.error || 'Could not cancel the appointment.', 'error');
+            } catch (error) {
+                App.showToast(error.error || 'Could not cancel the appointment.', 'error');
             }
         }
     });
@@ -343,10 +343,10 @@ document.addEventListener('DOMContentLoaded', () => {
             reModal.close();
             App.showToast(`Moved to ${formatDate($('reschedule-date').value)} at ${re.time}.`, 'success');
             void loadAppointments();
-        } catch (err) {
-            reError(err.error || 'Could not move the appointment.');
+        } catch (error) {
+            reError(error.error || 'Could not move the appointment.');
             btn.disabled = false;
-            if (err.status === 409) { $('reschedule-date').dispatchEvent(new Event('change')); }
+            if (error.status === 409) { $('reschedule-date').dispatchEvent(new Event('change')); }
         }
     });
     $('filter-form').addEventListener('submit', (e) => { e.preventDefault(); void loadAppointments(); });

@@ -75,10 +75,10 @@ router.post('/signup', async (req, res) => {
         }
         await client.query('COMMIT');
         res.status(201).json({ message: 'User registered successfully' });
-    } catch (err) {
+    } catch (error) {
         await client.query('ROLLBACK');
-        if (err.code === '23505') { return res.status(409).json({ error: 'Email already exists' }); }
-        throw err;
+        if (error.code === '23505') { return res.status(409).json({ error: 'Email already exists' }); }
+        throw error;
     } finally {
         client.release();
     }

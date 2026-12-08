@@ -80,11 +80,11 @@ router.post('/book', authenticateToken, async (req, res) => {
             [req.user.id, doctorId, date, time, symptom]
         );
         res.status(201).json({ message: 'Appointment booked' });
-    } catch (err) {
+    } catch (error) {
         // The partial unique index is the real guard against double booking.
-        if (err.code === '23505') { return res.status(409).json({ error: 'This time slot has already been booked' }); }
-        if (err.code === '23503') { return res.status(400).json({ error: 'Unknown doctor' }); }
-        throw err;
+        if (error.code === '23505') { return res.status(409).json({ error: 'This time slot has already been booked' }); }
+        if (error.code === '23503') { return res.status(400).json({ error: 'Unknown doctor' }); }
+        throw error;
     }
 });
 
@@ -199,9 +199,9 @@ router.put('/:id/reschedule', authenticateToken, async (req, res) => {
     try {
         await db.query('UPDATE Appointments SET appointment_date = $1, appointment_time = $2 WHERE id = $3', [date, time, appointment.id]);
         res.json({ message: 'Rescheduled' });
-    } catch (err) {
-        if (err.code === '23505') { return res.status(409).json({ error: 'This time slot has already been booked' }); }
-        throw err;
+    } catch (error_) {
+        if (error_.code === '23505') { return res.status(409).json({ error: 'This time slot has already been booked' }); }
+        throw error_;
     }
 });
 
