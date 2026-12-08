@@ -21,18 +21,14 @@ const App = {
     },
 
     // Escape text before it goes into an innerHTML template.
-    esc(value) {
-        return String(value ?? '').replace(/[&<>"']/g, (c) => (
-            { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
-        ));
-    },
+    esc: (value) => String(value ?? '').replace(/[&<>"']/g, (c) => (
+        { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+    )),
 
-    icon(name) {
-        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
-    },
+    icon: (name) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`,
 
     // Dates from the API are plain YYYY-MM-DD; format them without a timezone shift.
-    formatDate(iso) {
+    formatDate: (iso) => {
         if (!iso) { return ''; }
         const [y, m, d] = String(iso).slice(0, 10).split('-').map(Number);
         return new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
@@ -57,7 +53,7 @@ const App = {
             el.insertAdjacentHTML('afterbegin', App.icon(el.dataset.icon));
         });
         const logout = document.getElementById('logoutBtn');
-        if (logout) { logout.addEventListener('click', App.logout); }
+        if (logout) { logout.addEventListener('click', () => App.logout()); }
     },
 
     async api(endpoint, method = 'GET', body = null) {
@@ -177,4 +173,4 @@ const App = {
     },
 };
 
-document.addEventListener('DOMContentLoaded', App.init);
+document.addEventListener('DOMContentLoaded', () => App.init());
