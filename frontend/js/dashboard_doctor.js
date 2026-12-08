@@ -157,14 +157,16 @@ document.addEventListener('DOMContentLoaded', () => {
             try { attached = await toDataUrl(file); } catch { return formError('The file could not be read.', $('attached-reports')); }
         }
 
-        const prescriptions = [...document.querySelectorAll('#med-rows .med-row')]
-            .map((row) => ({
-                name: row.querySelector('.med-name').value.trim(),
+        const prescriptions = [...document.querySelectorAll('#med-rows .med-row')].flatMap((row) => {
+            const name = row.querySelector('.med-name').value.trim();
+            if (!name) { return []; }
+            return [{
+                name,
                 dosage: row.querySelector('.med-dose').value.trim(),
                 freq: row.querySelector('.med-freq').value.trim(),
                 duration: row.querySelector('.med-dur').value.trim(),
-            }))
-            .filter((p) => p.name);
+            }];
+        });
 
         const btn = e.target.querySelector('[type="submit"]');
         btn.disabled = true;
