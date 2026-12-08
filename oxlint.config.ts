@@ -6,7 +6,6 @@ export default defineConfig({
   env: cloudflare.env,
   ignorePatterns: cloudflare.ignorePatterns,
   rules: {
-    'typescript/no-misused-promises': 'off',
     'typescript/require-array-sort-compare': 'off',
     'typescript/unbound-method': 'off',
     'unicorn/catch-error-name': 'off',
@@ -45,6 +44,10 @@ export default defineConfig({
       env: {
         browser: true,
         node: false,
+      },
+      rules: {
+        // DOM addEventListener callbacks use async handlers directly
+        'typescript/no-misused-promises': 'off',
       },
     },
     {
