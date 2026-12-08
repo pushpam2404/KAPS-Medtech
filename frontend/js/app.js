@@ -68,7 +68,9 @@ const App = {
         try {
             res = await fetch(`${API_BASE}${endpoint}`, { method, headers, body: body ? JSON.stringify(body) : undefined });
         } catch {
-            const err = { error: 'Cannot reach the server. Check your connection and try again.' };
+            const err = Object.assign(new Error('Cannot reach the server. Check your connection and try again.'), {
+                error: 'Cannot reach the server. Check your connection and try again.',
+            });
             App.showToast(err.error, 'error');
             throw err;
         }
@@ -79,9 +81,12 @@ const App = {
         if (res.status === 401 && App.state.token) {
             // The token expired or was rejected: back to sign in.
             App.logout();
-            throw { error: 'Session expired' };
+            throw Object.assign(new Error('Session expired'), { error: 'Session expired' });
         }
-        if (!res.ok) { throw { ...(data || { error: `Request failed (${res.status})` }), status: res.status }; }
+        if (!res.ok) {
+            const payload = data || { error: `Request failed (${res.status})` };
+            throw Object.assign(new Error(payload.error || `Request failed (${res.status})`), payload, { status: res.status });
+        }
         return data;
     },
 
