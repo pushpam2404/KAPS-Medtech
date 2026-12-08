@@ -36,7 +36,7 @@ function isEmail(v) {
 function toId(v) {
     if (typeof v === 'number' && Number.isSafeInteger(v) && v > 0 && v < 2_147_483_648) { return v; }
     if (isString(v) && /^\d{1,10}$/.test(v)) {
-        const n = parseInt(v, 10);
+        const n = Number.parseInt(v, 10);
         return n > 0 && n < 2_147_483_648 ? n : null;
     }
     return null;

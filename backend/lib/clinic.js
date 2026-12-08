@@ -49,7 +49,7 @@ function parseDurationToDays(text) {
     if (typeof text !== 'string') { return 0; }
     const m = text.trim().toLowerCase().match(/^(\d+)\s*(day|week|month)?/);
     if (!m) { return 0; }
-    const n = parseInt(m[1], 10);
+    const n = Number.parseInt(m[1], 10);
     if (m[2] === 'week') { return n * 7; }
     if (m[2] === 'month') { return n * 30; }
     return n;
