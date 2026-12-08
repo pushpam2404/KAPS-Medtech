@@ -29,4 +29,8 @@ async function getDoctorDay(doctorId, date) {
     return { offered, free: offered.filter((t) => !taken.has(t)), dayOff: off.rows.length > 0 };
 }
 
-module.exports = { getDoctorDay };
+// Server and users may sit in different timezones; allow one day of slack
+// rather than reject someone booking or blocking "today" late in the evening.
+const notInThePast = (dateExpr = '$1::date') => `${dateExpr} >= CURRENT_DATE - 1`;
+
+module.exports = { getDoctorDay, notInThePast };

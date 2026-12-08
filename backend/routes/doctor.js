@@ -3,23 +3,23 @@ const db = require('../db');
 const { authenticateToken, requireDoctor } = require('../middleware/auth');
 const { toId, toDate, requiredText, optionalText, isValidAttachment } = require('../lib/validate');
 const { isHalfHour } = require('../lib/clinic');
+const { notInThePast } = require('../lib/schedule');
 const { audit } = require('../lib/audit');
 
 const router = express.Router();
-router.use(authenticateToken, requireDoctor);
-
 const MAX_PRESCRIPTIONS = 20;
 
-async function doctorIdFor(userId) {
-    const { rows } = await db.query('SELECT id FROM Doctors WHERE user_id = $1', [userId]);
-    return rows[0]?.id ?? null;
+async function attachDoctorId(req, res, next) {
+    const { rows } = await db.query('SELECT id FROM Doctors WHERE user_id = $1', [req.user.id]);
+    if (!rows.length) return res.status(400).json({ error: 'Doctor profile not found' });
+    req.doctorId = rows[0].id;
+    next();
 }
+
+router.use(authenticateToken, requireDoctor, attachDoctorId);
 
 // GET /api/doctor/queue  (this doctor's booked appointments, soonest first)
 router.get('/queue', async (req, res) => {
-    const doctorId = await doctorIdFor(req.user.id);
-    if (!doctorId) return res.status(400).json({ error: 'Doctor profile not found' });
-
     const { rows } = await db.query(
         `SELECT a.id, a.appointment_date, to_char(a.appointment_time, 'HH24:MI') AS appointment_time,
                 a.status, a.symptom_description,
@@ -27,7 +27,7 @@ router.get('/queue', async (req, res) => {
          FROM Appointments a JOIN Users u ON a.patient_id = u.id
          WHERE a.doctor_id = $1 AND a.status = 'Booked'
          ORDER BY a.appointment_date, a.appointment_time`,
-        [doctorId]
+        [req.doctorId]
     );
     res.json(rows);
 });
@@ -41,9 +41,9 @@ router.get('/patient/:id', async (req, res) => {
         `SELECT u.name, u.email, u.phone, u.identifier
          FROM Users u
          WHERE u.id = $1 AND EXISTS (
-             SELECT 1 FROM Appointments a JOIN Doctors d ON a.doctor_id = d.id
-             WHERE a.patient_id = u.id AND d.user_id = $2)`,
-        [patientId, req.user.id]
+             SELECT 1 FROM Appointments a
+             WHERE a.patient_id = u.id AND a.doctor_id = $2)`,
+        [patientId, req.doctorId]
     );
     if (!rows.length) return res.status(404).json({ error: 'Patient not found' });
 
@@ -114,9 +114,9 @@ router.post('/record', async (req, res) => {
 
         // Lock the row so two submissions cannot both complete the same visit.
         const { rows } = await client.query(
-            `SELECT a.patient_id FROM Appointments a JOIN Doctors d ON a.doctor_id = d.id
-             WHERE a.id = $1 AND d.user_id = $2 AND a.status = 'Booked' FOR UPDATE OF a`,
-            [r.appointmentId, req.user.id]
+            `SELECT patient_id FROM Appointments
+             WHERE id = $1 AND doctor_id = $2 AND status = 'Booked' FOR UPDATE`,
+            [r.appointmentId, req.doctorId]
         );
         if (!rows.length) {
             await client.query('ROLLBACK');
@@ -162,10 +162,9 @@ router.post('/cancel', async (req, res) => {
     if (!appointmentId) return res.status(400).json({ error: 'A valid appointment_id is required' });
 
     const { rowCount } = await db.query(
-        `UPDATE Appointments a SET status = 'Cancelled'
-         FROM Doctors d
-         WHERE a.id = $1 AND a.doctor_id = d.id AND d.user_id = $2 AND a.status = 'Booked'`,
-        [appointmentId, req.user.id]
+        `UPDATE Appointments SET status = 'Cancelled'
+         WHERE id = $1 AND doctor_id = $2 AND status = 'Booked'`,
+        [appointmentId, req.doctorId]
     );
     if (!rowCount) return res.status(404).json({ error: 'Appointment not found or already processed' });
     await audit(req.user.id, 'appointment_cancel', 'appointment', appointmentId);
@@ -182,7 +181,7 @@ async function availabilityFor(doctorId) {
     );
     const off = await db.query(
         `SELECT id, start_date, end_date, reason FROM DoctorDaysOff
-         WHERE doctor_id = $1 AND end_date >= CURRENT_DATE - 1 ORDER BY start_date`,
+         WHERE doctor_id = $1 AND ${notInThePast('end_date')} ORDER BY start_date`,
         [doctorId]
     );
     return { ...doc.rows[0], days_off: off.rows };
@@ -190,16 +189,11 @@ async function availabilityFor(doctorId) {
 
 // GET /api/doctor/availability
 router.get('/availability', async (req, res) => {
-    const doctorId = await doctorIdFor(req.user.id);
-    if (!doctorId) return res.status(400).json({ error: 'Doctor profile not found' });
-    res.json(await availabilityFor(doctorId));
+    res.json(await availabilityFor(req.doctorId));
 });
 
 // PUT /api/doctor/availability  { start_time, end_time, working_days }
 router.put('/availability', async (req, res) => {
-    const doctorId = await doctorIdFor(req.user.id);
-    if (!doctorId) return res.status(400).json({ error: 'Doctor profile not found' });
-
     const { start_time: start, end_time: end, working_days: days } = req.body || {};
     if (!isHalfHour(start) || !isHalfHour(end) || start < '06:00' || end > '22:00' || end <= start) {
         return res.status(400).json({ error: 'Hours must be on the half hour, between 06:00 and 22:00, with the end after the start' });
@@ -209,7 +203,7 @@ router.put('/availability', async (req, res) => {
 
     await db.query(
         'UPDATE Doctors SET availability_start = $1, availability_end = $2, working_days = $3 WHERE id = $4',
-        [start, end, [...new Set(days)].sort(), doctorId]
+        [start, end, [...new Set(days)].sort(), req.doctorId]
     );
     // Changing hours does not touch appointments that are already booked.
     const stranded = await db.query(
@@ -217,34 +211,31 @@ router.put('/availability', async (req, res) => {
          WHERE doctor_id = $1 AND status = 'Booked' AND appointment_date >= CURRENT_DATE
            AND (appointment_time < $2 OR appointment_time + interval '30 minutes' > $3
                 OR NOT (EXTRACT(ISODOW FROM appointment_date)::int = ANY($4)))`,
-        [doctorId, start, end, [...new Set(days)]]
+        [req.doctorId, start, end, [...new Set(days)]]
     );
-    res.json({ ...(await availabilityFor(doctorId)), outside_new_hours: stranded.rows[0].n });
+    res.json({ ...(await availabilityFor(req.doctorId)), outside_new_hours: stranded.rows[0].n });
 });
 
 // POST /api/doctor/days-off  { start_date, end_date, reason }
 router.post('/days-off', async (req, res) => {
-    const doctorId = await doctorIdFor(req.user.id);
-    if (!doctorId) return res.status(400).json({ error: 'Doctor profile not found' });
-
     const start = toDate(req.body?.start_date);
     const end = toDate(req.body?.end_date || req.body?.start_date);
     const reason = optionalText(req.body?.reason, 100);
     if (!start || !end || end < start) return res.status(400).json({ error: 'Give a start date and an end date that is not before it' });
     if (reason === null) return res.status(400).json({ error: 'Reason is too long' });
 
-    const { rows: today } = await db.query('SELECT $1::date >= CURRENT_DATE - 1 AS ok, ($2::date - $1::date) <= 366 AS short', [start, end]);
+    const { rows: today } = await db.query(`SELECT ${notInThePast()} AS ok, ($2::date - $1::date) <= 366 AS short`, [start, end]);
     if (!today[0].ok) return res.status(400).json({ error: 'Days off cannot start in the past' });
     if (!today[0].short) return res.status(400).json({ error: 'A block can cover at most a year' });
 
     const created = await db.query(
         'INSERT INTO DoctorDaysOff (doctor_id, start_date, end_date, reason) VALUES ($1,$2,$3,$4) RETURNING id',
-        [doctorId, start, end, reason]
+        [req.doctorId, start, end, reason]
     );
     // Existing bookings stay; the doctor can cancel them from the queue.
     const booked = await db.query(
         `SELECT count(*)::int AS n FROM Appointments WHERE doctor_id = $1 AND status = 'Booked' AND appointment_date BETWEEN $2 AND $3`,
-        [doctorId, start, end]
+        [req.doctorId, start, end]
     );
     res.status(201).json({ id: created.rows[0].id, booked_in_range: booked.rows[0].n });
 });
@@ -254,8 +245,8 @@ router.delete('/days-off/:id', async (req, res) => {
     const id = toId(req.params.id);
     if (!id) return res.status(404).json({ error: 'Not found' });
     const { rowCount } = await db.query(
-        'DELETE FROM DoctorDaysOff o USING Doctors d WHERE o.id = $1 AND o.doctor_id = d.id AND d.user_id = $2',
-        [id, req.user.id]
+        'DELETE FROM DoctorDaysOff WHERE id = $1 AND doctor_id = $2',
+        [id, req.doctorId]
     );
     if (!rowCount) return res.status(404).json({ error: 'Not found' });
     res.json({ message: 'Removed' });

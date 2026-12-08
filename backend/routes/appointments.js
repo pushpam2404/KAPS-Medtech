@@ -2,7 +2,8 @@ const express = require('express');
 const db = require('../db');
 const { authenticateToken } = require('../middleware/auth');
 const { DEPARTMENTS, isHalfHour, isMedicineActive, matchSymptoms } = require('../lib/clinic');
-const { getDoctorDay } = require('../lib/schedule');
+const { getDoctorDay, notInThePast } = require('../lib/schedule');
+const { loadOwnedAppointment } = require('../lib/appointments');
 const { toId, toDate, optionalText, requiredText, likePattern } = require('../lib/validate');
 
 const router = express.Router();
@@ -11,10 +12,6 @@ const PRESCRIPTIONS_JSON = `
     (SELECT json_agg(json_build_object('medicine', p.medicine_name, 'dosage', p.dosage,
                                        'frequency', p.frequency, 'duration', p.duration) ORDER BY p.id)
      FROM Prescriptions p WHERE p.record_id = mr.id)`;
-
-// Server and users may sit in different timezones; allow one day of slack
-// rather than reject someone booking "today" late in the evening.
-const NOT_IN_THE_PAST = `$1::date >= CURRENT_DATE - 1`;
 
 // GET /api/appointments/symptoms?q=  (public: a static dictionary)
 router.get('/symptoms', async (req, res) => {
@@ -54,7 +51,7 @@ router.get('/slots', authenticateToken, async (req, res) => {
 // Shared by booking and rescheduling. Returns an error string, or null when the slot is acceptable.
 async function checkSlotInput(doctorId, date, time) {
     if (!date || !isHalfHour(time)) return 'A valid date (YYYY-MM-DD) and a half-hour time (HH:MM) are required';
-    const { rows } = await db.query(`SELECT ${NOT_IN_THE_PAST} AS ok`, [date]);
+    const { rows } = await db.query(`SELECT ${notInThePast()} AS ok`, [date]);
     if (!rows[0].ok) return 'Appointments cannot be in the past';
     const day = await getDoctorDay(doctorId, date);
     if (!day) return 'Unknown doctor';
@@ -174,24 +171,13 @@ router.get('/reminders', authenticateToken, async (req, res) => {
 
 // GET /api/appointments/:id/record  (the patient or the treating doctor)
 router.get('/:id/record', authenticateToken, async (req, res) => {
-    const id = toId(req.params.id);
-    if (!id) return res.status(404).json({ error: 'Appointment not found' });
-
-    const { rows: owner } = await db.query(
-        `SELECT a.patient_id, d.user_id AS doctor_user_id
-         FROM Appointments a JOIN Doctors d ON a.doctor_id = d.id
-         WHERE a.id = $1`,
-        [id]
-    );
-    if (!owner.length) return res.status(404).json({ error: 'Appointment not found' });
-    if (owner[0].patient_id !== req.user.id && owner[0].doctor_user_id !== req.user.id) {
-        return res.status(403).json({ error: 'Access denied' });
-    }
+    const { appointment, error } = await loadOwnedAppointment(req.params.id, req.user, { allowDoctor: true });
+    if (error) return res.status(error.status).json({ error: error.message });
 
     const { rows } = await db.query(
         `SELECT mr.diagnosis, mr.advice, mr.follow_up_date, mr.attached_reports, ${PRESCRIPTIONS_JSON} AS prescriptions
          FROM MedicalRecords mr WHERE mr.appointment_id = $1`,
-        [id]
+        [appointment.id]
     );
     if (!rows.length) return res.status(404).json({ error: 'Record not found' });
     res.json(rows[0]);
@@ -199,23 +185,19 @@ router.get('/:id/record', authenticateToken, async (req, res) => {
 
 // PUT /api/appointments/:id/reschedule
 router.put('/:id/reschedule', authenticateToken, async (req, res) => {
-    const id = toId(req.params.id);
-    if (!id) return res.status(404).json({ error: 'Appointment not found' });
-
-    const { rows } = await db.query('SELECT patient_id, doctor_id, status FROM Appointments WHERE id = $1', [id]);
-    if (!rows.length) return res.status(404).json({ error: 'Appointment not found' });
-    if (rows[0].patient_id !== req.user.id) return res.status(403).json({ error: 'Access denied' });
-    if (rows[0].status !== 'Booked') {
-        return res.status(400).json({ error: 'Only booked appointments can be rescheduled' });
-    }
+    const { appointment, error } = await loadOwnedAppointment(req.params.id, req.user, {
+        status: 'Booked',
+        statusError: 'Only booked appointments can be rescheduled',
+    });
+    if (error) return res.status(error.status).json({ error: error.message });
 
     const date = toDate(req.body?.date);
     const time = req.body?.time;
-    const problem = await checkSlotInput(rows[0].doctor_id, date, time);
+    const problem = await checkSlotInput(appointment.doctor_id, date, time);
     if (problem) return res.status(400).json({ error: problem });
 
     try {
-        await db.query('UPDATE Appointments SET appointment_date = $1, appointment_time = $2 WHERE id = $3', [date, time, id]);
+        await db.query('UPDATE Appointments SET appointment_date = $1, appointment_time = $2 WHERE id = $3', [date, time, appointment.id]);
         res.json({ message: 'Rescheduled' });
     } catch (err) {
         if (err.code === '23505') return res.status(409).json({ error: 'This time slot has already been booked' });
@@ -225,15 +207,13 @@ router.put('/:id/reschedule', authenticateToken, async (req, res) => {
 
 // POST /api/appointments/:id/cancel  (the patient cancels their own booked appointment)
 router.post('/:id/cancel', authenticateToken, async (req, res) => {
-    const id = toId(req.params.id);
-    if (!id) return res.status(404).json({ error: 'Appointment not found' });
+    const { appointment, error } = await loadOwnedAppointment(req.params.id, req.user, {
+        status: 'Booked',
+        statusError: 'Only booked appointments can be cancelled',
+    });
+    if (error) return res.status(error.status).json({ error: error.message });
 
-    const { rows } = await db.query('SELECT patient_id, status FROM Appointments WHERE id = $1', [id]);
-    if (!rows.length) return res.status(404).json({ error: 'Appointment not found' });
-    if (rows[0].patient_id !== req.user.id) return res.status(403).json({ error: 'Access denied' });
-    if (rows[0].status !== 'Booked') return res.status(400).json({ error: 'Only booked appointments can be cancelled' });
-
-    await db.query(`UPDATE Appointments SET status = 'Cancelled' WHERE id = $1 AND status = 'Booked'`, [id]);
+    await db.query(`UPDATE Appointments SET status = 'Cancelled' WHERE id = $1 AND status = 'Booked'`, [appointment.id]);
     res.json({ message: 'Appointment cancelled' });
 });
 
