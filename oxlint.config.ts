@@ -6,7 +6,6 @@ export default defineConfig({
   env: cloudflare.env,
   ignorePatterns: cloudflare.ignorePatterns,
   rules: {
-    'no-console': 'off',
     'no-promise-executor-return': 'off',
     'no-throw-literal': 'off',
     'no-useless-assignment': 'off',
@@ -38,6 +37,13 @@ export default defineConfig({
       },
       rules: {
         'typescript/no-require-imports': 'off',
+      },
+    },
+    {
+      files: ['backend/**/*.js', 'scripts/**/*.{js,mjs}', 'test/integration/**/*.js'],
+      rules: {
+        // Deliberate server, CLI script, and integration-harness logs
+        'no-console': 'off',
       },
     },
     {
