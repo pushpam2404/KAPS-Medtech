@@ -1,4 +1,4 @@
-const path = require('path');
+const path = require('node:path');
 require('dotenv').config({ path: path.join(__dirname, '.env'), quiet: true });
 
 for (const key of ['JWT_SECRET', 'DATABASE_URL']) {

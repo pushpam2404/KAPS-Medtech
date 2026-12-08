@@ -9,9 +9,9 @@
 // Seeding only touches the demo patients' appointments and the demo doctors'
 // working hours and days off; other rows are left alone.
 
-const fs = require('fs');
-const path = require('path');
-const zlib = require('zlib');
+const fs = require('node:fs');
+const path = require('node:path');
+const zlib = require('node:zlib');
 const bcrypt = require('bcrypt');
 require('dotenv').config({ path: path.join(__dirname, '.env'), quiet: true });
 const db = require('./db');

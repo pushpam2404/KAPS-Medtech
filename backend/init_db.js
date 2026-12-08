@@ -1,7 +1,7 @@
 // Loads schema.sql (drops existing tables first) or, with --migrate,
 // applies migrations.sql to an existing database without losing data.
-const fs = require('fs');
-const path = require('path');
+const fs = require('node:fs');
+const path = require('node:path');
 require('dotenv').config({ path: path.join(__dirname, '.env'), quiet: true });
 const db = require('./db');
 
