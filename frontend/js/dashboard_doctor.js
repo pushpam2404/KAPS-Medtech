@@ -53,8 +53,8 @@ document.addEventListener('DOMContentLoaded', () => {
     $('appointments-list').addEventListener('click', (e) => {
         const start = e.target.closest('.start-btn');
         const cancel = e.target.closest('.cancel-btn');
-        if (start) { startTreatment(Number(start.dataset.aptId), Number(start.dataset.patientId), start.dataset.patientName, start); }
-        if (cancel) { cancelAppointment(Number(cancel.dataset.aptId), cancel.dataset.patientName); }
+        if (start) { void startTreatment(Number(start.dataset.aptId), Number(start.dataset.patientId), start.dataset.patientName, start); }
+        if (cancel) { void cancelAppointment(Number(cancel.dataset.aptId), cancel.dataset.patientName); }
     });
 
     async function cancelAppointment(id, patient) {
@@ -65,7 +65,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             await App.api('/doctor/cancel', 'POST', { appointment_id: id });
             App.showToast('Appointment cancelled.', 'success');
-            loadQueue();
+            void loadQueue();
         } catch (err) {
             App.showToast(err.error || 'Could not cancel the appointment.', 'error');
         }
@@ -183,7 +183,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             modal.close();
             App.showToast('Visit saved and marked complete.', 'success');
-            loadQueue();
+            void loadQueue();
         } catch (err) {
             formError(err.error || 'Could not save the visit. Try again.');
         } finally {
@@ -192,7 +192,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    loadQueue();
+    void loadQueue();
 
     // ---------- Tabs ----------
 
@@ -207,7 +207,7 @@ document.addEventListener('DOMContentLoaded', () => {
             panels[n].hidden = n !== i;
         });
         if (focus) { tabs[i].focus(); }
-        if (i === 1 && !scheduleLoaded) { scheduleLoaded = true; loadSchedule(); }
+        if (i === 1 && !scheduleLoaded) { scheduleLoaded = true; void loadSchedule(); }
     }
     tabs.forEach((t, i) => {
         t.addEventListener('click', () => selectTab(i));

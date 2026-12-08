@@ -7,7 +7,7 @@ const db = require('./db');
 
 const migrate = process.argv.includes('--migrate');
 
-(async () => {
+void (async () => {
     if (!process.env.DATABASE_URL) {
         console.error('DATABASE_URL is not set');
         process.exit(1);

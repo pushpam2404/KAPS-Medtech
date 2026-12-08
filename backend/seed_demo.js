@@ -222,7 +222,7 @@ async function seedDemo(pool) {
 module.exports = { seedDemo, samplePng, samplePdf };
 
 if (require.main === module) {
-    (async () => {
+    void (async () => {
         if (process.env.NODE_ENV === 'production' && process.env.ALLOW_DEMO_SEED !== '1') {
             console.error('Refusing to seed demo data while NODE_ENV=production. Set ALLOW_DEMO_SEED=1 to override.');
             process.exit(1);

@@ -74,7 +74,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Fill the suggestion list from the symptom dictionary.
-    App.load('/appointments/symptoms').then((rows) => {
+    void App.load('/appointments/symptoms').then((rows) => {
         if (rows) { $('symptoms-datalist').innerHTML = rows.map((r) => `<option value="${esc(r.name)}">`).join(''); }
     });
 
@@ -271,7 +271,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const view = e.target.closest('.view-record-btn');
         const move = e.target.closest('.reschedule-btn');
         const cancel = e.target.closest('.cancel-apt-btn');
-        if (view) { viewRecord(Number(view.dataset.aptId), view); }
+        if (view) { void viewRecord(Number(view.dataset.aptId), view); }
         if (move) { openReschedule(move); }
         if (cancel) {
             const ok = await App.confirm(`Cancel your appointment with ${cancel.dataset.doctor} on ${cancel.dataset.when}? The time goes back to other patients.`, {
@@ -281,7 +281,7 @@ document.addEventListener('DOMContentLoaded', () => {
             try {
                 await App.api(`/appointments/${cancel.dataset.aptId}/cancel`, 'POST');
                 App.showToast('Appointment cancelled.', 'success');
-                loadAppointments();
+                void loadAppointments();
             } catch (err) {
                 App.showToast(err.error || 'Could not cancel the appointment.', 'error');
             }
@@ -342,17 +342,17 @@ document.addEventListener('DOMContentLoaded', () => {
             await App.api(`/appointments/${re.id}/reschedule`, 'PUT', { date: $('reschedule-date').value, time: re.time });
             reModal.close();
             App.showToast(`Moved to ${formatDate($('reschedule-date').value)} at ${re.time}.`, 'success');
-            loadAppointments();
+            void loadAppointments();
         } catch (err) {
             reError(err.error || 'Could not move the appointment.');
             btn.disabled = false;
             if (err.status === 409) { $('reschedule-date').dispatchEvent(new Event('change')); }
         }
     });
-    $('filter-form').addEventListener('submit', (e) => { e.preventDefault(); loadAppointments(); });
+    $('filter-form').addEventListener('submit', (e) => { e.preventDefault(); void loadAppointments(); });
     $('filter-clear').addEventListener('click', () => {
         $('filter-form').reset();
-        loadAppointments();
+        void loadAppointments();
     });
 
     // ---------- Records ----------
