@@ -182,7 +182,7 @@ test('simultaneous bookings of one slot let exactly one through', async () => {
         token: t, body: { doctor_id: state.doctor.id, date: futureDate, time: '15:30', symptom: 'race' },
     });
     const results = await Promise.all([send(), send(), send(), send()]);
-    const codes = results.map((r) => r.status).sort();
+    const codes = results.map((r) => r.status).sort((a, b) => a - b);
     assert.deepEqual(codes, [201, 409, 409, 409]);
 });
 

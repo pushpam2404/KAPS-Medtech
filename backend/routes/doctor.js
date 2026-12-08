@@ -203,7 +203,7 @@ router.put('/availability', async (req, res) => {
 
     await db.query(
         'UPDATE Doctors SET availability_start = $1, availability_end = $2, working_days = $3 WHERE id = $4',
-        [start, end, [...new Set(days)].sort(), req.doctorId]
+        [start, end, [...new Set(days)].sort((a, b) => a - b), req.doctorId]
     );
     // Changing hours does not touch appointments that are already booked.
     const stranded = await db.query(
