@@ -9,7 +9,6 @@ const DEPARTMENTS = [
 
 const DEFAULT_START = '09:00';
 const DEFAULT_END = '17:00';
-const DEFAULT_DAYS = [1, 2, 3, 4, 5]; // ISO weekdays: 1 = Monday ... 7 = Sunday
 
 const toMinutes = (t) => {
     const [h, m] = String(t).slice(0, 5).split(':').map(Number);
@@ -121,7 +120,6 @@ module.exports = {
     isHalfHour,
     isoWeekday,
     offeredSlots,
-    DEFAULT_DAYS,
     parseDurationToDays,
     isMedicineActive,
     matchSymptoms,

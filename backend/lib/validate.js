@@ -68,5 +68,4 @@ module.exports = {
     toDate,
     isValidAttachment,
     likePattern,
-    MAX_ATTACHMENT_CHARS,
 };
