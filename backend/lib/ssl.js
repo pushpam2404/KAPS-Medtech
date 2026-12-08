@@ -18,9 +18,9 @@ function resolveSsl(connectionString = '', env = process.env) {
     const cleaned = connectionString.replace(/([?&])(sslmode|uselibpqcompat)=[^&]*&?/g, '$1').replace(/[?&]$/, '');
 
     let mode = (env.DATABASE_SSL || '').toLowerCase();
-    if (!['verify', 'relaxed', 'off'].includes(mode)) {mode = '';}
-    if (!mode && urlMode === 'disable') {mode = 'off';}
-    if (!mode && urlMode === 'no-verify') {mode = 'relaxed';}
+    if (!['verify', 'relaxed', 'off'].includes(mode)) { mode = ''; }
+    if (!mode && urlMode === 'disable') { mode = 'off'; }
+    if (!mode && urlMode === 'no-verify') { mode = 'relaxed'; }
 
     const wantsSsl = Boolean(
         mode ||
@@ -30,8 +30,8 @@ function resolveSsl(connectionString = '', env = process.env) {
         HOSTED.test(cleaned)
     );
 
-    if (mode === 'off' || !wantsSsl) {return { connectionString: cleaned, ssl: false };}
-    if (mode === 'relaxed') {return { connectionString: cleaned, ssl: { rejectUnauthorized: false } };}
+    if (mode === 'off' || !wantsSsl) { return { connectionString: cleaned, ssl: false }; }
+    if (mode === 'relaxed') { return { connectionString: cleaned, ssl: { rejectUnauthorized: false } }; }
     return {
         connectionString: cleaned,
         ssl: env.DATABASE_CA ? { rejectUnauthorized: true, ca: env.DATABASE_CA } : { rejectUnauthorized: true },

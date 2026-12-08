@@ -20,7 +20,7 @@ document.addEventListener('DOMContentLoaded', () => {
             tab.tabIndex = i === index ? 0 : -1;
             panels[i].hidden = i !== index;
         });
-        if (focus) {tabs[index].focus();}
+        if (focus) { tabs[index].focus(); }
     }
     tabs.forEach((tab, i) => {
         tab.addEventListener('click', () => selectTab(i));
@@ -43,7 +43,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // One-click demo logins, when the server offers them.
     fetch('/api/demo-accounts').then((r) => r.json()).then(({ accounts, password }) => {
-        if (!accounts || !accounts.length) {return;}
+        if (!accounts || !accounts.length) { return; }
         document.getElementById('demo-list').innerHTML = accounts.map((a) => `
             <li><button type="button" class="demo-chip" data-email="${App.esc(a.email)}">
                 <strong>${App.esc(a.label)}</strong><span>${App.esc(a.name)}</span>
@@ -51,7 +51,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('demo-accounts').hidden = false;
         document.getElementById('demo-list').addEventListener('click', async (e) => {
             const chip = e.target.closest('.demo-chip');
-            if (!chip) {return;}
+            if (!chip) { return; }
             const chips = document.querySelectorAll('.demo-chip');
             chips.forEach((c) => { c.disabled = true; });
             try {
@@ -97,8 +97,8 @@ document.addEventListener('DOMContentLoaded', () => {
         clearErrors(form);
         const email = document.getElementById('l-email');
         const password = document.getElementById('l-password');
-        if (!email.value.trim()) {return showError('login-error', 'Enter your email address.', email);}
-        if (!password.value) {return showError('login-error', 'Enter your password.', password);}
+        if (!email.value.trim()) { return showError('login-error', 'Enter your email address.', email); }
+        if (!password.value) { return showError('login-error', 'Enter your password.', password); }
 
         await submit(form, form.querySelector('[type="submit"]'), 'Signing in...', async () => {
             try {
@@ -119,9 +119,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const email = document.getElementById('s-email');
         const password = document.getElementById('s-password');
 
-        if (!name.value.trim()) {return showError('signup-error', 'Enter your full name.', name);}
-        if (!email.validity.valid || !email.value) {return showError('signup-error', 'Enter a valid email address.', email);}
-        if (password.value.length < 8) {return showError('signup-error', 'Use a password of at least 8 characters.', password);}
+        if (!name.value.trim()) { return showError('signup-error', 'Enter your full name.', name); }
+        if (!email.validity.valid || !email.value) { return showError('signup-error', 'Enter a valid email address.', email); }
+        if (password.value.length < 8) { return showError('signup-error', 'Use a password of at least 8 characters.', password); }
 
         const payload = { name: name.value, email: email.value, password: password.value, role };
         if (role === 'doctor') {

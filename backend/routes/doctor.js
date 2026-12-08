@@ -11,7 +11,7 @@ const MAX_PRESCRIPTIONS = 20;
 
 async function attachDoctorId(req, res, next) {
     const { rows } = await db.query('SELECT id FROM Doctors WHERE user_id = $1', [req.user.id]);
-    if (!rows.length) {return res.status(400).json({ error: 'Doctor profile not found' });}
+    if (!rows.length) { return res.status(400).json({ error: 'Doctor profile not found' }); }
     req.doctorId = rows[0].id;
     next();
 }
@@ -35,7 +35,7 @@ router.get('/queue', async (req, res) => {
 // GET /api/doctor/patient/:id  (only patients who have booked with this doctor)
 router.get('/patient/:id', async (req, res) => {
     const patientId = toId(req.params.id);
-    if (!patientId) {return res.status(404).json({ error: 'Patient not found' });}
+    if (!patientId) { return res.status(404).json({ error: 'Patient not found' }); }
 
     const { rows } = await db.query(
         `SELECT u.name, u.email, u.phone, u.identifier
@@ -45,7 +45,7 @@ router.get('/patient/:id', async (req, res) => {
              WHERE a.patient_id = u.id AND a.doctor_id = $2)`,
         [patientId, req.doctorId]
     );
-    if (!rows.length) {return res.status(404).json({ error: 'Patient not found' });}
+    if (!rows.length) { return res.status(404).json({ error: 'Patient not found' }); }
 
     await audit(req.user.id, 'patient_view', 'user', patientId);
     const history = await db.query(
@@ -65,10 +65,10 @@ function parseRecord(body) {
     const advice = optionalText(body.advice, 5000);
     const followUp = body.follow_up_date ? toDate(body.follow_up_date) : null;
 
-    if (!appointmentId) {return { error: 'A valid appointment_id is required' };}
-    if (!diagnosis) {return { error: 'Diagnosis is required (2000 characters at most)' };}
-    if (advice === null) {return { error: 'Advice is too long' };}
-    if (body.follow_up_date && !followUp) {return { error: 'follow_up_date must be YYYY-MM-DD' };}
+    if (!appointmentId) { return { error: 'A valid appointment_id is required' }; }
+    if (!diagnosis) { return { error: 'Diagnosis is required (2000 characters at most)' }; }
+    if (advice === null) { return { error: 'Advice is too long' }; }
+    if (body.follow_up_date && !followUp) { return { error: 'follow_up_date must be YYYY-MM-DD' }; }
     if (!isValidAttachment(body.attached_reports)) {
         return { error: 'Report must be a PNG, JPEG, WebP, GIF or PDF under 2 MB' };
     }
@@ -79,21 +79,21 @@ function parseRecord(body) {
     }
     const prescriptions = [];
     for (const p of list) {
-        if (!p || (p.name ?? '') === '') {continue;} // blank rows from the form
+        if (!p || (p.name ?? '') === '') { continue; } // blank rows from the form
         const row = {
             name: requiredText(p.name, 100),
             dosage: optionalText(p.dosage, 50),
             freq: optionalText(p.freq, 50),
             duration: optionalText(p.duration, 50),
         };
-        if (Object.values(row).includes(null)) {return { error: 'A prescription field is invalid or too long' };}
+        if (Object.values(row).includes(null)) { return { error: 'A prescription field is invalid or too long' }; }
         prescriptions.push(row);
     }
 
     const updates = body.patient_updates || {};
     const phone = optionalText(updates.phone, 20);
     const identifier = optionalText(updates.identifier, 50);
-    if (phone === null || identifier === null) {return { error: 'Phone or ID is too long' };}
+    if (phone === null || identifier === null) { return { error: 'Phone or ID is too long' }; }
 
     return {
         value: {
@@ -106,7 +106,7 @@ function parseRecord(body) {
 // POST /api/doctor/record
 router.post('/record', async (req, res) => {
     const { value: r, error } = parseRecord(req.body || {});
-    if (error) {return res.status(400).json({ error });}
+    if (error) { return res.status(400).json({ error }); }
 
     const client = await db.pool.connect();
     try {
@@ -159,14 +159,14 @@ router.post('/record', async (req, res) => {
 // POST /api/doctor/cancel
 router.post('/cancel', async (req, res) => {
     const appointmentId = toId(req.body?.appointment_id);
-    if (!appointmentId) {return res.status(400).json({ error: 'A valid appointment_id is required' });}
+    if (!appointmentId) { return res.status(400).json({ error: 'A valid appointment_id is required' }); }
 
     const { rowCount } = await db.query(
         `UPDATE Appointments SET status = 'Cancelled'
          WHERE id = $1 AND doctor_id = $2 AND status = 'Booked'`,
         [appointmentId, req.doctorId]
     );
-    if (!rowCount) {return res.status(404).json({ error: 'Appointment not found or already processed' });}
+    if (!rowCount) { return res.status(404).json({ error: 'Appointment not found or already processed' }); }
     await audit(req.user.id, 'appointment_cancel', 'appointment', appointmentId);
     res.json({ message: 'Appointment cancelled' });
 });
@@ -199,7 +199,7 @@ router.put('/availability', async (req, res) => {
         return res.status(400).json({ error: 'Hours must be on the half hour, between 06:00 and 22:00, with the end after the start' });
     }
     const valid = Array.isArray(days) && days.length > 0 && days.length <= 7 && days.every((d) => Number.isInteger(d) && d >= 1 && d <= 7);
-    if (!valid) {return res.status(400).json({ error: 'Choose at least one working day' });}
+    if (!valid) { return res.status(400).json({ error: 'Choose at least one working day' }); }
 
     await db.query(
         'UPDATE Doctors SET availability_start = $1, availability_end = $2, working_days = $3 WHERE id = $4',
@@ -221,12 +221,12 @@ router.post('/days-off', async (req, res) => {
     const start = toDate(req.body?.start_date);
     const end = toDate(req.body?.end_date || req.body?.start_date);
     const reason = optionalText(req.body?.reason, 100);
-    if (!start || !end || end < start) {return res.status(400).json({ error: 'Give a start date and an end date that is not before it' });}
-    if (reason === null) {return res.status(400).json({ error: 'Reason is too long' });}
+    if (!start || !end || end < start) { return res.status(400).json({ error: 'Give a start date and an end date that is not before it' }); }
+    if (reason === null) { return res.status(400).json({ error: 'Reason is too long' }); }
 
     const { rows: today } = await db.query(`SELECT ${notInThePast()} AS ok, ($2::date - $1::date) <= 366 AS short`, [start, end]);
-    if (!today[0].ok) {return res.status(400).json({ error: 'Days off cannot start in the past' });}
-    if (!today[0].short) {return res.status(400).json({ error: 'A block can cover at most a year' });}
+    if (!today[0].ok) { return res.status(400).json({ error: 'Days off cannot start in the past' }); }
+    if (!today[0].short) { return res.status(400).json({ error: 'A block can cover at most a year' }); }
 
     const created = await db.query(
         'INSERT INTO DoctorDaysOff (doctor_id, start_date, end_date, reason) VALUES ($1,$2,$3,$4) RETURNING id',
@@ -243,12 +243,12 @@ router.post('/days-off', async (req, res) => {
 // DELETE /api/doctor/days-off/:id
 router.delete('/days-off/:id', async (req, res) => {
     const id = toId(req.params.id);
-    if (!id) {return res.status(404).json({ error: 'Not found' });}
+    if (!id) { return res.status(404).json({ error: 'Not found' }); }
     const { rowCount } = await db.query(
         'DELETE FROM DoctorDaysOff WHERE id = $1 AND doctor_id = $2',
         [id, req.doctorId]
     );
-    if (!rowCount) {return res.status(404).json({ error: 'Not found' });}
+    if (!rowCount) { return res.status(404).json({ error: 'Not found' }); }
     res.json({ message: 'Removed' });
 });
 

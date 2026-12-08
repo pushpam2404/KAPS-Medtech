@@ -20,7 +20,7 @@ test('slots follow the hours given', () => {
 
 test('half-hour times', () => {
     assert.ok(isHalfHour('13:30'));
-    for (const t of ['10:15', '9:00', '24:00', '', undefined, null, 1000]) {assert.equal(isHalfHour(t), false, String(t));}
+    for (const t of ['10:15', '9:00', '24:00', '', undefined, null, 1000]) { assert.equal(isHalfHour(t), false, String(t)); }
 });
 
 test('weekdays are ISO numbered', () => {
