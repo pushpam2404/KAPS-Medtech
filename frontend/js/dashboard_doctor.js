@@ -93,7 +93,7 @@ document.addEventListener('DOMContentLoaded', () => {
         row.querySelector('.med-remove').addEventListener('click', () => {
             if ($('med-rows').children.length > 1) { row.remove(); }
         });
-        $('med-rows').appendChild(row);
+        $('med-rows').append(row);
     }
     $('add-med-btn').addEventListener('click', () => {
         addMedRow();

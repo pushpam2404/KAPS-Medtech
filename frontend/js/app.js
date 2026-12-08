@@ -129,7 +129,7 @@ const App = {
                 if (a) { answer = a.dataset.answer === 'yes'; dlg.close(); }
             });
             dlg.addEventListener('close', () => { dlg.remove(); resolve(answer); });
-            document.body.appendChild(dlg);
+            document.body.append(dlg);
             dlg.showModal();
             dlg.querySelector('[data-answer="no"]').focus();
         });
