@@ -158,7 +158,7 @@ const App = {
 
     // Guard a dashboard page. `allowed` is a list of roles; others are sent to their own page.
     checkAuth(allowed) {
-        let expired = false;
+        let expired;
         try {
             const payload = JSON.parse(atob(App.state.token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
             expired = payload.exp * 1000 < Date.now();
