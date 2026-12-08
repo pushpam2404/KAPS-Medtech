@@ -109,17 +109,18 @@ test('login failures are 401 and the same for unknown email and wrong password',
     assert.equal(wrong.data.error, unknown.data.error);
 });
 
+const signupDoctor = (extra) => api('POST', '/auth/signup', {
+    body: {
+        name: 'Dr Test', email: `drtest_${stamp}_${Math.random()}@example.edu`, password: 'a-decent-password',
+        role: 'doctor', department: 'Neurology', ...extra,
+    },
+});
+
 test('doctor self-registration needs the invite code', async () => {
-    const doc = (extra) => api('POST', '/auth/signup', {
-        body: {
-            name: 'Dr Test', email: `drtest_${stamp}_${Math.random()}@example.edu`, password: 'a-decent-password',
-            role: 'doctor', department: 'Neurology', ...extra,
-        },
-    });
-    assert.equal((await doc({})).status, 403);
-    assert.equal((await doc({ doctor_code: 'wrong' })).status, 403);
-    assert.equal((await doc({ doctor_code: 'test-invite', department: 'Astrology' })).status, 400);
-    assert.equal((await doc({ doctor_code: 'test-invite' })).status, 201);
+    assert.equal((await signupDoctor({})).status, 403);
+    assert.equal((await signupDoctor({ doctor_code: 'wrong' })).status, 403);
+    assert.equal((await signupDoctor({ doctor_code: 'test-invite', department: 'Astrology' })).status, 400);
+    assert.equal((await signupDoctor({ doctor_code: 'test-invite' })).status, 201);
 });
 
 test('protected routes require a valid token', async () => {

@@ -21,16 +21,16 @@ const DEMO_PATIENTS = [
 ];
 
 // Row counts for everything the seed owns.
+const countRows = async (sql, params = []) => (await db.query(sql, params)).rows[0].n;
 const snapshot = async () => {
-    const one = async (sql, params = []) => (await db.query(sql, params)).rows[0].n;
     const join = `FROM Appointments a JOIN Users u ON u.id = a.patient_id WHERE u.email = ANY($1)`;
     return {
-        users: await one('SELECT count(*)::int n FROM Users WHERE email = ANY($1)', [DEMO_PATIENTS]),
-        appointments: await one(`SELECT count(*)::int n ${join}`, [DEMO_PATIENTS]),
-        cancelled: await one(`SELECT count(*)::int n ${join} AND a.status = 'Cancelled'`, [DEMO_PATIENTS]),
-        records: await one(`SELECT count(*)::int n FROM MedicalRecords m JOIN Appointments a ON a.id = m.appointment_id JOIN Users u ON u.id = a.patient_id WHERE u.email = ANY($1)`, [DEMO_PATIENTS]),
-        prescriptions: await one(`SELECT count(*)::int n FROM Prescriptions p JOIN MedicalRecords m ON m.id = p.record_id JOIN Appointments a ON a.id = m.appointment_id JOIN Users u ON u.id = a.patient_id WHERE u.email = ANY($1)`, [DEMO_PATIENTS]),
-        daysOff: await one(`SELECT count(*)::int n FROM DoctorDaysOff o JOIN Doctors d ON d.id = o.doctor_id JOIN Users u ON u.id = d.user_id WHERE u.email = 'cardio1@health.edu'`),
+        users: await countRows('SELECT count(*)::int n FROM Users WHERE email = ANY($1)', [DEMO_PATIENTS]),
+        appointments: await countRows(`SELECT count(*)::int n ${join}`, [DEMO_PATIENTS]),
+        cancelled: await countRows(`SELECT count(*)::int n ${join} AND a.status = 'Cancelled'`, [DEMO_PATIENTS]),
+        records: await countRows(`SELECT count(*)::int n FROM MedicalRecords m JOIN Appointments a ON a.id = m.appointment_id JOIN Users u ON u.id = a.patient_id WHERE u.email = ANY($1)`, [DEMO_PATIENTS]),
+        prescriptions: await countRows(`SELECT count(*)::int n FROM Prescriptions p JOIN MedicalRecords m ON m.id = p.record_id JOIN Appointments a ON a.id = m.appointment_id JOIN Users u ON u.id = a.patient_id WHERE u.email = ANY($1)`, [DEMO_PATIENTS]),
+        daysOff: await countRows(`SELECT count(*)::int n FROM DoctorDaysOff o JOIN Doctors d ON d.id = o.doctor_id JOIN Users u ON u.id = d.user_id WHERE u.email = 'cardio1@health.edu'`),
     };
 };
 
