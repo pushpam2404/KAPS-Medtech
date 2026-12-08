@@ -55,6 +55,6 @@ test('attachments: images and PDF as base64 data URLs only', () => {
 });
 
 test('LIKE wildcards are escaped', () => {
-    assert.equal(likePattern('100%_x'), '%100\\%\\_x%');
-    assert.equal(likePattern('a\\b'), '%a\\\\b%');
+    assert.equal(likePattern('100%_x'), String.raw`%100\%\_x%`);
+    assert.equal(likePattern(String.raw`a\b`), String.raw`%a\\b%`);
 });
