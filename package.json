@@ -18,6 +18,7 @@
     "db:init": "node backend/init_db.js",
     "test": "node --test \"test/unit/*.test.js\"",
     "test:integration": "node --test --test-concurrency=1 \"test/integration/*.test.js\"",
+    "lint": "oxlint .",
     "db:migrate": "node backend/init_db.js --migrate",
     "db:seed:demo": "node backend/seed_demo.js",
     "db:reset:demo": "node backend/seed_demo.js --reset"
@@ -29,5 +30,10 @@
     "express": "^5.3.0",
     "jsonwebtoken": "^9.0.3",
     "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@cloudflare/oxlint-config": "^0.2.0",
+    "oxlint": "^1.97.0",
+    "tsrs": "^7.1.0-rc.1"
   }
 }
