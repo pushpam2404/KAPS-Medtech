@@ -5,9 +5,7 @@ export default defineConfig({
   extends: [cloudflare],
   env: cloudflare.env,
   ignorePatterns: cloudflare.ignorePatterns,
-  rules: {
-    'unicorn/prefer-top-level-await': 'off',
-  },
+  rules: {},
   overrides: [
     {
       files: ['backend/**/*.js', 'scripts/**/*.js', 'test/**/*.js'],
@@ -18,6 +16,8 @@ export default defineConfig({
       },
       rules: {
         'typescript/no-require-imports': 'off',
+        // CommonJS scripts cannot use top-level await without converting to ESM
+        'unicorn/prefer-top-level-await': 'off',
       },
     },
     {
