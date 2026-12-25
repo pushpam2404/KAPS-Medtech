@@ -187,6 +187,30 @@ test('simultaneous bookings of one slot let exactly one through', async () => {
     assert.deepEqual(codes, [201, 409, 409, 409]);
 });
 
+test('openings give two weeks per doctor and agree with the slots route', async () => {
+    const t = state.student.token;
+    const get = (query) => api('GET', `/appointments/openings?${query}`, { token: t });
+    const dept = await get(`department=Neurology&from=${futureDate}`);
+    assert.equal(dept.status, 200);
+    assert.deepEqual(new Set(dept.data.map((d) => d.doctor_id)), new Set(state.doctors.map((d) => d.id)));
+
+    const { days } = dept.data.find((d) => d.doctor_id === state.doctor.id);
+    assert.equal(days.length, 14);
+    assert.equal(days[0].date, futureDate);
+    assert.ok(!days[0].free.includes('10:00'), 'the booked slot is gone');
+    for (const d of [days[0], days[4], days[7]]) {
+        const slots = await api('GET', `/appointments/slots?doctor_id=${state.doctor.id}&date=${d.date}`, { token: t });
+        assert.deepEqual(d.free, slots.data);
+    }
+
+    const one = await get(`doctor_id=${state.doctor.id}&from=${futureDate}`);
+    assert.deepEqual(one.data, [{ doctor_id: state.doctor.id, days }]);
+    assert.equal((await get(`doctor_id=999999&from=${futureDate}`)).status, 404);
+    assert.equal((await get(`department=Nope&from=${futureDate}`)).status, 400);
+    assert.equal((await get('department=Neurology&from=2030-02-30')).status, 400);
+    assert.equal((await api('GET', `/appointments/openings?department=Neurology&from=${futureDate}`)).status, 401);
+});
+
 test('patient lists, reschedules and is stopped from touching others', async () => {
     const t = state.student.token;
     const mine = await api('GET', '/appointments/my-appointments', { token: t });

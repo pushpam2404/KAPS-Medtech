@@ -2,7 +2,7 @@ const express = require('express');
 const db = require('../db');
 const { authenticateToken } = require('../middleware/auth');
 const { DEPARTMENTS, isHalfHour, isMedicineActive, matchSymptoms } = require('../lib/clinic');
-const { getDoctorDay, notInThePast } = require('../lib/schedule');
+const { getDoctorDay, getDoctorDays, notInThePast } = require('../lib/schedule');
 const { loadOwnedAppointment } = require('../lib/appointments');
 const { toId, toDate, optionalText, requiredText, likePattern } = require('../lib/validate');
 
@@ -46,6 +46,26 @@ router.get('/slots', authenticateToken, async (req, res) => {
     const day = await getDoctorDay(doctorId, date);
     if (!day) { return res.status(404).json({ error: 'Unknown doctor' }); }
     res.json(day.free);
+});
+
+// GET /api/appointments/openings?department= | doctor_id= &from=
+// Two weeks of free slots per doctor, so a page can show the next free time without asking day by day.
+router.get('/openings', authenticateToken, async (req, res) => {
+    const { department } = req.query;
+    const doctorId = toId(req.query.doctor_id);
+    const from = toDate(req.query.from);
+    if (!from || (!doctorId && !DEPARTMENTS.includes(department))) {
+        return res.status(400).json({ error: 'A valid from date (YYYY-MM-DD) and a department or doctor_id are required' });
+    }
+
+    let ids = [doctorId];
+    if (!doctorId) {
+        const { rows } = await db.query('SELECT id FROM Doctors WHERE department = $1', [department]);
+        ids = rows.map((d) => d.id);
+    }
+    const doctors = await getDoctorDays(ids, from, 14);
+    if (doctorId && !doctors.length) { return res.status(404).json({ error: 'Unknown doctor' }); }
+    res.json(doctors.map((d) => ({ doctor_id: d.doctorId, days: d.days.map(({ date, free }) => ({ date, free })) })));
 });
 
 // Shared by booking and rescheduling. Returns an error string, or null when the slot is acceptable.
