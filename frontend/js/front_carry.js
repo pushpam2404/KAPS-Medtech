@@ -11,6 +11,7 @@
     const copies = faces.map((f) => f.cloneNode(true));
     stage.append(...copies);
 
+    const where = document.getElementById('where');
     const still = window.matchMedia('(prefers-reduced-motion: reduce)');
     const wide = window.matchMedia('(min-width: 900px)');
     let shift = { x: 0, y: 0 };
@@ -26,7 +27,10 @@
     function setChapter(name) {
         story.dataset.at = name;
         copies.forEach((f) => f.classList.toggle('is-current', f.dataset.face === name));
-        if (name === 'signin') { keep(); }
+        where.querySelectorAll('a').forEach((a) => {
+            if (a.dataset.to === name) { a.setAttribute('aria-current', 'true'); }
+            else { a.removeAttribute('aria-current'); }
+        });
     }
 
     const clamp = (n) => Math.min(1, Math.max(0, n));
@@ -82,8 +86,14 @@
         }
     }, { rootMargin: '-50% 0px -49% 0px' });
     chapters.forEach((c) => watcher.observe(c));
+    // The marker stays out of the way while the day itself is on screen.
+    new IntersectionObserver(([day]) => where.classList.toggle('is-shown', !day.isIntersecting), { rootMargin: '-50% 0px -49% 0px' })
+        .observe(document.querySelector('.day'));
 
     // ---------- Taking a time ----------
+
+    // A tap on the half hour already marked fires no change event, but it is still a pick.
+    App.frontDay.box.addEventListener('click', (e) => { if (e.target.matches('input')) { keep(); } });
 
     // Picking only marks the half hour. The button, or Enter, goes to sign-in and the block travels with it.
     function travel() {

@@ -2,8 +2,30 @@
 
 .patient-main { padding-bottom: 2rem; }
 .patient-main:focus { outline: none; }
-.next-visit { margin-bottom: 1.75rem; }
-.next-visit.is-none { display: none; }
+.next-visit { position: sticky; top: 0.5rem; z-index: 5; align-items: center; height: 14rem; min-height: 0; margin-bottom: 1.75rem; padding-block: 0.75rem; transition: background-color var(--t), color var(--t); }
+.next-visit.is-open { background: var(--surface); color: var(--ink); }
+.next-visit.is-open .slot-feature-time { color: var(--line-strong); }
+.next-visit .slot-feature-time { grid-row: auto; font-size: clamp(3rem, 11vw, 9rem); }
+.next-visit .visit-text { min-width: 0; }
+.next-visit .visit-text p { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.next-visit .slot-feature-title { margin-bottom: 0.25rem; font-size: 1.75rem; line-height: 1.2; }
+.next-visit .visit-text > p { min-height: 1.5em; line-height: 1.5; }
+.visit-foot { display: flex; align-items: center; min-height: 48px; }
+.visit-foot p { min-width: 0; }
+html:has(.next-visit:not([hidden])) { scroll-padding-top: 15rem; }
+
+@media (max-width: 760px) {
+    .next-visit { grid-template-columns: auto minmax(0, 1fr); align-content: center; gap: 0 0.875rem; height: 13rem; }
+    .next-visit .visit-text { display: contents; }
+    .next-visit .slot-feature-title { font-size: 1.125rem; }
+    .next-visit .visit-text > p, .visit-foot { grid-column: 1 / -1; }
+}
+
+/* On a short screen the stuck block would leave no room for the form. */
+@media (max-height: 640px) {
+    .next-visit { position: static; }
+    html:has(.next-visit) { scroll-padding-top: 0; }
+}
 
 .steps { display: flex; flex-wrap: wrap; gap: 0.5rem clamp(0.75rem, 3vw, 1.5rem); margin-bottom: 1.5rem; }
 .steps li { padding-bottom: 0.25rem; border-bottom: 4px solid var(--line); min-width: 5rem; font-weight: 700; color: var(--ink-soft); }

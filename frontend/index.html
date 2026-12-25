@@ -68,7 +68,7 @@
                 </div>
             </div>
 
-            <section class="chapter" data-chapter="book" aria-labelledby="h-book">
+            <section class="chapter" id="ch-book" data-chapter="book" aria-labelledby="h-book">
                 <div class="chapter-text">
                     <h2 id="h-book">You book it</h2>
                     <p>Say what the visit is about. A department is suggested from your words by keyword match, and you can pick another. Then choose a doctor, a date and a free half hour.</p>
@@ -85,7 +85,7 @@
                 </div>
             </section>
 
-            <section class="chapter" data-chapter="visit" aria-labelledby="h-visit">
+            <section class="chapter" id="ch-visit" data-chapter="visit" aria-labelledby="h-visit">
                 <div class="chapter-text">
                     <h2 id="h-visit">You turn up</h2>
                     <p>The doctor has you in their queue, with your earlier visits beside the form. They write the diagnosis and advice there, and can attach a report.</p>
@@ -100,7 +100,7 @@
                 </div>
             </section>
 
-            <section class="chapter" data-chapter="keep" aria-labelledby="h-keep">
+            <section class="chapter" id="ch-keep" data-chapter="keep" aria-labelledby="h-keep">
                 <div class="chapter-text">
                     <h2 id="h-keep">You keep what they wrote</h2>
                     <p>Medicines stay on your list until the course ends. If the doctor asks you back, the date is under your follow-ups.</p>
@@ -124,7 +124,7 @@
                 <div class="face" data-face="signin">
                     <p class="face-time"><b data-pick>11:00</b> to <span data-pick-end>11:30</span></p>
                     <p class="face-lead">Not booked yet</p>
-                    <p>When you book, we mark this time if the doctor is free then.</p>
+                    <p>A time you tap in the day above comes with you. It is chosen if the doctor is free then.</p>
                 </div>
 
                 <div class="sheet signin-sheet">
@@ -202,6 +202,13 @@
             </section>
         </div>
     </main>
+
+    <nav class="where" id="where" aria-label="On this page">
+        <a href="#ch-book" data-to="book">Booking</a>
+        <a href="#ch-visit" data-to="visit">The visit</a>
+        <a href="#ch-keep" data-to="keep">Your record</a>
+        <a href="#sign-in" data-to="signin">Sign in</a>
+    </nav>
 
     <footer class="site-footer">
         <div class="shell">

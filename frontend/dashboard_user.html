@@ -17,6 +17,7 @@
     <link rel="stylesheet" href="css/patient.css">
     <!-- Must follow the stylesheets: a script here holds the page body back until they apply, which Chrome needs to see the view-transition opt-in. -->
     <script src="js/app.js"></script>
+    <script src="js/next_visit.js"></script>
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -35,9 +36,18 @@
     </header>
 
     <main class="shell patient-main" id="main" tabindex="-1">
-        <section id="next-visit" class="slot-feature next-visit is-loading" aria-live="polite" aria-label="Your next visit">
-            <p class="slot-feature-time" aria-hidden="true">--:--</p>
-            <p>Looking for your next visit...</p>
+        <section id="next-visit" class="slot-feature next-visit is-loading is-open" aria-label="Your visit" tabindex="-1">
+            <p class="slot-feature-time" data-f="time">--:--</p>
+            <div class="visit-text">
+                <h2 class="slot-feature-title" data-f="title">Looking for your next visit</h2>
+                <p data-f="one"></p>
+                <p data-f="two"></p>
+                <p data-f="three"></p>
+                <div class="visit-foot">
+                    <p data-f="note"></p>
+                    <button type="button" class="btn" data-next="manage" hidden>Reschedule or cancel</button>
+                </div>
+            </div>
         </section>
 
         <nav class="tabs" aria-label="Sections">
@@ -180,7 +190,6 @@
     </footer>
     <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
 
-    <script src="js/next_visit.js"></script>
     <script src="js/patient_history.js"></script>
     <script src="js/dashboard_user.js"></script>
 </body>

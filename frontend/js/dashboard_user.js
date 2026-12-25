@@ -66,6 +66,15 @@ document.addEventListener('DOMContentLoaded', () => {
     // ---------- Booking ----------
 
     let booking = { dept: '', reason: '', doctor: null, doctorName: '', date: null, time: null };
+    let pickNote = '';
+    const sync = () => nextVisit.draft({
+        dept: booking.dept,
+        doctor: booking.doctorName,
+        date: booking.date,
+        time: booking.time,
+        reason: $('symptom-input').value.trim(),
+        note: pickNote,
+    });
     let doctorsById = new Map();
     const hoursText = (d) => `${App.formatDays(d.working_days)}, ${d.start_time} to ${d.end_time}`;
     let suggestedDept = null;
@@ -74,6 +83,12 @@ document.addEventListener('DOMContentLoaded', () => {
     let suggestSeq = 0;
 
     function goToStep(step) {
+        // Going back drops the later choices, so the block never shows a stale one.
+        if (step < 3) {
+            Object.assign(booking, { doctor: null, doctorName: '', date: null, time: null });
+            pickNote = '';
+        }
+        if (step === 1) { booking.dept = ''; }
         [1, 2, 3].forEach((n) => { $(`book-step-${n}`).hidden = n !== step; });
         document.querySelectorAll('.steps li').forEach((li) => {
             const n = Number(li.dataset.step);
@@ -81,6 +96,7 @@ document.addEventListener('DOMContentLoaded', () => {
             else { li.removeAttribute('aria-current'); }
             li.classList.toggle('done', n < step);
         });
+        sync();
     }
 
     // Fill the suggestion list from the symptom dictionary.
@@ -97,6 +113,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     $('symptom-input').addEventListener('input', (e) => {
+        sync();
         clearTimeout(debounce);
         const text = e.target.value.trim();
         const box = $('symptom-suggestion');
@@ -176,6 +193,7 @@ document.addEventListener('DOMContentLoaded', () => {
         booking.doctor = Number(btn.dataset.doctorId);
         booking.doctorName = btn.dataset.name;
         booking.date = null;
+        booking.time = null;
         $('selected-doctor').textContent = booking.doctorName;
         const date = $('book-date');
         date.min = App.todayISO();
@@ -197,10 +215,25 @@ document.addEventListener('DOMContentLoaded', () => {
         return slots.filter((t) => t > now);
     }
 
+    function chooseTime(time) {
+        booking.time = time;
+        $('slots-container').querySelectorAll('.slot-block').forEach((s) => s.setAttribute('aria-pressed', String(s.dataset.time === time)));
+        $('confirm-book-btn').textContent = `Book ${time} with ${booking.doctorName}`;
+        $('confirm-book-btn').hidden = !time;
+        sync();
+    }
+
+    // A time brought from the front page is chosen if the day has it, and dropped out loud if not.
     function showSlots(slots) {
+        const pick = sessionStorage.getItem('slot');
         $('slots-container').innerHTML = slots.length
-            ? App.slotButtons(slots, sessionStorage.getItem('slot'))
+            ? App.slotButtons(slots, pick)
             : `<p class="hint">${esc(emptyDayMessage(doctorsById.get(booking.doctor), booking.date))}</p>`;
+        if (!pick || !slots.length) { return chooseTime(null); }
+        if (slots.includes(pick)) { return chooseTime(pick); }
+        sessionStorage.removeItem('slot');
+        pickNote = `${pick} is taken that day. Pick another time.`;
+        chooseTime(null);
     }
 
     async function showFirstFreeDay(doc) {
@@ -231,8 +264,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     $('book-date').addEventListener('change', async (e) => {
         booking.date = e.target.value;
-        booking.time = null;
-        $('confirm-book-btn').hidden = true;
+        pickNote = '';
+        chooseTime(null);
         const box = $('slots-container');
         if (!booking.date) { return box.replaceChildren(); }
 
@@ -242,11 +275,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     $('slots-container').addEventListener('click', (e) => {
         const slot = e.target.closest('.slot-block');
-        if (!slot) { return; }
-        $('slots-container').querySelectorAll('.slot-block').forEach((s) => s.setAttribute('aria-pressed', String(s === slot)));
-        booking.time = slot.dataset.time;
-        $('confirm-book-btn').textContent = `Book ${booking.time} with ${booking.doctorName}`;
-        $('confirm-book-btn').hidden = false;
+        if (slot) {
+            pickNote = '';
+            chooseTime(slot.dataset.time);
+        }
     });
 
     $('confirm-book-btn').addEventListener('click', async () => {
@@ -263,9 +295,10 @@ document.addEventListener('DOMContentLoaded', () => {
             suggestedDept = null;
             markSuggested(null);
             sessionStorage.removeItem('slot');
+            await nextVisit.refresh({ date: booking.date, time: booking.time });
             goToStep(1);
-            showView('view-visits');
-            void nextVisit.refresh();
+            window.scrollTo({ top: 0 });
+            $('next-visit').focus({ preventScroll: true });
         } catch (error) {
             App.showToast(error.error || 'Booking failed', 'error');
             if (error.status === 409) { $('book-date').dispatchEvent(new Event('change')); }
