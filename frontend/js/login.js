@@ -5,7 +5,7 @@ const DEPARTMENTS = [
     'Dermatology', 'Psychiatry', 'ENT', 'Ophthalmology', 'Endocrinology', 'Nephrology', 'Dentistry',
 ];
 
-document.addEventListener('DOMContentLoaded', () => {
+(() => {
     if (App.state.token) {
         window.location.replace(App.state.role === 'doctor' ? 'dashboard_doctor.html' : 'dashboard_user.html');
         return;
@@ -62,6 +62,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.getElementById(errorId).hidden = true;
                 try {
                     const res = await App.api('/auth/login', 'POST', { email: chip.dataset.email, password });
+                    App.front.leaving(res.role);
                     App.login(res.token, res.role, { name: res.name, id: res.id });
                 } catch (error) {
                     chips.forEach((c) => { c.disabled = false; });
@@ -109,6 +110,7 @@ document.addEventListener('DOMContentLoaded', () => {
         await submit(form, form.querySelector('[type="submit"]'), 'Signing in...', async () => {
             try {
                 const res = await App.api('/auth/login', 'POST', { email: email.value, password: password.value });
+                App.front.leaving(res.role);
                 App.login(res.token, res.role, { name: res.name, id: res.id });
             } catch (error) {
                 showError('login-error', error.error || 'Sign in failed. Try again.');
@@ -148,4 +150,4 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     });
-});
+})();

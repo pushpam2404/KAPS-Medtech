@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light dark">
-    <title>Dashboard - KAPS MedTech</title>
+    <title>Today - KAPS MedTech</title>
     <link rel="icon" href="img/mark.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
     <link rel="manifest" href="manifest.webmanifest">
@@ -13,11 +13,13 @@
     <link rel="preload" href="fonts/andika-700.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/rosario.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="css/base.css">
-    <link rel="stylesheet" href="css/block.css">
+    <link rel="stylesheet" href="css/words.css">
     <link rel="stylesheet" href="css/patient.css">
-    <!-- Must follow the stylesheets: a script here holds the page body back until they apply, which Chrome needs to see the view-transition opt-in. -->
+    <link rel="stylesheet" href="css/booking.css">
+    <!-- Hold the first paint until the sentence is in place, so it can travel here from the sign-in page. -->
+    <link rel="expect" href="#ready" blocking="render">
+    <!-- After the stylesheets, so it waits for them: Chrome has to see the view-transition opt-in before the body. -->
     <script src="js/app.js"></script>
-    <script src="js/next_visit.js"></script>
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -27,6 +29,10 @@
                 <img class="brand-mark" src="img/mark.svg" alt="" width="32" height="32">
                 <span class="brand-name">KAPS MedTech</span>
             </div>
+            <nav class="places" aria-label="Sections">
+                <button type="button" class="place" data-view="view-today" aria-current="page">Today</button>
+                <button type="button" class="place" data-view="view-history">Your visits</button>
+            </nav>
             <div class="topbar-user">
                 <span id="welcome-msg" class="user-name"></span>
                 <span id="role-badge" class="chip chip-role"></span>
@@ -35,97 +41,117 @@
         </div>
     </header>
 
-    <main class="shell patient-main" id="main" tabindex="-1">
-        <section id="next-visit" class="slot-feature next-visit is-loading is-open" aria-label="Your visit" tabindex="-1">
-            <p class="slot-feature-time" data-f="time">--:--</p>
-            <div class="visit-text">
-                <h2 class="slot-feature-title" data-f="title">Looking for your next visit</h2>
-                <p data-f="one"></p>
-                <p data-f="two"></p>
-                <p data-f="three"></p>
-                <div class="visit-foot">
-                    <p data-f="note"></p>
-                    <button type="button" class="btn" data-next="manage" hidden>Reschedule or cancel</button>
+    <main class="patient-main" id="main" tabindex="-1">
+        <section id="view-today" class="view" aria-labelledby="h-today">
+            <h1 id="h-today" class="visually-hidden">Today</h1>
+            <form class="shell ask" id="ask-form" novalidate>
+                <h2><label class="ask-q" for="ask-input">What's the trouble?</label></h2>
+                <textarea id="ask-input" class="ask-input words" rows="1" maxlength="255" autocomplete="off" placeholder="headache for three days" aria-describedby="ask-answer"></textarea>
+                <div class="ask-foot">
+                    <div id="ask-answer" class="ask-answer" role="status"></div>
+                    <button type="submit" class="btn btn-primary btn-big">Find a time</button>
+                </div>
+            </form>
+
+            <div class="sheet">
+                <div class="shell today-cols">
+                    <section aria-labelledby="h-coming">
+                        <h2 id="h-coming" class="h-sub">Coming up</h2>
+                        <p id="today-note" class="done-note" role="status" tabindex="-1"></p>
+                        <ul id="coming-list"></ul>
+                    </section>
+                    <section aria-labelledby="h-take">
+                        <h2 id="h-take" class="h-sub">Medicines to take now</h2>
+                        <ul id="medicine-list"></ul>
+                    </section>
+                    <section id="comeback" aria-labelledby="h-comeback" hidden>
+                        <h2 id="h-comeback" class="h-sub">Come back</h2>
+                        <ul id="comeback-list"></ul>
+                    </section>
                 </div>
             </div>
-            <strong class="stamp" aria-hidden="true">Booked</strong>
-            <div class="day-rail" aria-hidden="true"><i></i><span>08:00</span><span>13:00</span><span>18:00</span></div>
         </section>
 
-        <nav class="tabs" aria-label="Sections">
-            <button type="button" class="tab" data-view="view-book" aria-current="page">Book a visit</button>
-            <button type="button" class="tab" data-view="view-visits">Visits and prescriptions</button>
-        </nav>
+        <section id="view-book" class="view" aria-labelledby="h-book" hidden>
+            <div class="shell say">
+                <h1 id="h-book" class="visually-hidden">Book a visit</h1>
+                <p id="sentence" class="sentence"></p>
+                <div class="say-foot">
+                    <p id="book-next" role="status"></p>
+                    <button type="button" id="book-confirm" class="btn btn-primary btn-big" hidden></button>
+                    <button type="button" id="book-leave" class="btn btn-quiet">Not now</button>
+                </div>
+                <p id="book-error" class="form-error" role="alert" hidden></p>
+            </div>
 
-        <div class="sheet">
-            <section id="view-book" class="view" aria-labelledby="h-book">
-                <h1 id="h-book">Book a visit</h1>
+            <div class="sheet" id="book-panel">
+                <div class="shell">
+                    <div id="part-reason" class="part-reason" hidden>
+                        <form id="reason-form" novalidate>
+                            <label for="symptom-input">What's the trouble?</label>
+                            <textarea id="symptom-input" class="input words" rows="2" maxlength="255" autocomplete="off" aria-describedby="reason-hint reason-answer"></textarea>
+                            <p id="reason-hint" class="hint">Say it the way you would to a friend. The doctor reads these words.</p>
+                            <div id="reason-answer" class="ask-answer" role="status"></div>
+                            <button type="submit" class="btn btn-primary" id="reason-go">Next</button>
+                        </form>
+                        <div>
+                            <h2 class="h-sub" id="h-dept">Or pick the department yourself</h2>
+                            <ul class="dept-list" aria-labelledby="h-dept">
+                        <li><button type="button" class="dept" data-dept="General Medicine"><b>General Medicine</b><span>Fever, cold, general check-ups</span></button></li>
+                        <li><button type="button" class="dept" data-dept="Cardiology"><b>Cardiology</b><span>Heart, chest pain, pulse</span></button></li>
+                        <li><button type="button" class="dept" data-dept="Pulmonology"><b>Pulmonology</b><span>Lungs, breathing, cough</span></button></li>
+                        <li><button type="button" class="dept" data-dept="Gastroenterology"><b>Gastroenterology</b><span>Stomach, digestion, food poisoning</span></button></li>
+                        <li><button type="button" class="dept" data-dept="Neurology"><b>Neurology</b><span>Headaches, nerves, balance</span></button></li>
+                        <li><button type="button" class="dept" data-dept="Orthopedics"><b>Orthopedics</b><span>Bones, joints, muscles, injuries</span></button></li>
+                        <li><button type="button" class="dept" data-dept="Dermatology"><b>Dermatology</b><span>Skin, rashes, acne</span></button></li>
+                        <li><button type="button" class="dept" data-dept="Psychiatry"><b>Psychiatry</b><span>Mental health, anxiety, sleep</span></button></li>
+                        <li><button type="button" class="dept" data-dept="ENT"><b>ENT</b><span>Ear, nose and throat</span></button></li>
+                        <li><button type="button" class="dept" data-dept="Ophthalmology"><b>Ophthalmology</b><span>Eyes and vision</span></button></li>
+                        <li><button type="button" class="dept" data-dept="Endocrinology"><b>Endocrinology</b><span>Hormones, diabetes, thyroid</span></button></li>
+                        <li><button type="button" class="dept" data-dept="Nephrology"><b>Nephrology</b><span>Kidneys and urinary tract</span></button></li>
+                        <li><button type="button" class="dept" data-dept="Dentistry"><b>Dentistry</b><span>Teeth and gums</span></button></li>
+                            </ul>
+                        </div>
+                    </div>
 
-                <ol class="steps" aria-label="Progress">
-                    <li data-step="1" aria-current="step">Reason</li>
-                    <li data-step="2">Doctor</li>
-                    <li data-step="3">Time</li>
-                </ol>
+                    <div id="part-doctor" hidden>
+                        <div class="part-head">
+                            <label for="dept-select">Doctors in</label>
+                            <select id="dept-select" class="input"><option>General Medicine</option><option>Cardiology</option><option>Pulmonology</option><option>Gastroenterology</option><option>Neurology</option><option>Orthopedics</option><option>Dermatology</option><option>Psychiatry</option><option>ENT</option><option>Ophthalmology</option><option>Endocrinology</option><option>Nephrology</option><option>Dentistry</option></select>
+                        </div>
+                        <p id="dept-note" class="note" hidden></p>
+                        <ul id="doctors-list"></ul>
+                    </div>
 
-                <div id="book-step-1">
+                    <div id="part-when" class="part-when" hidden>
+                        <div>
+                            <p id="when-note" class="note" role="status"></p>
+                            <div class="part-head">
+                                <h2 class="h-sub" id="h-day">Day</h2>
+                                <div class="later">
+                                    <label for="book-date">Later than these?</label>
+                                    <input type="date" id="book-date" class="input">
+                                </div>
+                            </div>
+                            <div id="days" class="days-row" role="group" aria-labelledby="h-day"></div>
+                        </div>
+                        <div>
+                            <h2 class="h-sub" id="h-time">Time</h2>
+                            <div id="times" role="group" aria-labelledby="h-time"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-history" class="view" aria-labelledby="h-history" hidden>
+            <div class="shell history-head">
+                <h1 id="h-history">Your visits</h1>
+                <form id="filter-form" class="filters">
                     <div class="field">
-                        <label for="symptom-input">What is the visit about?</label>
-                        <input type="text" id="symptom-input" class="input" list="symptoms-datalist" maxlength="255" autocomplete="off" aria-describedby="symptom-hint">
-                        <datalist id="symptoms-datalist"></datalist>
-                        <p class="hint" id="symptom-hint">Pick a common symptom or describe it in your own words.</p>
-                        <p class="suggestion" id="symptom-suggestion" hidden></p>
+                        <label for="filter-reason">You said</label>
+                        <input type="text" id="filter-reason" class="input" maxlength="100">
                     </div>
-                    <div class="dept-pane">
-                    <h2 class="h-sub" id="dept-heading">Department</h2>
-                    <ul class="dept-grid" aria-labelledby="dept-heading">
-                            <li><button type="button" class="dept" data-dept="General Medicine"><span class="dept-name">General Medicine</span><span class="dept-desc">Fever, cold, general check-ups</span><span class="dept-flag" hidden>Suggested</span></button></li>
-                            <li><button type="button" class="dept" data-dept="Cardiology"><span class="dept-name">Cardiology</span><span class="dept-desc">Heart, chest pain, pulse</span><span class="dept-flag" hidden>Suggested</span></button></li>
-                            <li><button type="button" class="dept" data-dept="Pulmonology"><span class="dept-name">Pulmonology</span><span class="dept-desc">Lungs, breathing, cough</span><span class="dept-flag" hidden>Suggested</span></button></li>
-                            <li><button type="button" class="dept" data-dept="Gastroenterology"><span class="dept-name">Gastroenterology</span><span class="dept-desc">Stomach, digestion, food poisoning</span><span class="dept-flag" hidden>Suggested</span></button></li>
-                            <li><button type="button" class="dept" data-dept="Neurology"><span class="dept-name">Neurology</span><span class="dept-desc">Headaches, nerves, balance</span><span class="dept-flag" hidden>Suggested</span></button></li>
-                            <li><button type="button" class="dept" data-dept="Orthopedics"><span class="dept-name">Orthopedics</span><span class="dept-desc">Bones, joints, muscles, injuries</span><span class="dept-flag" hidden>Suggested</span></button></li>
-                            <li><button type="button" class="dept" data-dept="Dermatology"><span class="dept-name">Dermatology</span><span class="dept-desc">Skin, rashes, acne</span><span class="dept-flag" hidden>Suggested</span></button></li>
-                            <li><button type="button" class="dept" data-dept="Psychiatry"><span class="dept-name">Psychiatry</span><span class="dept-desc">Mental health, anxiety, sleep</span><span class="dept-flag" hidden>Suggested</span></button></li>
-                            <li><button type="button" class="dept" data-dept="ENT"><span class="dept-name">ENT</span><span class="dept-desc">Ear, nose and throat</span><span class="dept-flag" hidden>Suggested</span></button></li>
-                            <li><button type="button" class="dept" data-dept="Ophthalmology"><span class="dept-name">Ophthalmology</span><span class="dept-desc">Eyes and vision</span><span class="dept-flag" hidden>Suggested</span></button></li>
-                            <li><button type="button" class="dept" data-dept="Endocrinology"><span class="dept-name">Endocrinology</span><span class="dept-desc">Hormones, diabetes, thyroid</span><span class="dept-flag" hidden>Suggested</span></button></li>
-                            <li><button type="button" class="dept" data-dept="Nephrology"><span class="dept-name">Nephrology</span><span class="dept-desc">Kidneys and urinary tract</span><span class="dept-flag" hidden>Suggested</span></button></li>
-                            <li><button type="button" class="dept" data-dept="Dentistry"><span class="dept-name">Dentistry</span><span class="dept-desc">Teeth and gums</span><span class="dept-flag" hidden>Suggested</span></button></li>
-                    </ul>
-                    </div>
-                </div>
-
-                <div id="book-step-2" hidden>
-                    <div class="panel-head">
-                        <button id="back-to-step-1" class="btn btn-quiet btn-sm" type="button" data-icon="arrow-left">Back</button>
-                        <h2 class="h-sub">Doctors in <span id="selected-dept"></span></h2>
-                    </div>
-                    <ul id="doctors-list" class="stack"></ul>
-                </div>
-
-                <div id="book-step-3" hidden>
-                    <div class="panel-head">
-                        <button id="back-to-step-2" class="btn btn-quiet btn-sm" type="button" data-icon="arrow-left">Back</button>
-                        <h2 class="h-sub">Pick a time with <span id="selected-doctor"></span></h2>
-                    </div>
-                    <div class="field field-narrow">
-                        <label for="book-date">Date</label>
-                        <input type="date" id="book-date" class="input">
-                    </div>
-                    <p id="slot-note" class="slot-note" role="status"></p>
-                    <div id="slots-container" class="band" role="group" aria-label="Available times"></div>
-                    <button id="confirm-book-btn" class="btn btn-primary" type="button" hidden>Book this time</button>
-                </div>
-            </section>
-
-            <section id="view-visits" class="view" aria-labelledby="h-visits" hidden>
-                <h1 id="h-visits">Visits and prescriptions</h1>
-                <div class="visits-cols">
-                <div>
-                <h2 class="h-sub" id="h-coming">Coming up</h2>
-                <details class="find">
-                    <summary>Search all visits, including cancelled ones</summary>
-                    <form id="filter-form" class="filters">
                     <div class="field">
                         <label for="filter-start">From</label>
                         <input type="date" id="filter-start" class="input">
@@ -134,75 +160,31 @@
                         <label for="filter-end">To</label>
                         <input type="date" id="filter-end" class="input">
                     </div>
-                    <div class="field field-grow">
-                        <label for="filter-reason">Reason contains</label>
-                        <input type="text" id="filter-reason" class="input" maxlength="100">
-                    </div>
-                    <div class="filters-actions">
-                        <button type="submit" class="btn btn-primary">Apply</button>
-                        <button type="button" id="filter-clear" class="btn btn-quiet">Clear</button>
-                    </div>
+                    <button type="submit" class="btn btn-primary">Search</button>
+                    <button type="button" id="filter-clear" class="btn btn-quiet">Clear</button>
                 </form>
-                </details>
-                <p class="hint" id="appointments-scope"></p>
-                <ul id="appointments-list" class="stack"></ul>
+            </div>
+            <div class="sheet">
+                <div class="shell">
+                    <p id="history-scope" class="hint" role="status"></p>
+                    <ol id="history-list" class="exchanges"></ol>
                 </div>
-
-                <div>
-                <ul id="reminders-list" class="stack"></ul>
-
-                <div id="medicine-block" class="visit-part" hidden>
-                    <h2 class="h-sub">Medicines you are taking</h2>
-                    <p class="hint">Each one drops off once its course has passed.</p>
-                    <ul id="medicine-list" class="label-grid"></ul>
-                </div>
-                </div>
-
-                <div class="visit-part">
-                    <h2 class="h-sub">Past visits</h2>
-                    <div id="records-list" class="stack"></div>
-                </div>
-                </div>
-            </section>
-        </div>
+            </div>
+        </section>
     </main>
-
-    <dialog id="reschedule-modal" class="dialog" aria-labelledby="reschedule-title">
-        <div class="dialog-head">
-            <h2 id="reschedule-title">Reschedule</h2>
-            <button id="reschedule-close" class="icon-btn" type="button" aria-label="Close" data-icon="x"></button>
-        </div>
-        <div class="dialog-body">
-            <p id="reschedule-summary" class="hint"></p>
-            <div class="field field-narrow">
-                <label for="reschedule-date">New date</label>
-                <input type="date" id="reschedule-date" class="input">
-            </div>
-            <div id="reschedule-slots" class="band" role="group" aria-label="Available times"></div>
-            <p class="form-error" id="reschedule-error" role="alert" hidden></p>
-            <div class="dialog-actions">
-                <button type="button" class="btn btn-quiet" id="reschedule-cancel">Keep current time</button>
-                <button type="button" class="btn btn-primary" id="reschedule-confirm" disabled>Move appointment</button>
-            </div>
-        </div>
-    </dialog>
-
-    <dialog id="record-modal" class="dialog" aria-labelledby="record-title">
-        <div class="dialog-head">
-            <h2 id="record-title">Visit record</h2>
-            <button id="record-modal-close" class="icon-btn" type="button" aria-label="Close" data-icon="x"></button>
-        </div>
-        <div id="record-modal-content" class="dialog-body"></div>
-    </dialog>
 
     <footer class="site-footer">
         <div class="shell">
-            <p>Student project with demo data. Nothing here is medical advice, and department suggestions are keyword matches, not a diagnosis. In an emergency, contact your local emergency services.</p>
+            <p>Student project with demo data. Nothing here is medical advice, and the suggested department is a word match, not a diagnosis. In an emergency call 112.</p>
         </div>
     </footer>
     <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
 
+    <script src="js/ask.js"></script>
+    <script src="js/patient_today.js"></script>
     <script src="js/patient_history.js"></script>
+    <script src="js/patient_booking.js"></script>
     <script src="js/dashboard_user.js"></script>
+    <span id="ready"></span>
 </body>
 </html>

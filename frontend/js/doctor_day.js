@@ -1,4 +1,4 @@
-// The doctor's day as a band of half hours, with booked visits as the blocks on it.
+// The doctor's day as a list: each patient's words at their time, with the empty stretches between.
 
 App.doctorDay = (box, { onSelect, onDay }) => {
     const { esc } = App;
@@ -6,12 +6,7 @@ App.doctorDay = (box, { onSelect, onDay }) => {
     const list = el('appointments-list');
     const strip = el('day-strip');
 
-    const toDate = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
-    const addDays = (iso, n) => {
-        const d = toDate(iso);
-        d.setDate(d.getDate() + n);
-        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    };
+    const toDate = (iso) => new Date(`${iso}T00:00`);
     const dayName = (iso, options) => toDate(iso).toLocaleDateString(undefined, options);
 
     function workingTimes({ start_time: start, end_time: end }) {
@@ -38,7 +33,7 @@ App.doctorDay = (box, { onSelect, onDay }) => {
     const halfHourAfter = (t) => (t.endsWith('00') ? `${t.slice(0, 2)}:30` : `${String(Number(t.slice(0, 2)) + 1).padStart(2, '0')}:00`);
 
     const gapRow = ({ from, to }) => `
-        <li class="slot-block is-empty gap-row">${to === halfHourAfter(from)
+        <li class="gap-row">${to === halfHourAfter(from)
             ? `<b>${from}</b><small>no booked visit</small>`
             : `<b>${from} to ${to}</b><small>no booked visits</small>`}</li>`;
 
@@ -56,15 +51,14 @@ App.doctorDay = (box, { onSelect, onDay }) => {
     }
 
     function visitRow(a, { shownId, nextId, outside }) {
-        const tags = [a.id === nextId && 'Next', outside && 'outside your hours'].filter(Boolean).join(', ').replace(/^o/, 'O');
+        const tags = [a.id === nextId && 'Next', outside && 'Outside your hours'].filter(Boolean).join(', ');
         return `
         <li>
-            <button type="button" class="slot-block is-booked visit-block${a.id === nextId ? ' is-next' : ''}" aria-pressed="${a.id === shownId}" data-apt-id="${a.id}">
+            <button type="button" class="queue-row" aria-pressed="${a.id === shownId}" data-apt-id="${a.id}">
                 <b>${esc(a.appointment_time)}</b>
-                <span class="visit-who">
-                    ${tags ? `<small class="visit-tag">${tags}</small>` : ''}
-                    <strong>${esc(a.patient_name)}</strong>
-                    <small class="visit-why">${esc(a.symptom_description || 'No reason given')}</small>
+                <span>
+                    <span class="words" data-len="${App.lengthOf(a.symptom_description || '')}">${esc(a.symptom_description || 'No reason given')}</span>
+                    <small>${esc(a.patient_name)}${tags ? `, <span class="tag">${tags}</span>` : ''}</small>
                 </span>
             </button>
         </li>`;
@@ -96,8 +90,8 @@ App.doctorDay = (box, { onSelect, onDay }) => {
 
     let shownDay = App.todayISO();
     const go = (day) => { shownDay = day; onDay(day); };
-    el('day-prev').addEventListener('click', () => go(addDays(shownDay, -1)));
-    el('day-next').addEventListener('click', () => go(addDays(shownDay, 1)));
+    el('day-prev').addEventListener('click', () => go(App.dayISO(-1, shownDay)));
+    el('day-next').addEventListener('click', () => go(App.dayISO(1, shownDay)));
     strip.addEventListener('click', (e) => {
         const pick = e.target.closest('[data-day]');
         if (pick) { go(pick.dataset.day); }
@@ -137,6 +131,7 @@ App.doctorDay = (box, { onSelect, onDay }) => {
             }
             update(list, html.join(''), 'aptId');
         },
+        wordsOf: (id) => list.querySelector(`[data-apt-id="${id}"] .words`),
         // Without the queue nothing can be said about any half hour.
         renderFailed(day) {
             setHead(day, '', 'Booked visits could not be loaded.');

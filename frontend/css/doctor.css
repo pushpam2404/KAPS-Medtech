@@ -1,102 +1,92 @@
-/* Doctor dashboard: the visit on the left, the day as a band beside it. */
+/* Doctor dashboard: the patient's words on the pink side, the day's list on the white side. */
 
-.doc-main { padding-bottom: 2rem; }
-.doc-main:focus { outline: none; }
-#panel-queue, #panel-schedule { background: var(--surface); border-radius: 0 var(--radius) var(--radius); padding: clamp(1rem, 3vw, 2.25rem); }
-#panel-schedule { border-top-left-radius: var(--radius); }
+.visit-layout { flex: 1; display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(24rem, 1fr); }
+.visit-pane { min-width: 0; }
+.day { min-width: 0; padding: clamp(1rem, 2vw, 2rem) var(--gutter); background: var(--surface); }
 
-.notice { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; margin-bottom: 0.75rem; padding: 0.5rem 0.5rem 0.5rem 0.75rem; line-height: 1.3; background: var(--warn-wash); color: var(--warn); border-radius: var(--radius); font-weight: 700; }
-.notice .btn { flex: none; border-color: currentcolor; color: inherit; }
-.notice .btn:hover { background: var(--surface); }
+/* ---------- The current patient ---------- */
 
-.visit-layout { display: grid; grid-template-columns: minmax(0, 1fr) 23rem; gap: clamp(1.25rem, 3vw, 2.25rem); align-items: start; }
-.visit-pane { container-type: inline-size; min-width: 0; }
-.visit-layout:not(.is-treating) .visit-pane { position: sticky; top: 1rem; }
-
-/* ---------- Who is next, readable from across the room ---------- */
-
-.visit-pane .slot-feature { grid-template-columns: minmax(0, 1fr); align-content: space-between; min-height: min(38rem, calc(100dvh - 11rem)); gap: 1.5rem; }
-.visit-pane .slot-feature.is-empty { min-height: 16rem; align-content: center; }
-.visit-pane .slot-feature-time { grid-row: auto; font-size: min(30cqi, 12.75rem); }
-.visit-when { font-size: 1.25rem; font-weight: 700; }
-.visit-name { margin: 0.1rem 0 0.5rem; font-size: clamp(2.25rem, 9cqi, 3.75rem); line-height: 1; overflow-wrap: anywhere; }
-.visit-name:focus { outline: none; }
-.visit-reason { font-size: 1.1875rem; overflow-wrap: anywhere; }
-.visit-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
-.visit-actions .start-btn { min-height: 60px; padding-inline: 2rem; font-size: 1.25rem; }
-.visit-pane .cancel-btn, .visit-pane .after-btn { background: transparent; color: var(--on-rust); }
-.visit-actions .cancel-btn { min-height: 60px; border-color: transparent; text-decoration: underline; text-underline-offset: 0.2em; }
-.visit-after { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1rem; padding-top: 1.25rem; border-top: 2px solid var(--on-rust); }
-.visit-after p { flex: 1 1 14rem; font-size: 1.125rem; overflow-wrap: anywhere; }
+.current { position: sticky; top: 0; padding: clamp(1rem, 4vh, 3rem) var(--gutter) 2rem; }
+.current-when { font-size: 1.1875rem; }
+.current-when b { font-size: 1.75rem; margin-right: 0.35rem; font-variant-numeric: tabular-nums; }
+.current-when .tag { font-weight: 700; }
+.current-words { margin: 0.12em 0 0.4em; font-size: clamp(2.75rem, 6.2vw, 7rem); line-height: 1; }
+.current-words[data-len="mid"] { font-size: clamp(2rem, 4vw, 4.25rem); }
+.current-words[data-len="long"] { font-size: clamp(1.5rem, 2.4vw, 2.5rem); line-height: 1.15; }
+.current-words:focus, .treat-head h2:focus { outline: none; }
+.current-facts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr); gap: 1.25rem 2.5rem; padding: 1.25rem 0; border-top: 3px solid var(--ink); }
+.current .who, .current .hint { color: var(--ink); }
+.current .reply-dx ~ .who { margin-top: 0.9rem; }
+.current-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.75rem; }
+.current-actions .btn-quiet { min-height: 60px; border-color: var(--ink); }
+.current-after { margin-top: 1.25rem; font-size: 1.0625rem; }
+.current-after .link { color: var(--ink); }
+.done-note { margin-bottom: 1.25rem; padding: 0.7rem 1rem; background: var(--ok-wash); color: var(--ok); border-radius: var(--radius); font-weight: 700; }
 
 /* ---------- The day ---------- */
 
-.day { min-width: 0; }
 .day-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; text-align: center; }
-.day-head h2 { font-size: 1.375rem; font-weight: 800; }
+.day-head h2 { font-size: 1.5rem; }
 #day-next svg { transform: scaleX(-1); }
 .day-strip { position: relative; display: flex; gap: 0.25rem; margin: 0.75rem 0; padding: 3px; overflow-x: auto; scrollbar-width: thin; }
-.day-pick { flex: none; min-height: 52px; padding: 0.3rem 0.7rem; background: transparent; border: 0; border-bottom: 4px solid var(--line); text-align: left; line-height: 1.25; }
+.day-pick { flex: none; min-height: 52px; padding: 0.3rem 0.7rem; background: transparent; border: 0; border-bottom: 3px solid var(--line); text-align: left; line-height: 1.25; }
 .day-pick:hover { background: var(--brand-wash); }
-.day-pick[aria-pressed="true"] { border-color: var(--ink); background: var(--brand-wash); }
+.day-pick[aria-pressed="true"] { border-color: var(--ink); }
 .day-pick b, .day-pick small { display: block; }
 .day-pick small { font-size: 0.875rem; color: var(--ink-soft); }
 .day-note { margin-bottom: 0.75rem; font-weight: 700; }
+.notice { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; margin-bottom: 0.75rem; padding: 0.5rem 0.5rem 0.5rem 0.75rem; line-height: 1.3; background: var(--warn-wash); color: var(--warn); border-radius: var(--radius); font-weight: 700; }
+.notice .btn { flex: none; border-color: currentcolor; color: inherit; }
+.gap-row { display: flex; gap: 0.6rem; padding: 0.3rem 0.75rem; border-top: 1px solid var(--line); color: var(--ink-soft); font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+.now-row { display: flex; align-items: center; gap: 0.6rem; padding: 0.2rem 0.75rem; color: var(--rust); font-weight: 700; font-variant-numeric: tabular-nums; }
+.now-row::after { content: ''; flex: 1; height: 3px; background: var(--rust); }
 
-.gap-row.slot-block { flex-direction: row; align-items: center; justify-content: flex-start; gap: 0.5rem; min-height: 34px; padding: 0.1rem calc(0.6rem + 1px); border-width: 1px; color: var(--ink-soft); }
-.gap-row b { min-width: 4.75rem; font-size: 1rem; font-weight: 700; }
+/* ---------- Writing the visit up ---------- */
 
-.visit-block.slot-block { flex-direction: row; align-items: flex-start; justify-content: flex-start; gap: 0.5rem; width: 100%; padding: 0.7rem 0.6rem; }
-.visit-block > b { min-width: 4.75rem; }
-.visit-block.is-next { min-height: 104px; }
-.visit-who { flex: 1; min-width: 0; display: grid; gap: 0.15rem; }
-.visit-who strong { font-size: 1.125rem; line-height: 1.2; overflow-wrap: anywhere; }
-.is-next .visit-who strong { font-size: 1.375rem; }
-.visit-tag { font-weight: 700; }
-.visit-why { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
-
-/* ---------- Treating a patient, in place ---------- */
-
-.treat { scroll-margin-top: 1rem; }
-.treat-head { view-transition-name: slot-block; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.5rem 1.25rem; align-items: center; margin-bottom: 1.25rem; padding: 1rem 1.25rem; background: var(--rust); color: var(--on-rust); border-radius: var(--radius); }
-.treat-time { font-family: var(--font-time); font-size: 3rem; font-weight: 800; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-.treat-head h2 { font-weight: 800; overflow-wrap: anywhere; }
-.treat-head h2:focus { outline: none; }
-.treat-head p { overflow-wrap: anywhere; }
-.treat-head .btn { border-color: var(--on-rust); background: transparent; color: var(--on-rust); }
-.treat-head .btn:focus-visible { outline-color: var(--on-rust); }
-.fold { margin-bottom: 1.25rem; }
-.fold summary, .history-more summary { min-height: 44px; align-content: center; font-weight: 700; cursor: pointer; }
-.fold[open] summary { margin-bottom: 0.5rem; }
+.is-treating { grid-template-columns: minmax(0, 1fr) minmax(17rem, 20rem); }
+.is-treating .day { border-left: 1px solid var(--line); }
+.is-treating .queue-row { grid-template-columns: 3.25rem minmax(0, 1fr); gap: 0 0.5rem; padding-inline: 0.5rem; }
+.is-treating .queue-row > b { font-size: 1.0625rem; }
+.is-treating .queue-row .words { font-size: 1.0625rem; }
+html:has(.is-treating) { scroll-padding-top: 9rem; }
+.treat { display: flex; flex-direction: column; min-height: 100%; background: var(--surface); }
+/* What the patient said stays in view for as long as you are writing the answer. */
+.treat-head { position: sticky; top: 0; z-index: 3; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem 1.5rem; align-items: center; padding: 0.75rem var(--gutter) 1rem; background: var(--paper); }
+.treat-head h2 { font-size: clamp(1.75rem, 3.4vw, 3.5rem); line-height: 1.05; }
+.treat-head h2[data-len="mid"] { font-size: clamp(1.375rem, 2.2vw, 2.25rem); }
+.treat-head h2[data-len="long"] { font-size: clamp(1.0625rem, 1.3vw, 1.375rem); line-height: 1.25; }
+.treat-head .btn { border-color: var(--ink); }
+#treat-loading, #treat-failed, #treat-body { padding: 1.5rem var(--gutter) 2.5rem; }
+#treat-body { display: grid; grid-template-columns: minmax(13rem, 1fr) minmax(0, 3.2fr); gap: 1.5rem clamp(1.5rem, 3vw, 3.5rem); align-items: start; }
 #heading-history { margin-bottom: 0.25rem; }
-.history { margin-bottom: 1.5rem; padding-bottom: 1.25rem; border-bottom: 3px solid var(--ink); }
-.history-item { padding: 0.6rem 0; }
-.history-item + .history-item { border-top: 1px solid var(--line); }
+.treat-past { display: grid; gap: 0.75rem; }
+.history-item { padding: 0.6rem 0; border-top: 1px solid var(--line); }
 .history-item .date { font-size: 0.9375rem; color: var(--ink-soft); }
 .history-item .dx { font-weight: 700; overflow-wrap: anywhere; }
 .history-item .adv { overflow-wrap: anywhere; }
-
-.meds { margin-top: 1.5rem; }
-.meds legend { padding: 0; }
+.meds { margin-top: 1.25rem; }
 #treatment-form { container-type: inline-size; }
-.med-row { display: grid; grid-template-columns: 2fr 1fr 1.2fr 1.2fr 44px; gap: 0.5rem; align-items: end; }
+.med-row { display: grid; grid-template-columns: 1.7fr 1fr 1.5fr 1fr 44px; gap: 0.5rem; align-items: end; margin-bottom: 0.6rem; }
 .med-row .field { margin: 0; }
 .med-row .field label { margin: 0; font-size: 0.9375rem; font-weight: 400; }
 /* A dose has to be readable as it is typed: two lines when the form is narrow. */
-@container (max-width: 48rem) {
+@container (max-width: 40rem) {
     .med-row { grid-template-columns: 1fr 1fr 44px; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
     .med-row .field:first-child { grid-column: 1 / 3; }
     .med-row .field:nth-child(4) { grid-column: 1 / -1; }
     .med-remove { grid-column: 3; grid-row: 1; }
 }
-.meds .btn { margin-top: 0.75rem; }
+.fold[open] summary { margin-bottom: 0.5rem; }
+#treatment-form .fold { margin-bottom: 1rem; }
 
-/* ---------- Availability ---------- */
+/* ---------- Hours and days off ---------- */
 
-#panel-schedule > .hint { max-width: 62ch; margin: -0.5rem 0 1.75rem; font-size: 1.0625rem; }
-.schedule { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.5rem, 5vw, 4rem); align-items: start; }
-.schedule > * { padding-top: 1.25rem; border-top: 3px solid var(--ink); }
-.schedule .h-sub { font-size: 1.5rem; }
+.hours-say { padding-block: clamp(1rem, 4vh, 2.5rem) clamp(1.25rem, 3vh, 2.25rem); }
+.sentence { min-height: 1.4em; font-size: clamp(1.5rem, 3vw, 3rem); line-height: 1.4; }
+.sentence b { border-bottom: 3px solid var(--ink); }
+.hours-say .sentence { margin-bottom: 0.75rem; }
+.schedule { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem clamp(1.5rem, 4vw, 5rem); align-items: start; }
+.schedule .h-sub { margin-bottom: 1rem; padding-bottom: 0.6rem; border-bottom: 3px solid var(--ink); }
 .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .days legend { grid-column: 1 / -1; padding: 0; }
 .days label { position: relative; display: block; margin: 0; }
@@ -104,60 +94,37 @@
 .days span { display: grid; place-items: center; min-height: 60px; border: 2px dashed var(--line-strong); border-radius: var(--radius); font-weight: 700; transition: background-color var(--t-fast) var(--ease); }
 .days input:checked + span { background: var(--brand); border: 2px solid var(--brand); color: var(--on-brand); }
 .days input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
-#hours-start, #hours-end { min-height: 60px; font-family: var(--font-time); font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+#hours-start, #hours-end { min-height: 60px; font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 #hours-form [type="submit"] { margin-top: 0.75rem; }
 .off-list { margin-top: 1.5rem; }
 .off-item { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.75rem 0; border-top: 1px solid var(--line); }
 .off-item p { overflow-wrap: anywhere; }
 .row-title { font-weight: 700; }
 .row-meta { color: var(--ink-soft); }
-
-@media (max-width: 900px) {
-    .visit-layout { grid-template-columns: minmax(0, 1fr); }
-    .visit-layout:not(.is-treating) .visit-pane { position: static; }
-    .visit-pane .slot-feature { min-height: 0; }
-    /* One job at a time on a small screen; "Back to the day" returns to the band. */
-    .is-treating .day { display: none; }
-    .schedule { grid-template-columns: minmax(0, 1fr); }
-}
-
-@media (max-width: 560px) {
-    .visit-actions .btn, .visit-after .btn { flex: 1 1 100%; }
-    .treat-head { grid-template-columns: auto minmax(0, 1fr); padding: 1rem; }
-    .treat-head .btn { grid-column: 1 / -1; grid-row: 1; justify-self: start; }
-    .treat-head .treat-time { grid-column: 1 / -1; }
-    .treat-head > div { grid-column: 1 / -1; }
-    .treat-form [type="submit"] { width: 100%; }
-}
-
-.now-row { display: flex; align-items: center; gap: 0.6rem; color: var(--rust); font-weight: 700; font-variant-numeric: tabular-nums; }
-.now-row::after { content: ''; flex: 1; height: 3px; background: var(--rust); }
-
-/* ---------- Availability: the week the form describes ---------- */
-
-.week { grid-column: 1 / -1; margin: 0; }
-.week .h-sub { font-size: 1.5rem; }
+.week { margin: 0; }
 .week-grid { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); gap: 0.5rem; margin-bottom: 0.75rem; }
 .week-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .week-grid b { display: block; height: 1.75rem; text-align: center; }
 .week-grid i { display: block; height: 14px; margin-bottom: 2px; font-style: normal; font-size: 0.8125rem; line-height: 14px; font-variant-numeric: tabular-nums; }
 .week-days i { border-radius: 2px; background: var(--brand-wash); transition: background-color var(--t) var(--ease); }
 .week-days i.is-open { background: var(--brand); }
+@media (min-width: 800px) { .schedule { grid-template-columns: repeat(2, minmax(0, 1fr)); } .week { grid-column: 1 / -1; } }
+@media (min-width: 1300px) { .schedule { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr); } .week { grid-column: auto; } }
 
-/* ---------- The whole window ---------- */
-
-@media (min-width: 1300px) {
-    .visit-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
-    .visit-layout:not(.is-treating) .band-day { display: block; column-count: 2; column-gap: 0.75rem; }
-    .visit-layout:not(.is-treating) .band-day > li { break-inside: avoid; margin-bottom: 4px; }
-    .visit-pane .slot-feature { min-height: calc(100vh - 12rem); }
-    .visit-pane .slot-feature-time { font-size: min(30cqi, 18rem); }
-    .visit-layout.is-treating { grid-template-columns: minmax(0, 1fr) 21rem; }
-    /* Treating: what happened before stays in view while you write. */
-    #treat-body:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); grid-template-rows: auto auto auto 1fr; column-gap: 2.5rem; align-items: start; }
-    #treat-body > #p-details, #treat-body > .fold { grid-column: 1; }
-    #heading-history, #p-history { grid-column: 1; }
-    #treatment-form { grid-column: 2; grid-row: 1 / span 4; }
-    .schedule { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr); }
-    .week { grid-column: auto; }
+@media (max-width: 1100px) {
+    #treat-body { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 900px) {
+    .visit-layout, .is-treating { grid-template-columns: minmax(0, 1fr); align-content: start; }
+    .current { position: static; }
+    /* One job at a time on a small screen; "Back to the day" returns to the list. */
+    .is-treating .day { display: none; }
+}
+@media (max-width: 640px) {
+    .current-facts { grid-template-columns: minmax(0, 1fr); }
+    .current-actions .btn { flex: 1 1 100%; }
+    .treat-head { grid-template-columns: minmax(0, 1fr); }
+    .treat-head .btn { grid-row: 1; justify-self: start; }
+    #treatment-form [type="submit"] { width: 100%; }
+    .topbar #tab-schedule { white-space: normal; line-height: 1.2; text-align: left; }
 }

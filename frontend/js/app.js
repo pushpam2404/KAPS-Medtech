@@ -43,9 +43,49 @@ const App = {
         return consecutive ? `${names[d[0] - 1]} to ${names[d.at(-1) - 1]}` : d.map((n) => names[n - 1]).join(', ');
     },
 
-    todayISO() {
-        const d = new Date();
+    // A local calendar day as YYYY-MM-DD, `ahead` days from `iso` (or from today).
+    dayISO(ahead = 0, iso = null) {
+        const d = iso ? new Date(`${iso}T00:00`) : new Date();
+        d.setDate(d.getDate() + ahead);
         return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    },
+    todayISO: () => App.dayISO(),
+
+    // "Today", "Tomorrow" or "Sat 26 Dec". The year joins in only when the date is far enough away to need it.
+    dayName: (iso) => {
+        if (iso === App.dayISO()) { return 'Today'; }
+        if (iso === App.dayISO(1)) { return 'Tomorrow'; }
+        const d = new Date(`${iso}T00:00`);
+        const year = Math.abs(d - Date.now()) < 300 * 86_400_000 ? undefined : 'numeric';
+        return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year }).replace(',', '');
+    },
+
+    visitStart: (a) => new Date(`${String(a.appointment_date).slice(0, 10)}T${a.appointment_time}`),
+    // Past visits can still read "Booked" when a doctor never closed them.
+    visitEnded: (a) => App.visitStart(a).getTime() + 30 * 60 * 1000 <= Date.now(),
+
+    // What the visitor said is wrong. It waits here from the first page until the visit is booked.
+    words: {
+        get: () => sessionStorage.getItem('words') || '',
+        set: (text) => { if (text) { sessionStorage.setItem('words', text); } else { sessionStorage.removeItem('words'); } },
+    },
+
+    calm: () => matchMedia('(prefers-reduced-motion: reduce)').matches,
+
+    // Change the page while the words move from `from` to wherever `to()` finds them afterwards.
+    carry(from, change, to) {
+        if (!document.startViewTransition || App.calm()) { change(); return; }
+        const name = (el, value) => { if (el) { el.style.viewTransitionName = value; } };
+        let landed;
+        name(from, 'words');
+        const move = document.startViewTransition(() => {
+            name(from, '');
+            change();
+            landed = to();
+            name(landed, 'words');
+        });
+        move.ready.catch(() => {}); // rejected when a newer move takes over
+        void move.finished.then(() => name(landed, ''));
     },
 
     init() {
@@ -86,11 +126,14 @@ const App = {
         return data;
     },
 
-    // Free half hours as pickable blocks; `wanted` marks one the visitor picked earlier.
-    slotButtons: (times, wanted) => times.map((t) => `
-        <button type="button" class="slot-block${t === wanted ? ' is-wanted' : ''}" aria-pressed="false" data-time="${App.esc(t)}">
-            <b>${App.esc(t)}</b><small>${t === wanted ? 'your pick' : 'free'}</small>
-        </button>`).join(''),
+    // The words that travelled here from the page before keep their name only while the pages cross.
+    arrive(el) {
+        el.style.viewTransitionName = 'words';
+        window.addEventListener('pagereveal', async (e) => {
+            await e.viewTransition?.finished;
+            el.style.viewTransitionName = '';
+        }, { once: true });
+    },
 
     // Call and report failures as a toast. Returns null when the call failed.
     async load(endpoint) {
@@ -154,6 +197,7 @@ const App = {
     },
 
     logout() {
+        App.words.set('');
         ['token', 'role', 'user'].forEach((k) => localStorage.removeItem(k));
         window.location.href = 'index.html';
     },

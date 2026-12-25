@@ -1,6 +1,6 @@
 // Treating one patient, in place beside the day.
 
-App.doctorTreatment = (root, { onBack, onSaved }) => {
+App.doctorTreatment = (root, { patientFile, onBack, onSaved }) => {
     const $ = (id) => document.getElementById(id);
     const { esc, icon, formatDate } = App;
     const MAX_FILE = 2 * 1024 * 1024;
@@ -96,7 +96,7 @@ App.doctorTreatment = (root, { onBack, onSaved }) => {
         const opened = visit;
         setState('loading');
         try {
-            const data = await App.api(`/doctor/patient/${opened.patient_id}`);
+            const data = await patientFile(opened.patient_id);
             if (visit !== opened) { return; }
             $('p-details').textContent = `Phone ${data.patient.phone || 'not on file'}. ID ${data.patient.identifier || 'not on file'}.`;
             renderHistory(data.history);
@@ -110,15 +110,15 @@ App.doctorTreatment = (root, { onBack, onSaved }) => {
 
     function focusHeading() {
         root.scrollIntoView({ block: 'start' });
-        $('p-name').focus({ preventScroll: true });
+        $('p-reason').focus({ preventScroll: true });
     }
 
     function open(apt) {
         visit = { ...apt };
-        const today = visit.appointment_date === App.todayISO();
-        $('p-time').textContent = visit.appointment_time;
-        $('p-name').textContent = visit.patient_name;
-        $('p-reason').textContent = `${today ? '' : `${formatDate(visit.appointment_date)}. `}Reason: ${visit.symptom_description || 'Not given'}`;
+        const when = visit.appointment_date === App.todayISO() ? '' : `${App.dayName(visit.appointment_date)}, `;
+        $('p-who').innerHTML = `<b>${esc(visit.patient_name)}</b>, ${esc(when)}${esc(visit.appointment_time)}`;
+        $('p-reason').textContent = visit.symptom_description || 'No reason given';
+        $('p-reason').dataset.len = App.lengthOf(visit.symptom_description || '');
         $('p-details').textContent = '';
         $('p-history').replaceChildren();
         resetForm();
@@ -226,7 +226,6 @@ App.doctorTreatment = (root, { onBack, onSaved }) => {
         }
         setSaving(false);
         close();
-        App.showToast('Visit saved. The patient can now read it.', 'success');
         onSaved(id);
     });
 

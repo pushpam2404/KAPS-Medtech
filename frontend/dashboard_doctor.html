@@ -13,9 +13,9 @@
     <link rel="preload" href="fonts/andika-700.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/rosario.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="css/base.css">
-    <link rel="stylesheet" href="css/block.css">
+    <link rel="stylesheet" href="css/words.css">
     <link rel="stylesheet" href="css/doctor.css">
-    <!-- Must follow the stylesheets: a script here holds <body> back until they apply, which Chrome needs to see the view-transition opt-in. -->
+    <!-- After the stylesheets, so it waits for them: Chrome has to see the view-transition opt-in before the body. -->
     <script src="js/app.js"></script>
 </head>
 <body>
@@ -26,6 +26,10 @@
                 <img class="brand-mark" src="img/mark.svg" alt="" width="32" height="32">
                 <span class="brand-name">KAPS MedTech</span>
             </div>
+            <div class="places" role="tablist" aria-label="Doctor sections">
+                <button type="button" class="place" role="tab" id="tab-queue" aria-selected="true" aria-controls="panel-queue">Visits</button>
+                <button type="button" class="place" role="tab" id="tab-schedule" aria-selected="false" aria-controls="panel-schedule" tabindex="-1">Hours and days off</button>
+            </div>
             <div class="topbar-user">
                 <span id="welcome-msg" class="user-name"></span>
                 <span id="role-badge" class="chip chip-role"></span>
@@ -34,29 +38,20 @@
         </div>
     </header>
 
-    <main class="shell doc-main" id="main" tabindex="-1">
-        <div class="tabs" role="tablist" aria-label="Doctor sections">
-            <button type="button" class="tab" role="tab" id="tab-queue" aria-selected="true" aria-controls="panel-queue">Visits</button>
-            <button type="button" class="tab" role="tab" id="tab-schedule" aria-selected="false" aria-controls="panel-schedule" tabindex="-1">Hours and days off</button>
-        </div>
-
-        <section id="panel-queue" role="tabpanel" aria-labelledby="tab-queue">
+    <main id="main" tabindex="-1">
+        <section id="panel-queue" class="view" role="tabpanel" aria-labelledby="tab-queue">
             <h1 class="visually-hidden">Your visits</h1>
             <div id="visit-layout" class="visit-layout">
                 <div class="visit-pane">
-                    <div id="visit-feature" class="slot-feature is-loading">
-                        <p class="slot-feature-time" aria-hidden="true">--:--</p>
-                        <p>Loading your day</p>
-                    </div>
+                    <div id="visit-feature" class="current"><p role="status">Loading your day</p></div>
 
-                    <section id="treatment" class="treat" aria-labelledby="p-name" hidden>
+                    <section id="treatment" class="treat" aria-labelledby="p-reason" hidden>
                         <header class="treat-head">
-                            <p id="p-time" class="treat-time"></p>
                             <div>
-                                <h2 id="p-name" tabindex="-1"></h2>
-                                <p id="p-reason"></p>
+                                <p id="p-who"></p>
+                                <h2 id="p-reason" class="words" tabindex="-1"></h2>
                             </div>
-                            <button type="button" id="treat-back" class="btn btn-sm" data-icon="arrow-left">Back to the day</button>
+                            <button type="button" id="treat-back" class="btn btn-quiet btn-sm" data-icon="arrow-left">Back to the day</button>
                         </header>
 
                         <div id="treat-loading" role="status">
@@ -68,11 +63,13 @@
                             <button type="button" id="treat-retry" class="btn btn-quiet">Try again</button>
                         </div>
 
-                        <div id="treat-body" class="view" hidden>
-                            <p id="p-details"></p>
-                            <details class="fold">
-                                <summary>Correct phone or ID number</summary>
-                                <div class="pair">
+                        <div id="treat-body" hidden>
+                            <div class="treat-past">
+                                <h3 id="heading-history">What happened before</h3>
+                                <div id="p-history"></div>
+                                <p id="p-details"></p>
+                                <details class="fold">
+                                    <summary>Correct phone or ID number</summary>
                                     <div class="field">
                                         <label for="update-phone">New phone</label>
                                         <input type="text" id="update-phone" class="input" form="treatment-form" maxlength="20" autocomplete="off">
@@ -81,11 +78,9 @@
                                         <label for="update-id">New ID number</label>
                                         <input type="text" id="update-id" class="input" form="treatment-form" maxlength="50" autocomplete="off">
                                     </div>
-                                </div>
-                                <p class="hint">Saved together with the visit.</p>
-                            </details>
-                            <h3 id="heading-history">Earlier visits</h3>
-                            <div id="p-history" class="history"></div>
+                                    <p class="hint">Saved together with the visit.</p>
+                                </details>
+                            </div>
 
                             <form id="treatment-form" class="treat-form" aria-label="Treatment" novalidate>
                         <div class="field">
@@ -98,7 +93,7 @@
                         </div>
                         <fieldset class="meds">
                             <legend>Medicines (optional)</legend>
-                            <div id="med-rows" class="stack"></div>
+                            <div id="med-rows"></div>
                             <button type="button" id="add-med-btn" class="btn btn-quiet btn-sm">Add medicine</button>
                         </fieldset>
 
@@ -116,7 +111,7 @@
                         </details>
 
                         <p class="form-error" id="treatment-error" role="alert" hidden></p>
-                        <button type="submit" class="btn btn-primary">Save and finish visit</button>
+                        <button type="submit" class="btn btn-primary btn-big">Save and finish visit</button>
                             </form>
                         </div>
                     </section>
@@ -137,7 +132,7 @@
                         <button type="button" id="overdue-btn" class="btn btn-quiet btn-sm">Show latest</button>
                     </div>
                     <p id="day-note" class="day-note" hidden></p>
-                    <ol id="appointments-list" class="band band-day">
+                    <ol id="appointments-list" class="queue">
                         <li class="skeleton" aria-hidden="true"></li>
                         <li class="skeleton" aria-hidden="true"></li>
                         <li class="skeleton" aria-hidden="true"></li>
@@ -146,10 +141,13 @@
             </div>
         </section>
 
-        <section id="panel-schedule" role="tabpanel" aria-labelledby="tab-schedule" hidden>
-            <h1>Hours and days off</h1>
-            <p class="hint">Patients can book half-hour slots inside these days and hours. Appointments that are already booked stay where they are.</p>
-
+        <section id="panel-schedule" class="view" role="tabpanel" aria-labelledby="tab-schedule" hidden>
+            <div class="shell hours-say">
+                <h1 class="visually-hidden">Hours and days off</h1>
+                <p id="week-caption" class="sentence" role="status"></p>
+                <p>Patients can book any half hour inside these. Visits already booked stay where they are.</p>
+            </div>
+            <div class="sheet"><div class="shell">
             <div id="schedule-loading" class="skeleton" role="status" aria-label="Loading your hours"></div>
             <div id="schedule-failed" role="alert" hidden>
                 <p class="form-error">Your hours could not be loaded, so they can't be changed right now.</p>
@@ -212,19 +210,21 @@
                         <div id="week-hours" class="week-hours"></div>
                         <div id="week-days" class="week-days"></div>
                     </div>
-                    <figcaption id="week-caption" class="hint"></figcaption>
+                    <figcaption class="hint">Dark half hours are open. Days off are not drawn here.</figcaption>
                 </figure>
             </div>
+            </div></div>
         </section>
     </main>
 
     <footer class="site-footer">
         <div class="shell">
-            <p>Student project with demo data. Nothing here is medical advice, and department suggestions are keyword matches, not a diagnosis. In an emergency, contact your local emergency services.</p>
+            <p>Student project with demo data. Nothing here is medical advice, and the suggested department is a word match, not a diagnosis. In an emergency call 112.</p>
         </div>
     </footer>
     <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
 
+    <script src="js/ask.js"></script>
     <script src="js/doctor_day.js"></script>
     <script src="js/doctor_treatment.js"></script>
     <script src="js/doctor_schedule.js"></script>

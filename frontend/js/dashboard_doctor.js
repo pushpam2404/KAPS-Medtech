@@ -1,6 +1,6 @@
-// Doctor dashboard: who is next, the day they sit in, and the visit being treated.
+// Doctor dashboard: what the current patient said, the day it sits in, and the visit being written up.
 
-document.addEventListener('DOMContentLoaded', () => {
+(() => {
     if (!App.checkAuth(['doctor'])) { return; }
 
     const $ = (id) => document.getElementById(id);
@@ -18,10 +18,19 @@ document.addEventListener('DOMContentLoaded', () => {
     let day = App.todayISO();
     let selectedId = null;
 
-    const longDay = (iso) => {
-        const [y, m, d] = iso.split('-').map(Number);
-        return new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
-    };
+    // Opening a patient's file is written to the audit log, so it is fetched once per patient and kept.
+    const files = new Map();
+    function patientFile(id) {
+        if (!files.has(id)) {
+            const file = App.api(`/doctor/patient/${id}`);
+            files.set(id, file);
+            file.then((data) => { file.data = data; }, () => { file.failed = true; });
+        } else if (files.get(id).failed) {
+            files.delete(id);
+            return patientFile(id);
+        }
+        return files.get(id);
+    }
 
     // Clinics run late, so a visit still booked today stays next even after its half hour.
     const nextVisit = () => rows.find((a) => a.appointment_date >= App.todayISO() && a.id !== treatment.current()?.id);
@@ -34,54 +43,69 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     const shownVisit = () => treatment.current() || rows.find((a) => a.id === selectedId) || nextVisit();
 
-    function setFeature(html, state = '') {
-        feature.classList.toggle('is-loading', state === 'loading');
-        feature.classList.toggle('is-empty', state === 'empty');
+    function setFeature(html) {
         if (feature.dataset.rendered === html) { return; }
         const hadFocus = feature.contains(document.activeElement);
-        const action = document.activeElement.dataset.action;
+        const { action } = document.activeElement.dataset;
         feature.innerHTML = html;
         feature.dataset.rendered = html;
         if (hadFocus) { (feature.querySelector(`[data-action="${action}"]`) || feature.querySelector('h2')).focus({ preventScroll: true }); }
     }
 
     function focusFeature(selector = 'h2') {
-        feature.scrollIntoView({ block: 'nearest' });
+        window.scrollTo(0, 0);
         feature.querySelector(selector)?.focus({ preventScroll: true });
+    }
+    const featureWords = () => feature.querySelector('.words');
+
+    function lastTimeHtml(a) {
+        const file = files.get(a.patient_id);
+        if (!file) { patientFile(a.patient_id).then(render, render); }
+        if (file?.failed) { return '<p class="hint">Earlier visits did not load. They load again when you start the visit.</p>'; }
+        if (!file?.data) { return '<p class="hint">Looking up earlier visits</p>'; }
+        const [last, ...older] = file.data.history;
+        return last ? `
+            <p class="who">Last time, ${esc(App.dayName(last.appointment_date.slice(0, 10)))}</p>
+            <p class="reply-dx">${esc(last.diagnosis)}</p>
+            ${last.advice ? `<p>${esc(last.advice)}</p>` : ''}
+            ${older.length ? `<p class="who">Before that</p>${older.slice(0, 3).map((h) => `<p><b>${esc(h.diagnosis)}</b>, ${esc(App.dayName(h.appointment_date.slice(0, 10)))}</p>`).join('')}` : ''}` : '<p class="who">Last time</p><p>No earlier visits on record.</p>';
     }
 
     function renderFeature() {
         const a = shownVisit();
         if (!a) {
             setFeature(`
-                <div>
-                    <h2 class="slot-feature-title visit-name" tabindex="-1">No visits booked</h2>
-                    <p>When a patient books with you, their visit appears here.</p>
-                </div>`, 'empty');
+                ${savedNote()}
+                <h2 class="words current-words" tabindex="-1">No one is waiting</h2>
+                <p>When a patient books with you, their words appear here.</p>`);
             return;
         }
-        const today = App.todayISO();
-        const date = a.appointment_date === today ? 'today' : longDay(a.appointment_date);
         const isNext = a.id === nextVisit()?.id;
         const after = visitAfter(a);
+        const contact = files.get(a.patient_id)?.data?.patient;
         setFeature(`
-            <p class="slot-feature-time">${esc(a.appointment_time)}</p>
-            <div>
-                <p class="visit-when">${isNext ? 'Next patient' : 'Booked visit'}, ${esc(date)}</p>
-                <h2 class="slot-feature-title visit-name" tabindex="-1">${esc(a.patient_name)}</h2>
-                <p class="visit-reason">Reason: ${esc(a.symptom_description || 'Not given')}</p>
-                ${hasPassed(a) ? '<p>This time has passed. Start the visit to write it up, or cancel it.</p>' : ''}
+            ${savedNote()}
+            <p class="current-when"><b>${esc(a.appointment_time)}</b> ${esc(App.dayName(a.appointment_date))}, ${isNext ? 'next patient' : 'booked visit'}${hasPassed(a) ? '. <span class="tag">The time has passed</span>' : ''}</p>
+            <h2 class="words current-words" data-len="${App.lengthOf(a.symptom_description || '')}" tabindex="-1">${esc(a.symptom_description || 'No reason given')}</h2>
+            <div class="current-facts">
+                <div>
+                    <p class="who">Said by</p>
+                    <p class="reply-dx">${esc(a.patient_name)}</p>
+                    ${contact ? `<p>Phone ${esc(contact.phone || 'not on file')}</p><p>ID ${esc(contact.identifier || 'not on file')}</p>` : ''}
+                </div>
+                <div>${lastTimeHtml(a)}</div>
             </div>
-            <div class="visit-actions">
-                <button type="button" class="btn start-btn" data-action="start">Start visit</button>
-                <button type="button" class="btn cancel-btn" data-action="cancel">Cancel appointment</button>
+            <div class="current-actions">
+                <button type="button" class="btn btn-primary btn-big" data-action="start">Start visit</button>
+                <button type="button" class="btn btn-quiet" data-action="cancel">Cancel appointment</button>
             </div>
             ${after ? `
-            <div class="visit-after">
-                <p>Not here yet? <strong>${esc(after.patient_name)}</strong> is booked next, at ${esc(after.appointment_time)}.</p>
-                <button type="button" class="btn after-btn" data-action="after" data-apt-id="${after.id}">Start the ${esc(after.appointment_time)} visit instead</button>
-            </div>` : ''}`);
+            <p class="current-after">Not here yet? <b>${esc(after.patient_name)}</b> is booked at ${esc(after.appointment_time)}.
+                <button type="button" class="link" data-action="after" data-apt-id="${after.id}">Start the ${esc(after.appointment_time)} visit instead</button></p>` : ''}`);
     }
+
+    let saved = '';
+    const savedNote = () => (saved ? `<p class="done-note">${esc(saved)}</p>` : '');
 
     function renderOverdue() {
         const overdue = rows.filter((a) => a.appointment_date < App.todayISO());
@@ -110,37 +134,43 @@ document.addEventListener('DOMContentLoaded', () => {
         if (data) { rows = data.map((a) => ({ ...a, appointment_date: a.appointment_date.slice(0, 10) })); }
         if (rows) { render(); return; }
         setFeature(`
-            <div>
-                <h2 class="slot-feature-title visit-name" tabindex="-1">Your visits could not be loaded</h2>
-                <p>Check your connection, then try again.</p>
-            </div>
-            <button type="button" class="btn retry-btn" data-action="retry">Try again</button>`, 'empty');
+            <h2 class="words current-words" tabindex="-1">Your visits did not load</h2>
+            <p>Check your connection, then try again.</p>
+            <div class="current-actions"><button type="button" class="btn btn-primary btn-big" data-action="retry">Try again</button></div>`);
         band.renderFailed(day);
     }
 
-    // The visit is finished or cancelled: drop it now, then catch up with the server.
-    function dropVisit(id) {
+    // The visit is finished or cancelled: the next patient's words come up from the list.
+    function dropVisit(id, note = '') {
         rows = rows.filter((a) => a.id !== id);
         selectedId = null;
-        render();
-        focusFeature();
+        saved = note;
+        const next = nextVisit();
+        if (next) { day = next.appointment_date; }
+        App.carry(next && band.wordsOf(next.id), () => { render(); focusFeature(); }, featureWords);
         void loadQueue();
     }
 
     async function selectVisit(id, onDay = day) {
         if (treatment.current()?.id === id) { treatment.focusHeading(); return; }
         if (!(await treatment.leave())) { return; }
-        selectedId = id;
-        day = onDay;
-        render();
-        focusFeature();
+        App.carry(band.wordsOf(id), () => {
+            selectedId = id;
+            day = onDay;
+            saved = '';
+            render();
+            focusFeature();
+        }, featureWords);
     }
 
     function startVisit(a) {
-        selectedId = a.id;
-        const open = () => { treatment.open(a); render(); treatment.focusHeading(); };
-        if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) { open(); return; }
-        document.startViewTransition(open);
+        App.carry(a.id === shownVisit().id ? featureWords() : band.wordsOf(a.id), () => {
+            selectedId = a.id;
+            saved = '';
+            treatment.open(a);
+            render();
+            treatment.focusHeading();
+        }, () => $('p-reason'));
     }
 
     async function cancelVisit() {
@@ -159,8 +189,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const treatment = App.doctorTreatment($('treatment'), {
-        onBack() { render(); focusFeature('.start-btn'); },
-        onSaved: dropVisit,
+        patientFile,
+        onBack() { render(); focusFeature('[data-action="start"]'); },
+        onSaved(id) {
+            const { patient_id: patientId, patient_name: patient } = rows.find((a) => a.id === id);
+            files.delete(patientId); // there is a new earlier visit now
+            dropVisit(id, `Saved. ${patient} can read it now.`);
+        },
     });
     const band = App.doctorDay($('day'), {
         onSelect: (id) => void selectVisit(id),
@@ -209,4 +244,4 @@ document.addEventListener('DOMContentLoaded', () => {
     void schedule.load();
     void loadQueue();
     setInterval(render, 60 * 1000); // a visit's time can pass while the page is open
-});
+})();

@@ -1,92 +1,106 @@
-// What a patient keeps after a visit: come-back dates, current medicines and past records.
+// Your visits as an exchange: what you said, what the doctor wrote back.
 
-App.patientHistory = ({ empty, skeleton }) => {
+App.patientHistory = ({ onMove, onCancel }) => {
     const $ = (id) => document.getElementById(id);
     const { esc, formatDate } = App;
-
-    const prescriptionItems = (list) => (list && list.length
-        ? list.map((p) => `<li><strong>${esc(p.medicine)}</strong>${p.dosage ? `, ${esc(p.dosage)}` : ''}${p.frequency ? `, ${esc(p.frequency)}` : ''}${p.duration ? ` for ${esc(p.duration)}` : ''}</li>`).join('')
-        : '<li>None prescribed</li>');
+    let visits = [];
 
     const IMAGE_URL = /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/;
     const PDF_URL = /^data:application\/pdf;base64,[A-Za-z0-9+/]+={0,2}$/;
 
     function reportHtml(value) {
         if (!value) { return ''; }
-        if (IMAGE_URL.test(value)) { return `<img class="report-img" src="${value}" alt="Report attached by your doctor">`; }
-        if (PDF_URL.test(value)) { return `<p><a class="btn btn-quiet btn-sm" href="${value}" download="report.pdf">Download report (PDF)</a></p>`; }
+        if (IMAGE_URL.test(value)) {
+            return `<details class="report"><summary>Show report</summary><img class="report-img" src="${value}" alt="Report attached by your doctor"></details>`;
+        }
+        if (PDF_URL.test(value)) { return `<p class="report"><a class="btn btn-quiet btn-sm" href="${value}" download="report.pdf">Download report (PDF)</a></p>`; }
         return '<p class="hint">A report is attached in a format this page cannot show.</p>';
     }
 
-    const facts = (r) => `
-        <dl class="facts">
-            <dt>Diagnosis</dt><dd>${esc(r.diagnosis)}</dd>
-            <dt>Advice</dt><dd>${esc(r.advice || 'None recorded')}</dd>
-            ${r.follow_up_date ? `<dt>Come back</dt><dd>${esc(formatDate(r.follow_up_date))}</dd>` : ''}
-        </dl>
-        <div class="rx"><h4>Prescriptions</h4><ul>${prescriptionItems(r.prescriptions)}</ul></div>`;
+    const medicine = (p) => `<li><b>${esc(p.medicine)}${p.dosage ? ` ${esc(p.dosage)}` : ''}</b> ${esc([p.frequency, p.duration && `for ${p.duration}`].filter(Boolean).join(', '))}</li>`;
 
-    async function loadRecords() {
-        const list = $('records-list');
-        list.innerHTML = skeleton;
-        const data = await App.load('/appointments/medical-records');
-        if (!data) { list.innerHTML = '<p class="hint">Past visits did not load. Reload the page to try again.</p>'; return; }
-        if (!data.length) {
-            list.innerHTML = empty('file', 'No past visits yet', 'After a doctor sees you, what they found and prescribed appears here.');
-            return;
+    const reply = (a, r) => (r ? `
+        <div class="reply">
+            <p class="who">${esc(a.doctor_name)} wrote</p>
+            <p class="reply-dx">${esc(r.diagnosis)}</p>
+            ${r.advice ? `<p>${esc(r.advice)}</p>` : ''}
+            ${r.follow_up_date ? `<p>Come back on <b>${esc(formatDate(r.follow_up_date))}</b>.</p>` : ''}
+        </div>
+        <div class="reply-rx">
+            <p class="who">Medicines</p>
+            ${r.prescriptions ? `<ul>${r.prescriptions.map((p) => medicine(p)).join('')}</ul>` : '<p>None prescribed.</p>'}
+            ${reportHtml(r.attached_reports)}
+        </div>` : '<p class="reply hint">What the doctor wrote did not load. Reload the page to try again.</p>');
+
+    const open = (a) => `
+        <div class="reply">
+            <p>${App.visitEnded(a) ? `The time has passed and ${esc(a.doctor_name)} has not closed this visit.` : `Booked with ${esc(a.doctor_name)}. No answer until you have been seen.`}</p>
+            <div class="visit-actions">
+                <button type="button" class="btn btn-quiet btn-sm" data-move="${a.id}">Reschedule</button>
+                <button type="button" class="btn btn-quiet btn-sm" data-cancel="${a.id}">Cancel visit</button>
+            </div>
+        </div>`;
+
+    const exchange = (a, records) => `
+        <li class="exchange is-${esc(a.status.toLowerCase())}">
+            <p class="exchange-when"><b>${esc(formatDate(a.appointment_date))}</b><br>${esc(a.appointment_time)}, ${esc(a.department)}</p>
+            <div class="said">
+                <p class="who">You said</p>
+                <p class="words" data-len="${App.lengthOf(a.symptom_description || '')}">${esc(a.symptom_description || 'No reason given')}</p>
+            </div>
+            ${a.status === 'Completed' ? reply(a, records.get(a.id)) : ''}
+            ${a.status === 'Booked' ? open(a) : ''}
+            ${a.status === 'Cancelled' ? `<p class="reply hint">Cancelled. It was with ${esc(a.doctor_name)}.</p>` : ''}
+        </li>`;
+
+    // The record list does not say which words it answers, so each finished visit asks for its own.
+    async function recordsFor(list) {
+        const done = list.filter((a) => a.status === 'Completed');
+        const found = await Promise.all(done.map((a) => App.api(`/appointments/${a.id}/record`).catch(() => null)));
+        return new Map(done.map((a, n) => [a.id, found[n]]));
+    }
+
+    let run = 0;
+    async function refresh() {
+        run += 1;
+        const mine = run;
+        const start = $('filter-start').value;
+        const end = $('filter-end').value;
+        const reason = $('filter-reason').value.trim();
+        let query = App.EVERY_VISIT;
+        let scope = '';
+        if (start && end) {
+            query = `/appointments/my-appointments?${new URLSearchParams({ filter: 'date', start, end })}`;
+            scope = `Every visit from ${formatDate(start)} to ${formatDate(end)}, booked and cancelled ones too.`;
+        } else if (reason) {
+            query = `/appointments/my-appointments?${new URLSearchParams({ filter: 'reason', q: reason })}`;
+            scope = `Every visit where you said "${reason}", booked and cancelled ones too.`;
+        } else if (start || end) {
+            scope = 'Set both dates to search by date.';
         }
-        list.innerHTML = data.map((r) => `
-            <article class="record">
-                <div>
-                    <p class="record-date">${esc(formatDate(r.appointment_date))}</p>
-                    <p class="hint">${esc(r.doctor_name)}</p>
-                </div>
-                <div>
-                    ${facts(r)}
-                    ${r.attached_reports ? `<details class="report"><summary>Show report</summary>${reportHtml(r.attached_reports)}</details>` : ''}
-                </div>
-            </article>`).join('');
+        const searching = query !== App.EVERY_VISIT;
+
+        const list = $('history-list');
+        if (!list.children.length) { list.innerHTML = '<li class="skeleton" aria-hidden="true"></li><li class="skeleton" aria-hidden="true"></li>'; }
+        const data = await App.load(query);
+        const records = data && await recordsFor(data);
+        if (mine !== run) { return; }
+        $('history-scope').textContent = scope;
+        if (!data) { list.innerHTML = '<li class="hint">Your visits did not load. Reload the page to try again.</li>'; return; }
+        // Visits still ahead live on Today, so the plain list is what has already happened.
+        visits = searching ? data : data.filter((a) => a.status === 'Completed' || App.visitEnded(a));
+        list.innerHTML = visits.map((a) => exchange(a, records)).join('') || `<li class="nothing">${searching
+            ? 'Nothing matches. Change the dates or the words, or clear the search.'
+            : 'No visits yet. After a doctor sees you, your words and their answer are kept here together.'}</li>`;
     }
 
-    async function loadMedicine() {
-        const data = await App.load('/appointments/my-medicine');
-        $('medicine-block').hidden = !data;
-        $('medicine-list').innerHTML = data && !data.length ? '<li class="hint">No current medicines from your visits here.</li>' : (data || []).map((m) => `
-            <li class="rx-label">
-                <h3>${esc(m.medicine_name)}</h3>
-                <p class="rx-dose">${esc(m.dosage || '-')}</p>
-                <p>${esc(m.frequency || '')}${m.duration ? `, for ${esc(m.duration)}` : ''}</p>
-                <p>Prescribed by ${esc(m.doctor_name)} on ${esc(formatDate(m.appointment_date))}</p>
-            </li>`).join('');
-    }
+    $('history-list').addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        const visit = b && visits.find((a) => a.id === Number(b.dataset.move || b.dataset.cancel));
+        if (visit) { (b.dataset.move ? onMove : onCancel)(visit, b); }
+    });
+    $('filter-form').addEventListener('submit', (e) => { e.preventDefault(); void refresh(); });
+    $('filter-clear').addEventListener('click', () => { $('filter-form').reset(); void refresh(); });
 
-    async function loadFollowUps() {
-        const data = await App.load('/appointments/reminders');
-        $('reminders-list').innerHTML = (data || []).map((r) => `
-            <li class="row">
-                <div class="row-main">
-                    <p class="row-title">Come back on ${esc(formatDate(r.follow_up_date))}</p>
-                    <p class="row-meta">${esc(r.doctor_name)} asked to see you again.</p>
-                </div>
-            </li>`).join('');
-    }
-
-    const modal = $('record-modal');
-    App.closeOnBackdrop(modal);
-    $('record-modal-close').addEventListener('click', () => modal.close());
-
-    return {
-        refresh() {
-            void loadFollowUps();
-            void loadMedicine();
-            void loadRecords();
-        },
-        async viewRecord(aptId, opener) {
-            const rec = await App.load(`/appointments/${aptId}/record`);
-            if (!rec) { return; }
-            $('record-modal-content').innerHTML = facts(rec) + reportHtml(rec.attached_reports);
-            modal.showModal();
-            modal.addEventListener('close', () => opener.focus(), { once: true });
-        },
-    };
+    return { refresh };
 };

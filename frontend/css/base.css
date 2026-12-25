@@ -5,7 +5,7 @@
 @font-face { font-family: "Rosario"; src: url("../fonts/rosario.woff2") format("woff2"); font-weight: 300 700; font-display: swap; unicode-range: U+0020-002F, U+003B-00FF, U+2018-201D, U+2026; }
 
 /* KAPS MedTech: tokens and shared parts. Calamine pink ground, white working
-   surfaces, dark green ink; iodine rust is only ever the chosen or booked slot. */
+   surfaces, dark green ink; iodine rust marks what needs attention. */
 
 :root {
     --paper: #f0c2ba;
@@ -36,7 +36,6 @@
     --gutter: clamp(1rem, 2.2vw, 2.5rem);
     --font: "Andika", sans-serif;
     --font-display: "Rosario", "Andika", sans-serif;
-    --font-time: var(--font);
     --radius: 6px;
     --ease: cubic-bezier(0.2, 0, 0, 1);
     --t-fast: 0.12s;
@@ -58,7 +57,7 @@
         --on-brand: #0a1f16;
         --brand-wash: #1f4332;
 
-        --rust: #f08a4f;
+        --rust: #f4975f;
         --on-rust: #220d00;
 
         --ok: #84d8aa;
@@ -73,13 +72,11 @@
     }
 }
 
-/* Cross-document transition: the slot block carries between pages. */
 @view-transition { navigation: auto; }
-/* Crop the two snapshots to the moving box, or a tall narrow slot balloons as it widens. */
-::view-transition-old(slot-block), ::view-transition-new(slot-block) { height: 100%; object-fit: cover; object-position: left top; overflow: clip; }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+/* Everything is sized in rem, so a very wide window gets larger type instead of longer gaps. */
+html { -webkit-text-size-adjust: 100%; font-size: clamp(100%, 0.8vw, 150%); }
 body {
     margin: 0;
     min-height: 100vh;
@@ -153,6 +150,9 @@ button { cursor: pointer; }
 .btn-danger:hover:not(:disabled) { background: var(--danger-wash); }
 .btn-sm { min-height: 44px; padding: 0.3rem 0.9rem; font-size: 0.9375rem; }
 .btn-block { width: 100%; }
+.btn-big { min-height: 60px; padding-inline: 1.75rem; font-size: 1.1875rem; }
+.link { min-height: 44px; padding: 0; background: none; border: 0; font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; }
+summary { min-height: 44px; align-content: center; cursor: pointer; font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; }
 .btn svg, .icon-btn svg { width: 1.125rem; height: 1.125rem; flex: none; }
 .icon-btn { display: inline-grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: var(--radius); background: transparent; }
 .icon-btn:hover { background: var(--brand-wash); }
@@ -201,38 +201,24 @@ fieldset { margin: 0 0 1rem; padding: 0; border: 0; min-width: 0; }
 .chip-completed { background: var(--ok-wash); color: var(--ok); }
 .chip-cancelled { background: transparent; color: var(--ink-soft); border: 1px solid var(--line-strong); }
 
-.site-footer { margin-top: auto; padding: 1.5rem 0 2rem; color: var(--ink-soft); font-size: 0.9375rem; }
-.site-footer p { max-width: 70ch; }
+.site-footer { margin-top: auto; padding: 1.25rem 0 1.5rem; background: var(--surface); border-top: 1px solid var(--line); color: var(--ink-soft); font-size: 0.9375rem; }
 
-/* .tabs sits on the pink ground; the selected tab joins the white .sheet under it. */
-.tabs { display: flex; gap: 0.25rem; overflow-x: auto; scrollbar-width: none; }
-.tab {
-    flex: none;
-    min-height: 48px;
-    padding: 0.5rem 1.1rem;
-    background: transparent;
-    border: 0;
-    border-radius: var(--radius) var(--radius) 0 0;
-    font-weight: 700;
-    white-space: nowrap;
-}
-.tab:hover { background: var(--brand-wash); }
-.tab[aria-selected="true"], .tab[aria-current="page"] { background: var(--surface); }
-.tab:focus-visible { outline-offset: -3px; }
-.sheet { background: var(--surface); border-radius: 0 var(--radius) var(--radius) var(--radius); padding: clamp(1rem, 3vw, 2.25rem); }
+/* The places in the app sit in the top bar. */
+.places { display: flex; gap: 0.25rem; margin-right: auto; margin-left: clamp(0.5rem, 3vw, 3rem); }
+.place { position: relative; min-height: 48px; padding: 0.4rem 0.9rem; background: none; border: 0; border-radius: var(--radius); font-weight: 700; white-space: nowrap; }
+.place:hover { background: var(--brand-wash); }
+.place::after { content: ''; position: absolute; inset: auto 0.9rem 0.25rem; height: 3px; background: var(--ink); transform: scaleX(0); transition: transform var(--t) var(--ease); }
+.place[aria-current="page"]::after, .place[aria-selected="true"]::after { transform: none; }
 
-.stack { display: flex; flex-direction: column; gap: 0.75rem; }
-.view { animation: view-in var(--t) var(--ease); }
-@keyframes view-in { from { opacity: 0; } }
-.panel-head { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; flex-wrap: wrap; }
-.panel-head .h-sub { margin: 0; }
+/* The white working half of every screen runs edge to edge and down to the footer. */
+main:focus { outline: none; }
+main { flex: 1; display: flex; flex-direction: column; }
+.view { flex: 1; display: flex; flex-direction: column; }
+.sheet { flex: 1; background: var(--surface); padding: clamp(1.25rem, 2.5vw, 2.5rem) 0; }
 
 /* ---------- Empty and loading ---------- */
 
-.empty { padding: 2rem 1.25rem; border: 2px dashed var(--line-strong); border-radius: var(--radius); }
-.empty svg { width: 32px; height: 32px; margin-bottom: 0.6rem; }
-.empty h3 { margin-bottom: 0.25rem; }
-.empty p { color: var(--ink-soft); max-width: 46ch; }
+.nothing { padding: 0.75rem 0; color: var(--ink-soft); font-size: 1.125rem; max-width: 46ch; }
 .skeleton { height: 5rem; border-radius: var(--radius); background: var(--brand-wash); animation: pulse 1.2s ease-in-out infinite alternate; }
 @keyframes pulse { to { opacity: 0.45; } }
 
@@ -249,7 +235,6 @@ fieldset { margin: 0 0 1rem; padding: 0; border: 0; min-width: 0; }
     box-shadow: var(--shadow);
     overflow: auto;
 }
-.dialog-wide { width: min(60rem, calc(100vw - 2rem)); }
 .dialog::backdrop { background: rgb(8 28 19 / 68%); }
 .dialog[open] { animation: dialog-in var(--t) var(--ease); }
 @keyframes dialog-in { from { opacity: 0; transform: translateY(12px); } }
@@ -270,8 +255,11 @@ fieldset { margin: 0 0 1rem; padding: 0; border: 0; min-width: 0; }
     .topbar-inner, .topbar-user { flex-wrap: nowrap; gap: 0.5rem; }
     .topbar .brand { flex: none; }
     .topbar-user { min-width: 0; }
-    .topbar .user-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.9375rem; }
-    .topbar .chip-role { display: none; }
+    .places { margin-left: 0; }
+    .place { padding-inline: 0.5rem; }
+    .place::after { inset-inline: 0.5rem; }
+    .topbar .brand:has(+ .places) .brand-name { display: none; }
+    .topbar .chip-role, .topbar .user-name { display: none; }
     .topbar #logoutBtn { flex: none; gap: 0; width: 44px; padding: 0; font-size: 0; }
     .pair { grid-template-columns: 1fr; }
 }

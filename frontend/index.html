@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Campus clinic appointments for students, staff and doctors. A student project with demo data.">
     <meta name="color-scheme" content="light dark">
-    <title>KAPS MedTech: half an hour with a campus doctor</title>
+    <title>KAPS MedTech: what's the trouble?</title>
     <link rel="icon" href="img/mark.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
     <link rel="manifest" href="manifest.webmanifest">
@@ -14,16 +14,13 @@
     <link rel="preload" href="fonts/andika-700.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/rosario.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="css/base.css">
-    <link rel="stylesheet" href="css/block.css">
+    <link rel="stylesheet" href="css/words.css">
     <link rel="stylesheet" href="css/front.css">
-    <link rel="stylesheet" href="css/depth.css">
-    <!-- Must follow the stylesheets: a script here holds the page body back until they apply, which Chrome needs to see the view-transition opt-in. -->
+    <!-- After the stylesheets, so it waits for them: Chrome has to see the view-transition opt-in before the body. -->
     <script src="js/app.js"></script>
 </head>
 <body class="front">
     <a class="skip-link" href="#sign-in">Skip to sign in</a>
-    <div class="ruled" id="ruled" aria-hidden="true"><i></i></div>
-
     <header class="topbar">
         <div class="shell topbar-inner">
             <div class="brand">
@@ -34,153 +31,142 @@
         </div>
     </header>
 
-    <div class="daybar" id="daybar">
-        <div class="bar-slots" id="bar-slots" aria-hidden="true"></div>
-        <nav class="where" id="where" aria-label="On this page">
-            <a href="#ch-book" data-to="book">Booking</a>
-            <a href="#ch-visit" data-to="visit">The visit</a>
-            <a href="#ch-keep" data-to="keep">Your record</a>
-            <a href="#sign-in" data-to="signin">Sign in</a>
-        </nav>
-        <button type="button" class="btn btn-primary btn-sm" id="bar-take" data-take>Sign in to book 11:00</button>
-    </div>
-
     <main>
-        <section class="shell day" aria-labelledby="h-day">
-            <div class="day-head">
-                <div>
-                    <h1 id="h-day">Half an hour that is yours</h1>
-                    <p class="day-lede">Book a half hour with a campus doctor. Afterwards, what they found and prescribed is yours to read.</p>
+        <section class="shell hero" aria-labelledby="h-hero">
+            <form class="ask" id="ask-form" novalidate>
+                <h1 id="h-hero"><label class="ask-q" for="ask-input">What's the trouble?</label></h1>
+                <textarea id="ask-input" class="ask-input words" rows="1" maxlength="255" autocomplete="off" placeholder="Headaches after late-night study" aria-describedby="ask-answer"></textarea>
+                <div class="ask-foot">
+                    <div>
+                        <p class="tries" id="tries">Say it your way, or try
+                            <button type="button">Knee pain</button>
+                            <button type="button">Blurry vision</button>
+                            <button type="button">Persistent cough</button>
+                            <button type="button">Trouble sleeping</button>
+                        </p>
+                        <div id="ask-answer" class="ask-answer" role="status"></div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-big" id="ask-go">Book a visit</button>
                 </div>
+            </form>
+            <div class="hero-foot">
+                <p class="about">This books half-hour visits at a campus clinic. It is a student project with demo data, so no real doctor will read what you type.</p>
                 <div class="demo" id="demo-quick-box">
-                    <h2 class="demo-title">Try it with a demo account</h2>
-                    <ul class="demo-list" id="demo-quick"></ul>
+                    <p class="who" id="demo-quick-title">Look around as someone made up</p>
+                    <ul class="demo-list" id="demo-quick" aria-labelledby="demo-quick-title"></ul>
                     <p class="form-error" id="demo-error-quick" role="alert" hidden></p>
                 </div>
             </div>
+        </section>
 
-            <div class="day-slots" id="day-slots" role="radiogroup" aria-label="Pick a half hour from the example day"></div>
-
-            <div class="day-foot">
-                <p>An example day with made-up bookings. A student project, not for real patients.</p>
-                <button type="button" class="btn btn-primary" id="take-btn" data-take>Sign in to book 11:00</button>
+        <section class="band-white" aria-labelledby="h-desk">
+            <div class="shell desk">
+                <div class="tell">
+                    <h2 id="h-desk">The doctor reads your exact words</h2>
+                    <p>You type it once. It shows up in their list for the day as you wrote it, beside your name and time. Nobody shortens it on the way.</p>
+                    <p data-if="typed" hidden>Yours is in this example list at 12:00. A real booking goes to the doctor you pick.</p>
+                </div>
+                <div>
+                    <p class="list-head"><b>Dr. Mohit Khanna, neurology</b> <span data-day="-3">Example day</span></p>
+                    <ol class="queue">
+                    <li class="queue-row"><b>09:00</b><span><span class="words">Numbness in left hand</span><small>Diya Kapoor</small></span></li>
+                    <li class="queue-row"><b>09:30</b><span><span class="words">Trouble sleeping, frequent headaches</span><small>Rohan Iyer</small></span></li>
+                    <li class="queue-row"><b>10:00</b><span><span class="words">Dizziness when standing up</span><small>Sana Qureshi</small></span></li>
+                    <li class="queue-row is-yours" id="row-example"><b>11:00</b><span><span class="words">Headaches after late-night study</span><small>Aarav Menon</small></span></li>
+                    <li class="queue-row" id="row-typed" hidden><b>12:00</b><span><span class="words"></span><small>You</small></span></li>
+                    <li class="queue-row"><b>14:00</b><span><span class="words">Tremor in right hand</span><small>Vivaan Gupta</small></span></li>
+                    </ol>
+                    <p class="hint">Example list. Every patient in it is made up.</p>
+                </div>
             </div>
         </section>
 
-        <div class="shell story" id="story">
-            <div class="carry-col" aria-hidden="true">
-                <div class="carry" id="carry">
-                    <b class="carry-time" data-pick>11:00</b>
-                    <div class="carry-faces" id="carry-faces"></div>
-                    <div class="carry-short">
-                        <p data-short="book">Booked with Neurology</p>
-                        <p data-short="visit">Seen: tension-type headache</p>
-                        <p data-short="keep">Paracetamol and magnesium</p>
-                        <p data-short="signin">Sign in to see if it is free</p>
+        <section class="shell answer" id="answer" aria-labelledby="h-answer">
+            <p class="who">Aarav Menon said, 11:00</p>
+            <p class="words answer-words" id="answer-words">Headaches after late-night study</p>
+            <div class="answer-cols">
+                <div class="tell">
+                    <h2 id="h-answer">Their answer goes right under it</h2>
+                    <p data-if="example">This is Aarav's visit from the demo data. The doctor sees earlier visits beside the form, then writes the answer here.</p>
+                    <p data-if="typed" hidden>No one can answer yours before a doctor has seen you. So this is the visit of Aarav, a made-up patient.</p>
+                </div>
+                <div class="reply">
+                    <p class="who">Dr. Mohit Khanna wrote</p>
+                    <p class="reply-dx">Tension-type headache</p>
+                    <p>Screen breaks every hour, two litres of water a day, regular sleep. Come back sooner if headaches wake you at night.</p>
+                </div>
+                <div class="reply-meds">
+                    <p class="who">Medicines</p>
+                    <table>
+                        <thead><tr><th scope="col">Name</th><th scope="col">Dose</th><th scope="col">How often</th><th scope="col">For</th></tr></thead>
+                        <tbody>
+                            <tr><td>Paracetamol</td><td>500 mg</td><td>Up to 3 times a day</td><td>5 days</td></tr>
+                            <tr><td>Magnesium</td><td>250 mg</td><td>Once at night</td><td>2 weeks</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section class="band-white" aria-labelledby="h-keep">
+            <div class="shell keep">
+                <div class="tell">
+                    <h2 id="h-keep">You keep both sides of it</h2>
+                    <p>Your words and the doctor's answer stay together in your account. Medicines leave the list when their course ends.</p>
+                </div>
+                <div class="keep-record">
+                    <p class="list-head"><b>Aarav's visits</b> <span data-day="-3">Example visit</span></p>
+                    <p class="who">You said</p>
+                    <p class="words keep-words" id="keep-words">Headaches after late-night study</p>
+                    <div class="reply">
+                        <p class="who">Dr. Mohit Khanna wrote</p>
+                        <p class="reply-dx">Tension-type headache</p>
+                        <p>Screen breaks every hour, two litres of water a day, regular sleep. Come back sooner if headaches wake you at night.</p>
+                    </div>
+                </div>
+                <div class="keep-now">
+                    <p class="list-head"><b>Medicines to take now</b></p>
+                    <ul>
+                        <li class="med"><h3>Paracetamol <b>500 mg</b></h3><p>Up to 3 times a day, for 5 days</p></li>
+                        <li class="med"><h3>Magnesium <b>250 mg</b></h3><p>Once at night, for 2 weeks</p></li>
+                    </ul>
+                    <div class="keep-back">
+                        <p>Dr. Mohit Khanna asked to see you again on <b data-day="6">a date the doctor picks</b>.</p>
+                        <p>In the app, one tap opens that booking with the doctor and day filled in.</p>
                     </div>
                 </div>
             </div>
+        </section>
 
-            <section class="chapter" id="ch-book" data-chapter="book" aria-labelledby="h-book">
-                <div class="chapter-text">
-                    <h2 id="h-book">You book it</h2>
-                    <p>Say what the visit is about. A department is suggested from your words by keyword match, and you can pick another. Then choose a doctor, a date and a free half hour.</p>
-                    <p>Plans change. Move it or cancel it, and the time goes back to other patients.</p>
-                </div>
-                <div class="face" data-face="book">
-                    <p class="face-time"><b data-pick>11:00</b> to <span data-pick-end>11:30</span></p>
-                    <p class="face-lead">Neurology, Dr. Mohit Khanna</p>
-                    <dl>
-                        <dt>Reason</dt><dd>Headaches after late-night study</dd>
-                        <dt>Status</dt><dd>Booked</dd>
-                    </dl>
-                    <p class="face-note">Example patient and doctor</p>
-                </div>
-                <aside class="chapter-aside" aria-labelledby="a-book">
-                    <h3 id="a-book">The four things you choose</h3>
-                    <ul>
-                        <li><b>Reason</b><span>Headaches after late-night study</span></li>
-                        <li><b>Department</b><span>Neurology, suggested from the word "headache"</span></li>
-                        <li><b>Doctor</b><span>Dr. Mohit Khanna</span></li>
-                        <li class="is-you"><b data-pick>11:00</b><span>Your half hour</span></li>
-                    </ul>
-                    <p class="face-note">Example booking</p>
-                </aside>
-            </section>
+        <section class="shell rules" aria-labelledby="h-rules">
+            <h2 id="h-rules">Three things it won't do</h2>
+            <dl>
+                <div><dt>Give your time to someone else</dt><dd>If two people tap the same half hour together, one gets it and the other is asked to pick again. A unique index in PostgreSQL decides, not a check in the code.</dd></div>
+                <div><dt>Open your record to a doctor you never booked</dt><dd>Only a doctor you have booked with can open it. They then see your earlier visits too. For any other doctor the server answers "not found".</dd></div>
+                <div><dt>Let someone look without a trace</dt><dd>Each time a doctor opens a patient's record, it is written to an audit table with who and when. There is no screen for reading that table yet.</dd></div>
+            </dl>
+        </section>
 
-            <section class="chapter" id="ch-visit" data-chapter="visit" aria-labelledby="h-visit">
-                <div class="chapter-text">
-                    <h2 id="h-visit">You turn up</h2>
-                    <p>The doctor has you in their queue, with your earlier visits beside the form. They write the diagnosis and advice there, and can attach a report.</p>
-                </div>
-                <div class="face" data-face="visit">
-                    <p class="face-time"><b data-pick>11:00</b> to <span data-pick-end>11:30</span></p>
-                    <p class="face-lead">Tension-type headache</p>
-                    <dl>
-                        <dt>Advice</dt><dd>Screen breaks every hour, two litres of water a day, regular sleep.</dd>
-                    </dl>
-                    <p class="face-note">Example record</p>
-                </div>
-                <aside class="chapter-aside" aria-labelledby="a-visit">
-                    <h3 id="a-visit">The doctor's queue that day</h3>
-                    <ul>
-                        <li><b>09:00</b><span>Numbness in left hand</span></li>
-                        <li><b>10:00</b><span>Dizziness when standing up</span></li>
-                        <li class="is-you"><b data-pick>11:00</b><span>You: headaches after late-night study</span></li>
-                        <li><b>14:00</b><span>Tremor in right hand</span></li>
-                    </ul>
-                    <p class="face-note">Example queue</p>
-                </aside>
-            </section>
-
-            <section class="chapter" id="ch-keep" data-chapter="keep" aria-labelledby="h-keep">
-                <div class="chapter-text">
-                    <h2 id="h-keep">You keep what they wrote</h2>
-                    <p>Medicines stay on your list until the course ends. If the doctor asks you back, the date is under your follow-ups.</p>
-                </div>
-                <div class="face" data-face="keep">
-                    <p class="face-time"><b data-pick>11:00</b> to <span data-pick-end>11:30</span></p>
-                    <ul class="face-rx">
-                        <li><strong>Paracetamol 500 mg</strong> Up to 3 times a day, 5 days</li>
-                        <li><strong>Magnesium 250 mg</strong> Once at night, 2 weeks</li>
-                    </ul>
-                    <p class="face-lead">Come back in 9 days</p>
-                    <p class="face-note">Example prescription</p>
-                </div>
-                <aside class="chapter-aside" aria-labelledby="a-keep">
-                    <h3 id="a-keep">What stays under your name</h3>
-                    <ul>
-                        <li><b>Diagnosis</b><span>Tension-type headache</span></li>
-                        <li><b>Advice</b><span>Screen breaks every hour, water, regular sleep</span></li>
-                        <li><b>Report</b><span>Opens on the visit, if the doctor attached one</span></li>
-                        <li><b>Come back</b><span>The date, if the doctor set one</span></li>
-                    </ul>
-                    <p class="face-note">Example record</p>
-                </aside>
-            </section>
-
-            <section class="chapter chapter-signin" data-chapter="signin" id="sign-in" tabindex="-1" aria-labelledby="h-signin">
-                <div class="chapter-text">
-                    <h2 id="h-signin">Sign in to book</h2>
-                    <p>The day above is made up. Sign in to see when doctors are actually free.</p>
-                </div>
-                <div class="face" data-face="signin">
-                    <p class="face-time"><b data-pick>11:00</b> to <span data-pick-end>11:30</span></p>
-                    <p class="face-lead">Not booked yet</p>
-                    <p>A time you tap in the day above comes with you. It is chosen if the doctor is free then.</p>
+        <section class="band-white" id="sign-in" tabindex="-1" aria-labelledby="h-signin">
+            <div class="shell signin">
+                <div class="signin-said">
+                    <h2 id="h-signin">Sign in and pick a time</h2>
+                    <div data-if="typed" hidden>
+                        <p class="who">You said</p>
+                        <p class="words said-text" id="said-text"></p>
+                        <p>Booking opens with this filled in. <a href="#h-hero" id="said-change">Change it</a></p>
+                    </div>
+                    <p data-if="example">Booking starts with the same question, so you can answer it after you sign in.</p>
                 </div>
 
-                <div class="sheet signin-sheet">
-
-                <p class="demo-jump">No account? <a href="#demo-accounts">Use a demo one</a></p>
+                <div>
                 <div class="tabs" role="tablist" aria-label="Account">
                     <button type="button" class="tab" role="tab" id="tab-login" aria-selected="true" aria-controls="login-form">Sign in</button>
                     <button type="button" class="tab" role="tab" id="tab-signup" aria-selected="false" aria-controls="signup-form" tabindex="-1">Create account</button>
                 </div>
 
                 <form id="login-form" role="tabpanel" aria-labelledby="tab-login" novalidate>
-                    <h3 class="form-title">Sign in</h3>
-                    <div class="field">
+                                        <div class="field">
                         <label for="l-email">Email</label>
                         <input type="email" id="l-email" class="input" autocomplete="username" required>
                     </div>
@@ -193,8 +179,7 @@
                 </form>
 
                 <form id="signup-form" role="tabpanel" aria-labelledby="tab-signup" novalidate hidden>
-                    <h3 class="form-title">Create an account</h3>
-                    <fieldset class="segmented">
+                                        <fieldset class="segmented">
                         <legend>I am a</legend>
                         <label><input type="radio" name="role" value="student" checked><span>Student</span></label>
                         <label><input type="radio" name="role" value="staff"><span>Staff</span></label>
@@ -234,38 +219,30 @@
                     <p class="form-error" id="signup-error" role="alert" hidden></p>
                     <button type="submit" class="btn btn-primary btn-block">Create account</button>
                 </form>
-
-                    <section class="demo" id="demo-accounts" aria-labelledby="demo-title">
-                        <h3 id="demo-title" class="demo-title">Demo accounts</h3>
-                        <p class="hint">One click signs you in. Everyone here is fictional.</p>
-                        <ul class="demo-list" id="demo-list"></ul>
-                        <p class="form-error" id="demo-error" role="alert" hidden></p>
-                    </section>
                 </div>
 
-                <aside class="chapter-aside" aria-labelledby="a-signin">
-                    <h3 id="a-signin">What opens when you sign in</h3>
-                    <ul>
-                        <li><b>Book a visit</b><span>Reason, doctor, half hour. Your next visit stays at the side.</span></li>
-                        <li><b>Visits and prescriptions</b><span>What is coming up, what you are taking, and past visits.</span></li>
-                        <li><b>Doctors</b><span>Who is next, the day's queue, and your working hours.</span></li>
-                    </ul>
-                </aside>
-            </section>
-        </div>
+                <section class="demo" id="demo-accounts" aria-labelledby="demo-title">
+                    <h3 id="demo-title">No account? Borrow one</h3>
+                    <p class="hint">One click signs you in. Everyone here is made up.</p>
+                    <ul class="demo-list" id="demo-list"></ul>
+                    <p class="form-error" id="demo-error" role="alert" hidden></p>
+                </section>
+            </div>
+        </section>
     </main>
 
     <footer class="site-footer">
         <div class="shell">
-            <p>Student project with demo data. It does not give medical advice and is not a medical device. In an emergency, contact your local emergency services.</p>
+            <p>Student project with demo data. It gives no medical advice, and the suggested department is a word match, not a diagnosis. In an emergency call 112.</p>
         </div>
     </footer>
 
+
     <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
 
-    <script src="js/front_day.js"></script>
-    <script src="js/front_carry.js"></script>
-    <script src="js/front_depth.js"></script>
+    <script src="js/ask.js"></script>
+    <script src="js/front.js"></script>
+    <script src="js/front_travel.js"></script>
     <script src="js/login.js"></script>
 </body>
 </html>

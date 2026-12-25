@@ -1,0 +1,74 @@
+/* What the patient said. It is always set in Rosario, and everything the clinic writes is in Andika,
+   so the same sentence can be followed from the question to the doctor's list and back. */
+
+.words { font-family: var(--font-display); font-weight: 700; line-height: 1.12; letter-spacing: -0.01em; overflow-wrap: anywhere; text-wrap: pretty; }
+.who { font-size: 0.9375rem; font-weight: 700; color: var(--ink-soft); }
+
+/* ---------- The question ---------- */
+
+.ask { padding-block: clamp(1rem, 3vh, 2.5rem) clamp(1.25rem, 3.5vh, 2.75rem); }
+.ask h2, .ask h1 { margin: 0 0 0.35em; font-size: clamp(2.25rem, 4.6vw, 4.5rem); }
+.ask-q { display: block; }
+.ask-input {
+    display: block;
+    width: 100%;
+    min-height: max(48px, 1.6em);
+    padding: 0.18em 0.35em 0.24em;
+    background: var(--surface);
+    color: var(--ink);
+    border: 0;
+    border-bottom: 0.09em solid var(--ink);
+    border-radius: var(--radius) var(--radius) 0 0;
+    font-family: var(--font-display);
+    font-size: var(--ask-size, clamp(1.75rem, 3.6vw, 3.5rem));
+    resize: none;
+    field-sizing: content;
+    overflow: hidden;
+    caret-color: var(--rust);
+    transition: font-size var(--t) var(--ease);
+}
+.ask-input::placeholder { color: var(--ink-soft); opacity: 0.8; font-weight: 400; }
+.ask-input:focus-visible { outline-offset: 0; border-bottom-color: var(--rust); }
+.ask-input[data-len="mid"] { --ask-size: clamp(1.375rem, 2.6vw, 2.5rem); }
+.ask-input[data-len="long"] { --ask-size: clamp(1.1875rem, 1.9vw, 1.75rem); }
+.ask-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem 2rem; align-items: start; margin-top: 1rem; }
+.ask-answer { min-height: 3.4rem; font-size: 1.125rem; }
+.ask-answer > * { animation: view-in var(--t) var(--ease); max-width: 72ch; }
+.ask-answer strong { font-size: 1.375rem; }
+.urgent { margin-bottom: 0.75rem; padding: 0.7rem 1rem; background: var(--surface); border: 3px solid var(--rust); border-radius: var(--radius); font-weight: 700; }
+
+/* ---------- Words that travel between screens ---------- */
+
+::view-transition { pointer-events: none; }
+/* The old screen leaves before the new one shows, so two screens of text never lie on top of each other. */
+::view-transition-old(root) { animation-duration: 0.09s; }
+::view-transition-new(root) { animation-duration: 0.2s; animation-delay: 0.08s; animation-fill-mode: both; }
+::view-transition-group(words) { animation-duration: 0.38s; animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1); z-index: 2; }
+/* The two sizes of the sentence scale evenly inside the moving box, so letters are never stretched. */
+::view-transition-old(words), ::view-transition-new(words) { width: 100%; height: 100%; object-fit: contain; object-position: left top; overflow: clip; animation-duration: 0.2s; }
+
+/* ---------- One row of a doctor's list, and one answered visit: used in the app and on the front page ---------- */
+
+.queue { display: grid; }
+.queue-row { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 0 1rem; align-items: baseline; width: 100%; padding: 0.7rem 0.75rem; background: none; border: 0; border-top: 1px solid var(--line); text-align: left; }
+.queue-row > b { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.queue-row .words { display: block; font-size: 1.3125rem; }
+.queue-row .words[data-len="long"] { font-size: 1.0625rem; }
+.queue-row small { display: block; font-size: 1rem; color: var(--ink-soft); }
+.queue-row .tag { color: var(--rust); font-weight: 700; }
+button.queue-row:hover { background: var(--brand-wash); }
+.queue-row[aria-pressed="true"], .queue-row.is-yours { background: var(--brand-wash); box-shadow: inset 5px 0 0 var(--rust); }
+
+.reply-dx { font-size: 1.375rem; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.reply p + p { margin-top: 0.35rem; }
+.med { padding: 0.85rem 0; border-top: 1px solid var(--line); }
+.med h3 { font-size: 1.375rem; overflow-wrap: anywhere; }
+.med h3 b { white-space: nowrap; }
+
+@media (max-width: 640px) {
+    .ask-foot { grid-template-columns: minmax(0, 1fr); }
+    .ask-foot .btn { width: 100%; }
+    .ask-answer { min-height: 0; }
+    .queue-row { grid-template-columns: 3.75rem minmax(0, 1fr); padding-inline: 0.5rem; }
+}
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(words) { animation: none !important; } }
