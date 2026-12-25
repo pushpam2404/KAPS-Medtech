@@ -15,6 +15,8 @@
     <link rel="stylesheet" href="css/base.css">
     <link rel="stylesheet" href="css/block.css">
     <link rel="stylesheet" href="css/doctor.css">
+    <!-- Must follow the stylesheets: a script here holds <body> back until they apply, which Chrome needs to see the view-transition opt-in. -->
+    <script src="js/app.js"></script>
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -39,17 +41,121 @@
         </div>
 
         <section id="panel-queue" role="tabpanel" aria-labelledby="tab-queue">
-            <h1>Patient queue</h1>
-            <p class="hint">Booked appointments, soonest first.</p>
-            <div id="appointments-list" class="queue"></div>
+            <h1 class="visually-hidden">Patient queue</h1>
+            <div id="overdue" class="notice" hidden>
+                <p id="overdue-text"></p>
+                <button type="button" id="overdue-btn" class="btn btn-quiet btn-sm">Show latest</button>
+            </div>
+
+            <div id="visit-layout" class="visit-layout">
+                <div class="visit-pane">
+                    <div id="visit-feature" class="slot-feature is-loading">
+                        <p class="slot-feature-time" aria-hidden="true">--:--</p>
+                        <p>Loading your day</p>
+                    </div>
+
+                    <section id="treatment" class="treat" aria-labelledby="p-name" hidden>
+                        <header class="treat-head">
+                            <p id="p-time" class="treat-time"></p>
+                            <div>
+                                <h2 id="p-name" tabindex="-1"></h2>
+                                <p id="p-reason"></p>
+                            </div>
+                            <button type="button" id="treat-back" class="btn btn-sm" data-icon="arrow-left">Back to the day</button>
+                        </header>
+
+                        <div id="treat-loading" role="status">
+                            <p class="visually-hidden">Loading the patient record</p>
+                            <div class="skeleton"></div>
+                        </div>
+                        <div id="treat-failed" role="alert" hidden>
+                            <p id="treat-failed-text" class="form-error"></p>
+                            <button type="button" id="treat-retry" class="btn btn-quiet">Try again</button>
+                        </div>
+
+                        <div id="treat-body" class="view" hidden>
+                            <p id="p-details"></p>
+                            <h3 id="heading-history">Earlier visits</h3>
+                            <div id="p-history" class="history"></div>
+
+                            <form id="treatment-form" class="treat-form" aria-label="Treatment" novalidate>
+                        <div class="field">
+                            <label for="diagnosis">Diagnosis</label>
+                            <input type="text" id="diagnosis" class="input" maxlength="2000" required>
+                        </div>
+                        <div class="field">
+                            <label for="advice">Advice</label>
+                            <textarea id="advice" rows="3" class="input" maxlength="5000"></textarea>
+                        </div>
+                        <div class="field">
+                            <label for="attached-reports">Attach a report</label>
+                            <input type="file" id="attached-reports" class="input" accept="image/png,image/jpeg,image/webp,image/gif,application/pdf" aria-describedby="file-hint">
+                            <p class="hint" id="file-hint">PNG, JPEG, WebP, GIF or PDF, up to 2 MB.</p>
+                        </div>
+                        <div class="field field-narrow">
+                            <label for="follow-up">Follow-up date</label>
+                            <input type="date" id="follow-up" class="input">
+                        </div>
+
+                        <fieldset class="meds">
+                            <legend>Prescriptions</legend>
+                            <div id="med-rows" class="stack"></div>
+                            <button type="button" id="add-med-btn" class="btn btn-quiet btn-sm">Add medicine</button>
+                        </fieldset>
+
+                        <fieldset class="meds">
+                            <legend>Correct patient contact details (optional)</legend>
+                            <div class="pair">
+                                <div class="field">
+                                    <label for="update-phone">Phone</label>
+                                    <input type="text" id="update-phone" class="input" maxlength="20" autocomplete="off">
+                                </div>
+                                <div class="field">
+                                    <label for="update-id">ID number</label>
+                                    <input type="text" id="update-id" class="input" maxlength="50" autocomplete="off">
+                                </div>
+                            </div>
+                        </fieldset>
+
+                        <p class="form-error" id="treatment-error" role="alert" hidden></p>
+                        <button type="submit" class="btn btn-primary">Save and complete visit</button>
+                            </form>
+                        </div>
+                    </section>
+                </div>
+
+                <section id="day" class="day" aria-labelledby="day-title">
+                    <div class="day-head">
+                        <button type="button" id="day-prev" class="icon-btn" aria-label="Previous day" data-icon="arrow-left"></button>
+                        <div aria-live="polite">
+                            <h2 id="day-title">Your day</h2>
+                            <p id="day-summary" class="hint"></p>
+                        </div>
+                        <button type="button" id="day-next" class="icon-btn" aria-label="Next day" data-icon="arrow-left"></button>
+                    </div>
+                    <div id="day-strip" class="day-strip" role="group" aria-label="Days with booked visits"></div>
+                    <p id="day-note" class="day-note" hidden></p>
+                    <ol id="appointments-list" class="band band-day">
+                        <li class="skeleton" aria-hidden="true"></li>
+                        <li class="skeleton" aria-hidden="true"></li>
+                        <li class="skeleton" aria-hidden="true"></li>
+                    </ol>
+                </section>
+            </div>
         </section>
 
         <section id="panel-schedule" role="tabpanel" aria-labelledby="tab-schedule" hidden>
             <h1>Availability</h1>
             <p class="hint">Patients can book half-hour slots inside these days and hours. Appointments that are already booked stay where they are.</p>
 
-            <div class="schedule">
-                <form id="hours-form" class="panel" novalidate>
+            <div id="schedule-loading" class="skeleton" role="status" aria-label="Loading your hours"></div>
+            <div id="schedule-failed" role="alert" hidden>
+                <p class="form-error">Your hours could not be loaded, so they can't be changed right now.</p>
+                <button type="button" id="schedule-retry" class="btn btn-quiet">Try again</button>
+            </div>
+
+            <div id="schedule-body" class="schedule" hidden>
+                <form id="hours-form" novalidate>
                     <h2 class="h-sub">Working days and hours</h2>
                     <fieldset class="days">
                         <legend>Working days</legend>
@@ -75,7 +181,7 @@
                     <button type="submit" class="btn btn-primary">Save hours</button>
                 </form>
 
-                <section class="panel" aria-labelledby="days-off-title">
+                <section aria-labelledby="days-off-title">
                     <h2 class="h-sub" id="days-off-title">Days off</h2>
                     <form id="days-off-form" novalidate>
                         <div class="pair">
@@ -95,70 +201,11 @@
                         <p class="form-error" id="days-off-error" role="alert" hidden></p>
                         <button type="submit" class="btn btn-quiet">Add days off</button>
                     </form>
-                    <ul id="days-off-list" class="stack off-list"></ul>
+                    <ul id="days-off-list" class="off-list"></ul>
                 </section>
             </div>
         </section>
     </main>
-
-    <dialog id="treatment-modal" class="dialog dialog-wide" aria-labelledby="modal-title">
-        <div class="dialog-head">
-            <h2 id="modal-title">Treatment</h2>
-            <button id="modal-close-btn" class="icon-btn" type="button" aria-label="Close" data-icon="x"></button>
-        </div>
-        <div class="dialog-body treat">
-            <section class="treat-side" aria-labelledby="p-name">
-                <h3 id="p-name"></h3>
-                <p id="p-details" class="hint"></p>
-                <h4 class="h-sub" id="heading-history">Earlier visits</h4>
-                <div id="p-history" class="history" aria-labelledby="heading-history"></div>
-            </section>
-
-            <form id="treatment-form" class="treat-form" novalidate>
-                <input type="hidden" id="apt-id">
-                <div class="field">
-                    <label for="diagnosis">Diagnosis</label>
-                    <input type="text" id="diagnosis" class="input" maxlength="2000" required>
-                </div>
-                <div class="field">
-                    <label for="advice">Advice</label>
-                    <textarea id="advice" rows="3" class="input" maxlength="5000"></textarea>
-                </div>
-                <div class="field">
-                    <label for="attached-reports">Attach a report</label>
-                    <input type="file" id="attached-reports" class="input" accept="image/png,image/jpeg,image/webp,image/gif,application/pdf" aria-describedby="file-hint">
-                    <p class="hint" id="file-hint">PNG, JPEG, WebP, GIF or PDF, up to 2 MB.</p>
-                </div>
-                <div class="field field-narrow">
-                    <label for="follow-up">Follow-up date</label>
-                    <input type="date" id="follow-up" class="input">
-                </div>
-
-                <fieldset class="meds">
-                    <legend>Prescriptions</legend>
-                    <div id="med-rows" class="stack"></div>
-                    <button type="button" id="add-med-btn" class="btn btn-quiet btn-sm">Add medicine</button>
-                </fieldset>
-
-                <fieldset class="meds">
-                    <legend>Correct patient contact details (optional)</legend>
-                    <div class="pair">
-                        <div class="field">
-                            <label for="update-phone">Phone</label>
-                            <input type="text" id="update-phone" class="input" maxlength="20" autocomplete="off">
-                        </div>
-                        <div class="field">
-                            <label for="update-id">ID number</label>
-                            <input type="text" id="update-id" class="input" maxlength="50" autocomplete="off">
-                        </div>
-                    </div>
-                </fieldset>
-
-                <p class="form-error" id="treatment-error" role="alert" hidden></p>
-                <button type="submit" class="btn btn-primary">Save and complete visit</button>
-            </form>
-        </div>
-    </dialog>
 
     <footer class="site-footer">
         <div class="shell">
@@ -167,7 +214,9 @@
     </footer>
     <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
 
-    <script src="js/app.js"></script>
+    <script src="js/doctor_day.js"></script>
+    <script src="js/doctor_treatment.js"></script>
+    <script src="js/doctor_schedule.js"></script>
     <script src="js/dashboard_doctor.js"></script>
 </body>
 </html>

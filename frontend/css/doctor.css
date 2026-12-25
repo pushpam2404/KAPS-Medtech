@@ -1,68 +1,123 @@
-/* Doctor dashboard. */
+/* Doctor dashboard: the visit on the left, the day as a band beside it. */
 
 .doc-main { padding-bottom: 2rem; }
 .doc-main:focus { outline: none; }
 #panel-queue, #panel-schedule { background: var(--surface); border-radius: 0 var(--radius) var(--radius); padding: clamp(1rem, 3vw, 2.25rem); }
-.doc-main > section > .hint { margin: -0.5rem 0 1rem; }
-.panel { border: 1px solid var(--line); border-radius: var(--radius); padding: 1.25rem; }
-.row-title { font-weight: 700; }
-.row-meta { color: var(--ink-soft); }
-/* ---------- Doctor availability ---------- */
+#panel-schedule { border-top-left-radius: var(--radius); }
 
-.schedule { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; margin-top: 1rem; }
-.days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.35rem; }
+.notice { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; margin-bottom: 1.25rem; padding: 0.6rem 0.6rem 0.6rem 1rem; background: var(--warn-wash); color: var(--warn); border-radius: var(--radius); font-weight: 700; }
+.notice .btn { flex: none; border-color: currentcolor; color: inherit; }
+.notice .btn:hover { background: var(--surface); }
+
+.visit-layout { display: grid; grid-template-columns: minmax(0, 1fr) 23rem; gap: clamp(1.25rem, 3vw, 2.25rem); align-items: start; }
+.visit-pane { container-type: inline-size; min-width: 0; }
+.visit-layout:not(.is-treating) .visit-pane { position: sticky; top: 1rem; }
+
+/* ---------- Who is next, readable from across the room ---------- */
+
+.visit-pane .slot-feature { grid-template-columns: minmax(0, 1fr); align-content: space-between; min-height: min(38rem, calc(100dvh - 11rem)); gap: 1.5rem; }
+.visit-pane .slot-feature.is-empty { min-height: 16rem; align-content: center; }
+.visit-pane .slot-feature-time { grid-row: auto; font-size: min(30cqi, 12.75rem); }
+.visit-when { font-size: 1.25rem; font-weight: 700; }
+.visit-name { margin: 0.1rem 0 0.5rem; font-size: clamp(2.25rem, 9cqi, 3.75rem); line-height: 1; overflow-wrap: anywhere; }
+.visit-name:focus { outline: none; }
+.visit-reason { font-size: 1.1875rem; overflow-wrap: anywhere; }
+.visit-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.visit-actions .start-btn { min-height: 60px; padding-inline: 2rem; font-size: 1.25rem; }
+.visit-actions .cancel-btn { min-height: 60px; background: transparent; color: var(--on-rust); }
+
+/* ---------- The day ---------- */
+
+.day { min-width: 0; }
+.day-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; text-align: center; }
+.day-head h2 { font-size: 1.375rem; font-weight: 800; }
+#day-next svg { transform: scaleX(-1); }
+.day-strip { position: relative; display: flex; gap: 0.25rem; margin: 0.75rem 0; padding: 3px; overflow-x: auto; scrollbar-width: thin; }
+.day-pick { flex: none; min-height: 52px; padding: 0.3rem 0.7rem; background: transparent; border: 0; border-bottom: 4px solid var(--line); text-align: left; line-height: 1.25; }
+.day-pick:hover { background: var(--brand-wash); }
+.day-pick[aria-pressed="true"] { border-color: var(--ink); background: var(--brand-wash); }
+.day-pick b, .day-pick small { display: block; }
+.day-pick small { font-size: 0.875rem; color: var(--ink-soft); }
+.day-note { margin-bottom: 0.75rem; font-weight: 700; }
+
+.gap-row.slot-block { flex-direction: row; align-items: center; justify-content: flex-start; gap: 1rem; min-height: 34px; padding: 0.1rem 0.75rem; border-width: 1px; color: var(--ink-soft); }
+.gap-row b { min-width: 4.75rem; font-size: 1rem; font-weight: 700; }
+
+.visit-block.slot-block { flex-direction: row; align-items: flex-start; justify-content: flex-start; gap: 1rem; width: 100%; padding: 0.7rem 0.75rem; }
+.visit-block > b { min-width: 4.75rem; }
+.visit-block.is-next { min-height: 104px; }
+.visit-who { flex: 1; min-width: 0; display: grid; gap: 0.15rem; }
+.visit-who strong { font-size: 1.125rem; line-height: 1.2; overflow-wrap: anywhere; }
+.is-next .visit-who strong { font-size: 1.375rem; }
+.visit-tag { font-weight: 700; }
+.visit-why { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+
+/* ---------- Treating a patient, in place ---------- */
+
+.treat { scroll-margin-top: 1rem; }
+.treat-head { view-transition-name: slot-block; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.5rem 1.25rem; align-items: center; margin-bottom: 1.25rem; padding: 1rem 1.25rem; background: var(--rust); color: var(--on-rust); border-radius: var(--radius); }
+.treat-time { font-family: var(--font-time); font-size: 3rem; font-weight: 800; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.treat-head h2 { font-weight: 800; overflow-wrap: anywhere; }
+.treat-head h2:focus { outline: none; }
+.treat-head p { overflow-wrap: anywhere; }
+.treat-head .btn { border-color: var(--on-rust); background: transparent; color: var(--on-rust); }
+.treat-head .btn:focus-visible { outline-color: var(--on-rust); }
+#p-details { margin-bottom: 1.25rem; }
+#heading-history { margin-bottom: 0.25rem; }
+.history { margin-bottom: 1.5rem; padding-bottom: 1.25rem; border-bottom: 3px solid var(--ink); }
+.history-item { padding: 0.6rem 0; }
+.history-item + .history-item { border-top: 1px solid var(--line); }
+.history-item .date { font-size: 0.9375rem; color: var(--ink-soft); }
+.history-item .dx { font-weight: 700; overflow-wrap: anywhere; }
+.history-item .adv { overflow-wrap: anywhere; }
+.history-more summary { min-height: 44px; align-content: center; font-weight: 700; cursor: pointer; }
+
+.meds { margin-top: 1.5rem; }
+.meds legend { padding: 0; }
+.med-row { display: grid; grid-template-columns: 2fr 1fr 1.2fr 1.2fr 44px; gap: 0.5rem; align-items: end; }
+.med-row .field { margin: 0; }
+.med-row .field label { margin: 0; font-size: 0.9375rem; font-weight: 400; }
+.meds .btn { margin-top: 0.75rem; }
+
+/* ---------- Availability ---------- */
+
+#panel-schedule > .hint { max-width: 62ch; margin: -0.5rem 0 1.75rem; font-size: 1.0625rem; }
+.schedule { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.5rem, 5vw, 4rem); align-items: start; }
+.schedule > * { padding-top: 1.25rem; border-top: 3px solid var(--ink); }
+.schedule .h-sub { font-size: 1.5rem; }
+.days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .days legend { grid-column: 1 / -1; padding: 0; }
 .days label { position: relative; display: block; margin: 0; }
-.days input { position: absolute; inset: 0; opacity: 0; }
-.days span {
-    display: grid;
-    place-items: center;
-    min-height: 44px;
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius);
-    background: var(--surface);
-    font-weight: 600;
-    font-size: 0.875rem;
-    transition: background-color 0.15s var(--ease);
-}
-.days input:checked + span { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
+.days input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.days span { display: grid; place-items: center; min-height: 60px; border: 2px dashed var(--line-strong); border-radius: var(--radius); font-weight: 700; transition: background-color var(--t-fast) var(--ease); }
+.days input:checked + span { background: var(--brand); border: 2px solid var(--brand); color: var(--on-brand); }
 .days input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
-.off-list { margin-top: 1.25rem; }
-.off-item { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.7rem 0.9rem; border: 1px solid var(--line); border-radius: var(--radius); }
+#hours-start, #hours-end { min-height: 60px; font-family: var(--font-time); font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+#hours-form [type="submit"] { margin-top: 0.75rem; }
+.off-list { margin-top: 1.5rem; }
+.off-item { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.75rem 0; border-top: 1px solid var(--line); }
 .off-item p { overflow-wrap: anywhere; }
-.notice { padding: 0.6rem 0.85rem; background: var(--warn-wash); color: var(--warn); border-left: 3px solid var(--warn); border-radius: 0 var(--radius) var(--radius) 0; font-weight: 500; margin-bottom: 1rem; }
+.row-title { font-weight: 700; }
+.row-meta { color: var(--ink-soft); }
 
-/* ---------- Doctor queue ---------- */
-
-.queue { display: flex; flex-direction: column; gap: 1.75rem; margin-top: 1.25rem; }
-.queue-day h2 { font-size: 1rem; margin-bottom: 0.6rem; color: var(--ink-soft); font-weight: 600; }
-.queue-row { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr) auto; gap: 1rem; align-items: center; padding: 0.9rem 1.1rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
-.queue-time { font-size: 1.25rem; font-weight: 600; color: var(--brand); font-variant-numeric: tabular-nums; }
-.queue-reason { color: var(--ink-soft); font-size: 0.9375rem; overflow-wrap: anywhere; }
-.queue-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: flex-end; }
-
-.treat { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2rem; }
-.treat-side h3 { font-size: 1.25rem; margin-bottom: 0.25rem; }
-.treat-side .h-sub { margin-top: 1.5rem; }
-.history { display: flex; flex-direction: column; gap: 0.6rem; max-height: 22rem; overflow: auto; }
-.history-item { padding: 0.7rem 0.85rem; border: 1px solid var(--line); border-left: 3px solid var(--brand); border-radius: var(--radius); }
-.history-item .date { font-size: 0.8125rem; color: var(--ink-soft); font-weight: 600; }
-.history-item .dx { font-weight: 600; }
-.history-item .adv { font-size: 0.9375rem; color: var(--ink-soft); overflow-wrap: anywhere; }
-
-.meds legend { padding: 0; }
-.med-row { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 0.4rem; align-items: end; }
-.med-row .field { margin: 0; }
-.med-row .field label { font-size: 0.8125rem; margin-bottom: 0.15rem; font-weight: 500; color: var(--ink-soft); }
-.meds .btn { margin-top: 0.6rem; }
-
-@media (max-width: 860px) {
-    .treat, .schedule { grid-template-columns: 1fr; gap: 1.25rem; }
+@media (max-width: 900px) {
+    .visit-layout { grid-template-columns: minmax(0, 1fr); }
+    .visit-layout:not(.is-treating) .visit-pane { position: static; }
+    .visit-pane .slot-feature { min-height: 0; }
+    /* One job at a time on a small screen; "Back to the day" returns to the band. */
+    .is-treating .day, .notice:has(+ .is-treating) { display: none; }
+    .schedule { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 560px) {
-    .queue-row { grid-template-columns: 1fr; gap: 0.5rem; }
-    .queue-actions { justify-content: flex-start; }
-    .med-row { grid-template-columns: 1fr 1fr; }
-    .med-row .field:first-child { grid-column: 1 / -1; }
+    .visit-actions .btn { flex: 1 1 100%; }
+    .treat-head { grid-template-columns: auto minmax(0, 1fr); padding: 1rem; }
+    .treat-head .btn { grid-column: 1 / -1; grid-row: 1; justify-self: start; }
+    .treat-head .treat-time { grid-column: 1 / -1; }
+    .treat-head > div { grid-column: 1 / -1; }
+    .med-row { grid-template-columns: 1fr 1fr 44px; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
+    .med-row .field:first-child { grid-column: 1 / 3; }
+    .med-row .field:nth-child(4) { grid-column: 1 / -1; }
+    .med-remove { grid-column: 3; grid-row: 1; }
+    .treat-form [type="submit"] { width: 100%; }
 }
