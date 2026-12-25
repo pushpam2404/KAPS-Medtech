@@ -28,6 +28,7 @@
     --shadow: 0 12px 32px -16px rgb(14 43 29 / 45%);
 
     --font: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+    --font-time: "Libre Franklin", var(--font);
     --radius: 6px;
     --ease: cubic-bezier(0.2, 0, 0, 1);
     --t-fast: 0.12s;
@@ -255,6 +256,12 @@ fieldset { margin: 0 0 1rem; padding: 0; border: 0; min-width: 0; }
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
 
 @media (max-width: 560px) {
+    .topbar-inner, .topbar-user { flex-wrap: nowrap; gap: 0.5rem; }
+    .topbar .brand { flex: none; }
+    .topbar-user { min-width: 0; }
+    .topbar .user-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.9375rem; }
+    .topbar .chip-role { display: none; }
+    .topbar .btn-quiet { flex: none; gap: 0; width: 44px; padding: 0; font-size: 0; }
     .pair { grid-template-columns: 1fr; }
 }
 

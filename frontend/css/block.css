@@ -1,3 +1,6 @@
+/* Digits only: Atkinson's zero is slashed, which reads as struck through at display size. */
+@import url('https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@800&text=0123456789%3A-&display=swap');
+
 /* The slot block: one half hour. Every screen is made of it.
    .slot-block on a <button> or <div>; on radios use <input> + <span class="slot-block">. */
 
@@ -17,7 +20,7 @@
     font-variant-numeric: tabular-nums;
     transition: transform var(--t) var(--ease), background-color var(--t-fast) var(--ease);
 }
-.slot-block b { font-size: 1.5rem; font-weight: 800; line-height: 1; letter-spacing: -0.02em; }
+.slot-block b { font-family: var(--font-time); font-size: 1.5rem; font-weight: 800; line-height: 1; letter-spacing: -0.02em; }
 .slot-block small { font-size: 0.875rem; line-height: 1.2; }
 button.slot-block:hover:not(:disabled) { transform: translateY(-4px); }
 button.slot-block:hover:not(:disabled, .is-booked, .is-chosen, [aria-pressed="true"]) { background: var(--brand-wash); }
@@ -57,7 +60,7 @@ input:focus-visible + .slot-block { outline: 3px solid var(--focus); outline-off
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     align-items: end;
-    align-content: end;
+    align-content: center;
     gap: 1rem clamp(1.25rem, 4vw, 3.5rem);
     min-height: 15rem;
     padding: clamp(1.25rem, 3vw, 2.25rem);
@@ -71,8 +74,8 @@ input:focus-visible + .slot-block { outline: 3px solid var(--focus); outline-off
 .slot-feature-time { grid-row: span 2; }
 .slot-feature .btn { justify-self: start; }
 .slot-feature.is-loading { opacity: 0.6; }
-.slot-feature-time { font-size: clamp(5rem, 15vw, 11rem); font-weight: 800; line-height: 0.82; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
-.slot-feature-title { margin-bottom: 0.4rem; font-size: clamp(1.5rem, 3vw, 2.25rem); font-weight: 800; }
+.slot-feature-time { font-family: var(--font-time); align-self: center; font-size: clamp(5rem, 15vw, 11rem); font-weight: 800; line-height: 0.82; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
+.slot-feature-title { text-wrap: balance; margin-bottom: 0.4rem; font-size: clamp(1.5rem, 3vw, 2.25rem); font-weight: 800; }
 .slot-feature .btn { background: var(--on-rust); border-color: var(--on-rust); color: var(--rust); }
 .slot-feature.is-empty .btn { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
 .slot-feature :focus-visible { outline-color: var(--on-rust); }
