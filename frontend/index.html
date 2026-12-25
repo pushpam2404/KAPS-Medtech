@@ -50,7 +50,7 @@
 
             <div class="day-foot">
                 <p>An example day with made-up bookings. A student project, not for real patients.</p>
-                <button type="button" class="btn btn-primary" id="take-btn">Take 11:00</button>
+                <button type="button" class="btn btn-primary" id="take-btn">Sign in to book 11:00</button>
             </div>
         </section>
 
@@ -118,7 +118,7 @@
 
             <section class="chapter chapter-signin" data-chapter="signin" id="sign-in" tabindex="-1" aria-labelledby="h-signin">
                 <div class="chapter-text">
-                    <h2 id="h-signin">Sign in for a real one</h2>
+                    <h2 id="h-signin">Sign in to book</h2>
                     <p>The day above is made up. Sign in to see when doctors are actually free.</p>
                 </div>
                 <div class="face" data-face="signin">
@@ -128,12 +128,6 @@
                 </div>
 
                 <div class="sheet signin-sheet">
-                    <section class="demo" id="demo-accounts" aria-labelledby="demo-title">
-                        <h3 id="demo-title" class="demo-title">Demo accounts</h3>
-                        <p class="hint">One click signs you in. Everyone here is fictional.</p>
-                        <ul class="demo-list" id="demo-list"></ul>
-                        <p class="form-error" id="demo-error" role="alert" hidden></p>
-                    </section>
 
                 <div class="tabs" role="tablist" aria-label="Account">
                     <button type="button" class="tab" role="tab" id="tab-login" aria-selected="true" aria-controls="login-form">Sign in</button>
@@ -196,6 +190,13 @@
                     <p class="form-error" id="signup-error" role="alert" hidden></p>
                     <button type="submit" class="btn btn-primary btn-block">Create account</button>
                 </form>
+
+                    <section class="demo" id="demo-accounts" aria-labelledby="demo-title">
+                        <h3 id="demo-title" class="demo-title">Demo accounts</h3>
+                        <p class="hint">One click signs you in. Everyone here is fictional.</p>
+                        <ul class="demo-list" id="demo-list"></ul>
+                        <p class="form-error" id="demo-error" role="alert" hidden></p>
+                    </section>
                 </div>
             </section>
         </div>

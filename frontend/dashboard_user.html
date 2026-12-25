@@ -42,10 +42,7 @@
 
         <nav class="tabs" aria-label="Sections">
             <button type="button" class="tab" data-view="view-book" aria-current="page">Book a visit</button>
-            <button type="button" class="tab" data-view="view-appointments">Appointments</button>
-            <button type="button" class="tab" data-view="view-records">Records</button>
-            <button type="button" class="tab" data-view="view-medicine">Medicines</button>
-            <button type="button" class="tab" data-view="view-reminders">Follow-ups</button>
+            <button type="button" class="tab" data-view="view-visits">Your visits</button>
         </nav>
 
         <div class="sheet">
@@ -102,13 +99,16 @@
                         <input type="date" id="book-date" class="input">
                     </div>
                     <div id="slots-container" class="band" role="group" aria-label="Available times"></div>
-                    <button id="confirm-book-btn" class="btn btn-primary" type="button" hidden>Confirm booking</button>
+                    <button id="confirm-book-btn" class="btn btn-primary" type="button" hidden>Book this time</button>
                 </div>
             </section>
 
-            <section id="view-appointments" class="view" aria-labelledby="h-appointments" hidden>
-                <h1 id="h-appointments">Appointments</h1>
-                <form id="filter-form" class="filters">
+            <section id="view-visits" class="view" aria-labelledby="h-visits" hidden>
+                <h1 id="h-visits">Your visits</h1>
+                <h2 class="h-sub" id="h-coming">Coming up</h2>
+                <details class="find">
+                    <summary>Search all visits, including cancelled ones</summary>
+                    <form id="filter-form" class="filters">
                     <div class="field">
                         <label for="filter-start">From</label>
                         <input type="date" id="filter-start" class="input">
@@ -126,24 +126,21 @@
                         <button type="button" id="filter-clear" class="btn btn-quiet">Clear</button>
                     </div>
                 </form>
+                </details>
                 <p class="hint" id="appointments-scope"></p>
                 <ul id="appointments-list" class="stack"></ul>
-            </section>
-
-            <section id="view-records" class="view" aria-labelledby="h-records" hidden>
-                <h1 id="h-records">Records</h1>
-                <div id="records-list" class="stack"></div>
-            </section>
-
-            <section id="view-medicine" class="view" aria-labelledby="h-medicine" hidden>
-                <h1 id="h-medicine">Active medicines</h1>
-                <p class="hint">Medicines drop off this list once the prescribed duration has passed.</p>
-                <ul id="medicine-list" class="label-grid"></ul>
-            </section>
-
-            <section id="view-reminders" class="view" aria-labelledby="h-reminders" hidden>
-                <h1 id="h-reminders">Follow-ups</h1>
                 <ul id="reminders-list" class="stack"></ul>
+
+                <div id="medicine-block" class="visit-part" hidden>
+                    <h2 class="h-sub">Medicines you are taking</h2>
+                    <p class="hint">Each one drops off once its course has passed.</p>
+                    <ul id="medicine-list" class="label-grid"></ul>
+                </div>
+
+                <div class="visit-part">
+                    <h2 class="h-sub">Past visits</h2>
+                    <div id="records-list" class="stack"></div>
+                </div>
             </section>
         </div>
     </main>
@@ -184,6 +181,7 @@
     <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
 
     <script src="js/next_visit.js"></script>
+    <script src="js/patient_history.js"></script>
     <script src="js/dashboard_user.js"></script>
 </body>
 </html>

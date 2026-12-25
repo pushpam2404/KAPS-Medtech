@@ -85,17 +85,14 @@
 
     // ---------- Taking a time ----------
 
-    let pending;
+    // Picking only marks the half hour. The button, or Enter, goes to sign-in and the block travels with it.
     function travel() {
         keep();
-        clearTimeout(pending);
-        pending = setTimeout(() => chapters[0].scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth', block: wide.matches ? 'center' : 'start' }), still.matches ? 0 : 220);
+        const signIn = chapters.at(-1);
+        signIn.scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' });
+        signIn.focus({ preventScroll: true });
     }
-    // Arrow keys on radios also fire click (detail 0); only a real press or Enter moves the page.
-    App.frontDay.box.addEventListener('click', (e) => { if (e.target.matches('input') && e.detail > 0) { travel(); } });
     App.frontDay.box.addEventListener('keydown', (e) => { if (e.key === 'Enter') { travel(); } });
-    // A label click reaches its input with detail 0 in some browsers, so listen on the block too.
-    App.frontDay.box.addEventListener('pointerup', (e) => { if (e.button === 0 && e.target.closest('input:enabled + .slot-block')) { travel(); } });
     document.getElementById('take-btn').addEventListener('click', travel);
     App.frontDay.box.addEventListener('daypick', queue);
 

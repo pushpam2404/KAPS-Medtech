@@ -1,10 +1,9 @@
 // The patient's next booked visit, drawn as the largest slot block on screen.
 
-App.nextVisit = (box, onManage, onBook) => {
+App.nextVisit = (box, onManage) => {
     const { esc } = App;
     box.addEventListener('click', (e) => {
         if (e.target.closest('[data-next="manage"]')) { onManage(Number(e.target.closest('[data-next]').dataset.aptId)); }
-        if (e.target.closest('[data-next="book"]')) { onBook(); }
     });
 
     // Past visits can still read "Booked", so take the earliest one that has not ended.
@@ -15,17 +14,9 @@ App.nextVisit = (box, onManage, onBook) => {
 
     function render(a) {
         box.classList.remove('is-loading');
-        box.classList.toggle('is-empty', !a);
-        if (!a) {
-            box.innerHTML = `
-                <p class="slot-feature-time" aria-hidden="true">--:--</p>
-                <div>
-                    <h2 class="slot-feature-title">No visit booked</h2>
-                    <p>Pick a reason below and take a free half hour.</p>
-                </div>
-                <button type="button" class="btn" data-next="book">Book a visit</button>`;
-            return;
-        }
+        // With nothing booked, the booking form below is the whole message.
+        box.classList.toggle('is-none', !a);
+        if (!a) { return; }
         const day = a.starts.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
         box.innerHTML = `
             <p class="slot-feature-time">${esc(a.appointment_time)}</p>

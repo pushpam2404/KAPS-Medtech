@@ -28,13 +28,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const shortDate = (iso) => new Date(`${String(iso).slice(0, 10)}T00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
     const nextVisit = App.nextVisit($('next-visit'), async (id) => {
         $('filter-form').reset();
-        showView('view-appointments', false);
+        showView('view-visits', false);
+        after.refresh();
         await loadAppointments();
         $('appointments-list').querySelector(`.reschedule-btn[data-apt-id="${id}"]`)?.focus();
-    }, () => {
-        showView('view-book');
-        goToStep(1);
-        $('symptom-input').focus();
     });
     void nextVisit.refresh();
 
@@ -46,23 +43,21 @@ document.addEventListener('DOMContentLoaded', () => {
             <p>${esc(text)}</p>
         </div>`;
 
+    const after = App.patientHistory({ empty, skeleton });
+
     // ---------- Navigation ----------
 
-    const loaders = {
-        'view-appointments': () => loadAppointments(),
-        'view-records': () => loadRecords(),
-        'view-medicine': () => loadMedicine(),
-        'view-reminders': () => loadReminders(),
-    };
-
     function showView(id, load = true) {
-        $('next-visit').hidden = id !== 'view-book' && id !== 'view-appointments';
+        $('next-visit').hidden = id !== 'view-book';
         document.querySelectorAll('.tab').forEach((n) => {
             if (n.dataset.view === id) { n.setAttribute('aria-current', 'page'); }
             else { n.removeAttribute('aria-current'); }
         });
         document.querySelectorAll('.view').forEach((v) => { v.hidden = v.id !== id; });
-        if (load && loaders[id]) { loaders[id](); }
+        if (load && id === 'view-visits') {
+            void loadAppointments();
+            after.refresh();
+        }
     }
     document.querySelectorAll('.tab').forEach((item) => {
         item.addEventListener('click', () => showView(item.dataset.view));
@@ -116,7 +111,8 @@ document.addEventListener('DOMContentLoaded', () => {
             if (seq !== suggestSeq || !matches) { return; } // a newer keystroke won
             if (matches.length) {
                 suggestedDept = matches[0].department;
-                box.textContent = `Suggested department: ${suggestedDept}, from the symptom "${matches[0].name}". This is a keyword match, so pick a different department if it does not fit.`;
+                box.innerHTML = `<p>This sounds like <strong>${esc(suggestedDept)}</strong>. It is a keyword match on "${esc(matches[0].name)}", so pick another below if it does not fit.</p>
+                    <button type="button" class="btn btn-primary">See ${esc(suggestedDept)} doctors</button>`;
                 box.hidden = false;
             } else {
                 suggestedDept = null;
@@ -125,6 +121,12 @@ document.addEventListener('DOMContentLoaded', () => {
             markSuggested(suggestedDept);
         }, 300);
     });
+
+    const openSuggested = () => {
+        if (suggestedDept) { document.querySelector(`.dept[data-dept="${suggestedDept}"]`).click(); }
+    };
+    $('symptom-suggestion').addEventListener('click', (e) => { if (e.target.closest('button')) { openSuggested(); } });
+    $('symptom-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') { openSuggested(); } });
 
     $('back-to-step-1').addEventListener('click', () => goToStep(1));
     $('back-to-step-2').addEventListener('click', () => goToStep(2));
@@ -170,6 +172,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!btn) { return; }
         booking.doctor = Number(btn.dataset.doctorId);
         booking.doctorName = btn.dataset.name;
+        booking.date = null;
         $('selected-doctor').textContent = booking.doctorName;
         const date = $('book-date');
         date.min = App.todayISO();
@@ -178,13 +181,46 @@ document.addEventListener('DOMContentLoaded', () => {
         $('confirm-book-btn').hidden = true;
         goToStep(3);
         date.focus();
+        void showFirstFreeDay(doctorsById.get(booking.doctor));
     });
+
+    const weekdayOf = (iso) => new Date(`${iso}T00:00:00Z`).getUTCDay() || 7;
+
+    // The server lists today's times that have already gone by.
+    async function freeSlots(doctorId, date) {
+        const slots = await App.load(`/appointments/slots?doctor_id=${doctorId}&date=${date}`);
+        if (!slots || date !== App.todayISO()) { return slots; }
+        const now = new Date().toTimeString().slice(0, 5);
+        return slots.filter((t) => t > now);
+    }
+
+    function showSlots(slots) {
+        $('slots-container').innerHTML = slots.length
+            ? App.slotButtons(slots, sessionStorage.getItem('slot'))
+            : `<p class="hint">${esc(emptyDayMessage(doctorsById.get(booking.doctor), booking.date))}</p>`;
+    }
+
+    async function showFirstFreeDay(doc) {
+        const day = new Date();
+        for (let ahead = 0; ahead < 14; ahead += 1, day.setDate(day.getDate() + 1)) {
+            const iso = day.toLocaleDateString('en-CA');
+            if (!doc.working_days.includes(weekdayOf(iso))) { continue; }
+            const slots = await freeSlots(doc.id, iso);
+            // Stop if the lookup failed, or the patient moved on or typed a date meanwhile.
+            if (!slots || booking.doctor !== doc.id || $('book-date').value) { return; }
+            if (slots.length) {
+                $('book-date').value = iso;
+                booking.date = iso;
+                showSlots(slots);
+                return;
+            }
+        }
+    }
 
     // Say why a day has no times: the doctor does not work that weekday, or it is simply full or blocked.
     function emptyDayMessage(doc, date) {
         if (!doc) { return 'No free times on this date. Try another day.'; }
-        const weekday = new Date(`${date}T00:00:00Z`).getUTCDay() || 7;
-        return doc.working_days.includes(weekday)
+        return doc.working_days.includes(weekdayOf(date))
             ? 'No free times on this date. The day may be full or the doctor may be away. Try another day.'
             : `${doc.name} does not see patients on this weekday. Sees patients ${hoursText(doc)}.`;
     }
@@ -196,11 +232,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const box = $('slots-container');
         if (!booking.date) { return box.replaceChildren(); }
 
-        const slots = await App.load(`/appointments/slots?doctor_id=${booking.doctor}&date=${booking.date}`);
-        if (!slots) { return; }
-        box.innerHTML = slots.length
-            ? App.slotButtons(slots, sessionStorage.getItem('slot'))
-            : `<p class="hint">${esc(emptyDayMessage(doctorsById.get(booking.doctor), booking.date))}</p>`;
+        const slots = await freeSlots(booking.doctor, booking.date);
+        if (slots) { showSlots(slots); }
     });
 
     $('slots-container').addEventListener('click', (e) => {
@@ -208,6 +241,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!slot) { return; }
         $('slots-container').querySelectorAll('.slot-block').forEach((s) => s.setAttribute('aria-pressed', String(s === slot)));
         booking.time = slot.dataset.time;
+        $('confirm-book-btn').textContent = `Book ${booking.time} with ${booking.doctorName}`;
         $('confirm-book-btn').hidden = false;
     });
 
@@ -226,14 +260,14 @@ document.addEventListener('DOMContentLoaded', () => {
             markSuggested(null);
             sessionStorage.removeItem('slot');
             goToStep(1);
-            showView('view-appointments');
+            showView('view-visits');
             void nextVisit.refresh();
         } catch (error) {
             App.showToast(error.error || 'Booking failed', 'error');
             if (error.status === 409) { $('book-date').dispatchEvent(new Event('change')); }
         } finally {
             btn.disabled = false;
-            btn.textContent = 'Confirm booking';
+            btn.textContent = `Book ${booking.time} with ${booking.doctorName}`;
         }
     });
 
@@ -247,7 +281,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const end = $('filter-end').value;
         const reason = $('filter-reason').value.trim();
         const params = new URLSearchParams();
-        let scope = 'Showing upcoming booked appointments. Use the filters to find completed or cancelled ones.';
+        let scope = '';
         if (start && end) {
             params.set('filter', 'date'); params.set('start', start); params.set('end', end);
             scope = `Showing every appointment from ${formatDate(start)} to ${formatDate(end)}.`;
@@ -255,14 +289,18 @@ document.addEventListener('DOMContentLoaded', () => {
             params.set('filter', 'reason'); params.set('q', reason);
             scope = `Showing every appointment whose reason contains "${reason}".`;
         } else if (start || end) {
-            scope += ' Set both dates to filter by date.';
+            scope = 'Set both dates to search by date.';
         }
         $('appointments-scope').textContent = scope;
+        const searching = params.has('filter');
+        $('h-coming').textContent = searching ? 'Search results' : 'Coming up';
 
         const data = await App.load(`/appointments/my-appointments?${params}`);
         if (!data) { list.innerHTML = ''; return; }
         if (!data.length) {
-            list.innerHTML = `<li>${empty('calendar', 'No appointments here', 'Book a visit from the first tab, or change the filters.')}</li>`;
+            list.innerHTML = searching
+                ? `<li>${empty('calendar', 'Nothing matches', 'Change the dates or the reason, or clear the search.')}</li>`
+                : `<li>${empty('calendar', 'Nothing booked', 'Use Book a visit above to take a free half hour.')}</li>`;
             return;
         }
 
@@ -290,7 +328,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const view = e.target.closest('.view-record-btn');
         const move = e.target.closest('.reschedule-btn');
         const cancel = e.target.closest('.cancel-apt-btn');
-        if (view) { void viewRecord(Number(view.dataset.aptId), view); }
+        if (view) { void after.viewRecord(Number(view.dataset.aptId), view); }
         if (move) { openReschedule(move); }
         if (cancel) {
             const ok = await App.confirm(`Cancel your appointment with ${cancel.dataset.doctor} on ${cancel.dataset.when}? The time goes back to other patients.`, {
@@ -375,104 +413,4 @@ document.addEventListener('DOMContentLoaded', () => {
         $('filter-form').reset();
         void loadAppointments();
     });
-
-    // ---------- Records ----------
-
-    const prescriptionItems = (list) => (list && list.length
-        ? list.map((p) => `<li><strong>${esc(p.medicine)}</strong>${p.dosage ? `, ${esc(p.dosage)}` : ''}${p.frequency ? `, ${esc(p.frequency)}` : ''}${p.duration ? ` for ${esc(p.duration)}` : ''}</li>`).join('')
-        : '<li>None prescribed</li>');
-
-    async function loadRecords() {
-        const list = $('records-list');
-        list.innerHTML = skeleton;
-        const data = await App.load('/appointments/medical-records');
-        if (!data) { list.innerHTML = ''; return; }
-        if (!data.length) {
-            list.innerHTML = empty('file', 'No records yet', 'A record appears here after a doctor completes your visit.');
-            return;
-        }
-        list.innerHTML = data.map((r) => `
-            <article class="record">
-                <div class="record-head">
-                    <p class="record-date">${esc(formatDate(r.appointment_date))}</p>
-                    <p class="hint">${esc(r.doctor_name)}</p>
-                </div>
-                <dl class="facts">
-                    <dt>Diagnosis</dt><dd>${esc(r.diagnosis)}</dd>
-                    <dt>Advice</dt><dd>${esc(r.advice || 'None recorded')}</dd>
-                    ${r.attached_reports ? '<dt>Report</dt><dd>Attached. Open the visit under Appointments to view it.</dd>' : ''}
-                </dl>
-                <div class="rx"><h4>Prescriptions</h4><ul>${prescriptionItems(r.prescriptions)}</ul></div>
-            </article>`).join('');
-    }
-
-    const IMAGE_URL = /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/;
-    const PDF_URL = /^data:application\/pdf;base64,[A-Za-z0-9+/]+={0,2}$/;
-
-    function reportHtml(value) {
-        if (!value) { return ''; }
-        if (IMAGE_URL.test(value)) { return `<img class="report-img" src="${value}" alt="Report attached by your doctor">`; }
-        if (PDF_URL.test(value)) { return `<p><a class="btn btn-quiet btn-sm" href="${value}" download="report.pdf">Download report (PDF)</a></p>`; }
-        return '<p class="hint">A report is attached in a format this page cannot show.</p>';
-    }
-
-    const recordModal = $('record-modal');
-    App.closeOnBackdrop(recordModal);
-    $('record-modal-close').addEventListener('click', () => recordModal.close());
-
-    async function viewRecord(aptId, opener) {
-        const rec = await App.load(`/appointments/${aptId}/record`);
-        if (!rec) { return; }
-        $('record-modal-content').innerHTML = `
-            <dl class="facts">
-                <dt>Diagnosis</dt><dd>${esc(rec.diagnosis)}</dd>
-                <dt>Advice</dt><dd>${esc(rec.advice || 'None recorded')}</dd>
-                ${rec.follow_up_date ? `<dt>Follow-up</dt><dd>${esc(formatDate(rec.follow_up_date))}</dd>` : ''}
-            </dl>
-            <div class="rx"><h4>Prescriptions</h4><ul>${prescriptionItems(rec.prescriptions)}</ul></div>
-            ${reportHtml(rec.attached_reports)}`;
-        recordModal.showModal();
-        recordModal.addEventListener('close', () => opener.focus(), { once: true });
-    }
-
-    // ---------- Medicine ----------
-
-    async function loadMedicine() {
-        const list = $('medicine-list');
-        list.innerHTML = skeleton;
-        const data = await App.load('/appointments/my-medicine');
-        if (!data) { list.innerHTML = ''; return; }
-        if (!data.length) {
-            list.innerHTML = `<li>${empty('pill', 'No active medicines', 'Prescriptions from your visits show up here while they are still running.')}</li>`;
-            return;
-        }
-        list.innerHTML = data.map((m) => `
-            <li class="rx-label">
-                <h3>${esc(m.medicine_name)}</h3>
-                <p class="rx-dose">${esc(m.dosage || '-')}</p>
-                <p>${esc(m.frequency || '')}${m.duration ? `, for ${esc(m.duration)}` : ''}</p>
-                <p>Prescribed by ${esc(m.doctor_name)} on ${esc(formatDate(m.appointment_date))}</p>
-            </li>`).join('');
-    }
-
-    // ---------- Follow-ups ----------
-
-    async function loadReminders() {
-        const list = $('reminders-list');
-        list.innerHTML = skeleton;
-        const data = await App.load('/appointments/reminders');
-        if (!data) { list.innerHTML = ''; return; }
-        if (!data.length) {
-            list.innerHTML = `<li>${empty('bell', 'No follow-ups scheduled', 'If a doctor asks you to come back, the date appears here.')}</li>`;
-            return;
-        }
-        list.innerHTML = data.map((r) => `
-            <li class="row">
-                <div class="row-main">
-                    <p class="followup-date">${esc(formatDate(r.follow_up_date))}</p>
-                    <p class="row-title">Follow up with ${esc(r.doctor_name)}</p>
-                    <p class="row-meta">${esc(r.advice || 'No advice recorded.')}</p>
-                </div>
-            </li>`).join('');
-    }
 });

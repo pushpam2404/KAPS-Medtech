@@ -3,6 +3,7 @@
 .patient-main { padding-bottom: 2rem; }
 .patient-main:focus { outline: none; }
 .next-visit { margin-bottom: 1.75rem; }
+.next-visit.is-none { display: none; }
 
 .steps { display: flex; flex-wrap: wrap; gap: 0.5rem clamp(0.75rem, 3vw, 1.5rem); margin-bottom: 1.5rem; }
 .steps li { padding-bottom: 0.25rem; border-bottom: 4px solid var(--line); min-width: 5rem; font-weight: 700; color: var(--ink-soft); }
@@ -12,6 +13,11 @@
 #book-step-1 .field { max-width: 40rem; }
 #symptom-input { min-height: 60px; font-size: 1.25rem; }
 .suggestion { margin-top: 0.6rem; padding: 0.7rem 0.9rem; background: var(--brand-wash); border-radius: var(--radius); }
+.suggestion .btn { margin-top: 0.6rem; }
+.find { margin-bottom: 1rem; }
+.find form { margin-top: 0.5rem; }
+summary { min-height: 44px; align-content: center; cursor: pointer; font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; }
+.visit-part { margin-top: 2.5rem; }
 
 .dept-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); column-gap: 1.5rem; }
 .dept { display: grid; grid-template-columns: 1fr auto; gap: 0 0.5rem; width: 100%; height: 100%; align-content: center; padding: 0.8rem 0.6rem; text-align: left; background: none; border: 0; border-top: 1px solid var(--line); }
@@ -34,6 +40,7 @@
 #appointments-scope { margin-bottom: 1rem; }
 
 .row { display: grid; grid-template-columns: 7rem minmax(0, 1fr) auto; gap: 1.25rem; align-items: center; padding: 1rem 0; border-top: 1px solid var(--line); }
+.row > .row-main:only-child { grid-column: 1 / -1; }
 .row-title { font-size: 1.25rem; font-weight: 800; }
 .row-title small { font-size: 1rem; font-weight: 400; color: var(--ink-soft); }
 .row-meta { color: var(--ink-soft); overflow-wrap: anywhere; }
@@ -45,7 +52,6 @@ dl.facts { margin: 0; display: grid; grid-template-columns: max-content minmax(0
 dl.facts dt { font-weight: 700; }
 dl.facts dd { margin: 0; overflow-wrap: anywhere; }
 .rx { margin-top: 1rem; }
-.record .rx { grid-column: 2; margin-top: 0; }
 .rx h4 { margin-bottom: 0.35rem; }
 .rx li { padding: 0.45rem 0; border-top: 1px dashed var(--line-strong); }
 .report-img { display: block; max-width: 100%; margin-top: 0.75rem; border: 1px solid var(--line); border-radius: var(--radius); }
@@ -57,14 +63,12 @@ dl.facts dd { margin: 0; overflow-wrap: anywhere; }
 .rx-label .rx-dose { color: var(--ink); font-size: 2.25rem; font-weight: 800; }
 .label-grid > li:has(.empty) { grid-column: 1 / -1; }
 
-.followup-date { font-weight: 800; font-size: 1.5rem; }
 #reminders-list .row { grid-template-columns: minmax(0, 14rem) minmax(0, 1fr); }
 
 @media (max-width: 760px) {
     .row { grid-template-columns: 6rem minmax(0, 1fr); }
     .row-side { grid-column: 1 / -1; justify-content: flex-start; }
     .record { grid-template-columns: minmax(0, 1fr); }
-    .record .rx { grid-column: 1; }
     #reminders-list .row { grid-template-columns: minmax(0, 1fr); gap: 0.25rem; }
     .filters-actions { width: 100%; }
     .filters-actions .btn { flex: 1; }
