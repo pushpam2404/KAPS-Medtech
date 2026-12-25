@@ -59,6 +59,9 @@ const App = {
         const year = Math.abs(d - Date.now()) < 300 * 86_400_000 ? undefined : 'numeric';
         return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year }).replace(',', '');
     },
+    // The same day inside a sentence, as [preposition, day]: "on Sat 26 Dec", but plain "tomorrow".
+    dayParts: (iso) => (iso <= App.dayISO(1) && iso >= App.dayISO() ? ['', App.dayName(iso).toLowerCase()] : ['on ', App.dayName(iso)]),
+    onDay: (iso) => App.dayParts(iso).join(''),
 
     visitStart: (a) => new Date(`${String(a.appointment_date).slice(0, 10)}T${a.appointment_time}`),
     // Past visits can still read "Booked" when a doctor never closed them.

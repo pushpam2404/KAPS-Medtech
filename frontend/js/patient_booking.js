@@ -2,7 +2,7 @@
 
 App.patientBooking = ({ onDone, onLeave }) => {
     const $ = (id) => document.getElementById(id);
-    const { esc, dayName } = App;
+    const { esc, dayName, dayParts, onDay } = App;
 
     const SPECIALTY_NOTE = {
         'General Medicine': 'General practitioner',
@@ -35,11 +35,13 @@ App.patientBooking = ({ onDone, onLeave }) => {
     const part = (name, text, empty, cls = '') => `<button type="button" class="part ${cls}${text ? '' : ' is-empty'}" data-part="${name}" aria-expanded="${state.open === name}" data-len="${App.lengthOf(text || '')}">${esc(text || empty)}</button>`;
 
     function sentenceHtml() {
-        const when = `on ${part('day', state.date && dayName(state.date), 'a day')} at ${part('time', state.time, 'a time')}.`;
+        const [on, day] = state.date ? dayParts(state.date) : ['on ', ''];
+        const when = `${on}${part('day', day, 'a day')} at ${part('time', state.time, 'a time')}.`;
         const a = state.visit;
         const about = a?.symptom_description ? ` about <span class="words said-words" data-len="${App.lengthOf(a.symptom_description)}">${esc(a.symptom_description)}</span>` : '';
         if (state.mode === 'cancel') {
-            return `I'm cancelling my visit${about} with <b>${esc(a.doctor_name)}</b> on <b>${esc(dayName(a.appointment_date.slice(0, 10)))}</b> at <b>${esc(a.appointment_time)}</b>.`;
+            const [bookedOn, bookedDay] = dayParts(a.appointment_date.slice(0, 10));
+            return `I'm cancelling my visit${about} with <b>${esc(a.doctor_name)}</b> ${bookedOn}<b>${esc(bookedDay)}</b> at <b>${esc(a.appointment_time)}</b>.`;
         }
         if (state.mode === 'move') { return `I'm moving my visit${about} with <b>${esc(a.doctor_name)}</b>. I'll come ${when}`; }
         const lead = startsOwnSentence(state.reason) ? '' : 'I have ';
@@ -232,7 +234,7 @@ App.patientBooking = ({ onDone, onLeave }) => {
         const same = doctor.days.find((x) => x.date === date)?.free || [];
         state.date = same.length ? date : firstFree(doctor)?.date || null;
         state.time = same.includes(time) ? time : null;
-        if (time && !state.time) { $('when-note').textContent = `${doctor.name} is not free at ${time} on ${dayName(date)}.`; }
+        if (time && !state.time) { $('when-note').textContent = `${doctor.name} is not free at ${time} ${onDay(date)}.`; }
         open(state.date ? 'time' : 'day');
     });
 
@@ -273,7 +275,7 @@ App.patientBooking = ({ onDone, onLeave }) => {
         state.date = nearest?.date || null;
         if (!freeOn(state.date).includes(state.time)) { state.time = null; }
         $('when-note').textContent = nearest && nearest.date !== date
-            ? `${state.doctor.name} has no free time on ${dayName(date)}. ${dayName(nearest.date)} is the closest day that has.` : '';
+            ? `${state.doctor.name} has no free time ${onDay(date)}. ${dayName(nearest.date)} is the closest day that has.` : '';
     }
 
     // Picking another time while cancelling means moving the visit after all.
@@ -286,7 +288,7 @@ App.patientBooking = ({ onDone, onLeave }) => {
         state.date = b.dataset.date;
         insteadOfCancelling();
         if (!freeOn(state.date).includes(had)) { state.time = null; }
-        $('when-note').textContent = had && !state.time ? `${had} is not free on ${dayName(state.date)}.` : '';
+        $('when-note').textContent = had && !state.time ? `${had} is not free ${onDay(state.date)}.` : '';
         if (complete()) { advance(); } else { open('time'); }
     });
     $('book-date').addEventListener('change', async (e) => {
@@ -313,8 +315,8 @@ App.patientBooking = ({ onDone, onLeave }) => {
         cancel: () => [`/appointments/${state.visit.id}/cancel`, 'POST'],
     };
     const DONE = {
-        book: () => `Booked for ${dayName(state.date)} at ${state.time}. ${state.doctor.name} will read your words before you come in.`,
-        move: () => `Moved to ${dayName(state.date)} at ${state.time}.`,
+        book: () => `Booked for ${dayParts(state.date)[1]} at ${state.time}. ${state.doctor.name} will read your words before you come in.`,
+        move: () => `Moved to ${dayParts(state.date)[1]} at ${state.time}.`,
         cancel: () => `Cancelled. ${state.visit.doctor_name} no longer expects you.`,
     };
 
@@ -402,7 +404,7 @@ App.patientBooking = ({ onDone, onLeave }) => {
         if (!(await loadDays(App.todayISO()))) { return false; }
         settleOn(visit.appointment_date.slice(0, 10));
         $('when-note').textContent = mode === 'move'
-            ? `It is now on ${dayName(visit.appointment_date.slice(0, 10))} at ${visit.appointment_time}.`
+            ? `It is now booked for ${dayParts(visit.appointment_date.slice(0, 10))[1]} at ${visit.appointment_time}.`
             : 'Would another time work instead? Pick one and the visit moves there.';
         return () => {
             open(mode === 'move' ? 'time' : 'day', { focus: mode === 'move' });

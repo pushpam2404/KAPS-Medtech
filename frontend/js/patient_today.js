@@ -2,7 +2,7 @@
 
 App.patientToday = ({ onMove, onCancel, onComeBack }) => {
     const $ = (id) => document.getElementById(id);
-    const { esc, dayName } = App;
+    const { esc, dayName, dayParts, onDay } = App;
     let visits = [];
     let comebacks = [];
 
@@ -63,9 +63,9 @@ App.patientToday = ({ onMove, onCancel, onComeBack }) => {
         $('comeback').hidden = !comebacks.length;
         $('comeback-list').innerHTML = comebacks.map((r, n) => `
             <li class="comeback${r.booked ? '' : ' is-due'}">
-                <p class="comeback-ask">${esc(r.doctor_name)} asked to see you again on ${esc(dayName(r.follow_up_date))}.</p>
+                <p class="comeback-ask">${esc(r.doctor_name)} asked to see you again ${esc(onDay(r.follow_up_date))}.</p>
                 ${r.booked
-                    ? `<p>You are booked for ${esc(dayName(r.booked.appointment_date))} at ${esc(r.booked.appointment_time)}.</p>`
+                    ? `<p>You are booked for ${esc(dayParts(r.booked.appointment_date)[1])} at ${esc(r.booked.appointment_time)}.</p>`
                     : `<button type="button" class="btn btn-primary" data-comeback="${n}">Book that visit</button>`}
             </li>`).join('');
     }

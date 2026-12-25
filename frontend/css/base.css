@@ -160,7 +160,6 @@ summary { min-height: 44px; align-content: center; cursor: pointer; font-weight:
 .field { margin-bottom: 1rem; }
 .field label, fieldset legend { display: block; margin-bottom: 0.35rem; font-weight: 700; font-size: 1rem; }
 .field-narrow { max-width: 15rem; }
-.field-grow { flex: 1 1 14rem; }
 .input {
     width: 100%;
     min-height: 48px;
@@ -198,8 +197,6 @@ fieldset { margin: 0 0 1rem; padding: 0; border: 0; min-width: 0; }
 
 .chip { display: inline-block; padding: 0.1rem 0.55rem; border-radius: var(--radius); font-size: 0.875rem; font-weight: 700; background: var(--brand-wash); color: var(--ink); white-space: nowrap; }
 .chip-role { text-transform: capitalize; background: var(--surface); }
-.chip-completed { background: var(--ok-wash); color: var(--ok); }
-.chip-cancelled { background: transparent; color: var(--ink-soft); border: 1px solid var(--line-strong); }
 
 .site-footer { margin-top: auto; padding: 1.25rem 0 1.5rem; background: var(--surface); border-top: 1px solid var(--line); color: var(--ink-soft); font-size: 0.9375rem; }
 
@@ -238,7 +235,6 @@ main { flex: 1; display: flex; flex-direction: column; }
 .dialog::backdrop { background: rgb(8 28 19 / 68%); }
 .dialog[open] { animation: dialog-in var(--t) var(--ease); }
 @keyframes dialog-in { from { opacity: 0; transform: translateY(12px); } }
-.dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem 0.75rem 0.75rem 1.25rem; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--surface); z-index: 1; }
 .dialog-body { padding: 1.25rem; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1.25rem; flex-wrap: wrap; }
 .confirm-text { font-size: 1.1875rem; }
