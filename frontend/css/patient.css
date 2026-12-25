@@ -75,3 +75,9 @@ dl.facts dd { margin: 0; overflow-wrap: anywhere; }
     dl.facts { grid-template-columns: 1fr; gap: 0; }
     dl.facts dd { margin-bottom: 0.5rem; }
 }
+
+@media (max-width: 560px) {
+    .label-grid { grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 1rem 0.75rem; }
+    .rx-label .rx-dose { font-size: 1.5rem; }
+    .patient-main .tab:last-child { flex: 0 1 auto; min-width: 0; white-space: normal; line-height: 1.2; }
+}

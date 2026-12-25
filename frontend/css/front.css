@@ -75,6 +75,8 @@
 
 .signin-sheet { width: 100%; max-width: 32rem; border-radius: var(--radius); border: 2px solid var(--ink); }
 .signin-sheet .demo { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.demo-jump { margin-bottom: 0.75rem; }
+.demo-jump a { display: inline-block; min-height: 44px; align-content: center; font-weight: 700; }
 .signin-sheet .demo .hint { margin-bottom: 0.75rem; }
 .signin-sheet .demo-chip { background: var(--brand-wash); color: var(--ink); }
 .signin-sheet .tabs { margin-bottom: 1.25rem; border-bottom: 2px solid var(--line); }
@@ -139,4 +141,9 @@
     .story:not(.is-carried) .chapter { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem clamp(2rem, 6vw, 6rem); align-content: center; align-items: start; min-height: 0; padding-block: 4rem; }
     .story:not(.is-carried) .chapter > * { grid-column: 1; }
     .story:not(.is-carried) .chapter > .face { grid-column: 2; grid-row: 1 / span 2; align-self: start; }
+}
+
+@media (max-width: 899px) {
+    /* The strip above already says the time and that it is not booked. */
+    .story.is-carried .chapter-signin > .face { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }

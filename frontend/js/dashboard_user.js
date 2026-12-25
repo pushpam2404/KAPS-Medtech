@@ -69,6 +69,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let doctorsById = new Map();
     const hoursText = (d) => `${App.formatDays(d.working_days)}, ${d.start_time} to ${d.end_time}`;
     let suggestedDept = null;
+    let suggestedFor = '';
     let debounce;
     let suggestSeq = 0;
 
@@ -111,6 +112,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (seq !== suggestSeq || !matches) { return; } // a newer keystroke won
             if (matches.length) {
                 suggestedDept = matches[0].department;
+                suggestedFor = text;
                 box.innerHTML = `<p>This sounds like <strong>${esc(suggestedDept)}</strong>. It is a keyword match on "${esc(matches[0].name)}", so pick another below if it does not fit.</p>
                     <button type="button" class="btn btn-primary">See ${esc(suggestedDept)} doctors</button>`;
                 box.hidden = false;
@@ -123,7 +125,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     const openSuggested = () => {
-        if (suggestedDept) { document.querySelector(`.dept[data-dept="${suggestedDept}"]`).click(); }
+        // The box lags the typing, so act only on a suggestion made for the text on screen.
+        if (suggestedDept && suggestedFor === $('symptom-input').value.trim()) { document.querySelector(`.dept[data-dept="${suggestedDept}"]`).click(); }
     };
     $('symptom-suggestion').addEventListener('click', (e) => { if (e.target.closest('button')) { openSuggested(); } });
     $('symptom-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') { openSuggested(); } });
@@ -215,6 +218,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
         }
+        $('slots-container').innerHTML = '<p class="hint">No free times in the next two weeks. Pick a later date above.</p>';
     }
 
     // Say why a day has no times: the doctor does not work that weekday, or it is simply full or blocked.
@@ -273,6 +277,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // ---------- Appointments ----------
 
+    const appointmentRow = (a) => `
+            <li class="row">
+                <div class="slot-block ${a.status === 'Booked' ? 'is-chosen' : 'is-past'}">
+                    <b>${esc(a.appointment_time)}</b>
+                    <small>${esc(shortDate(a.appointment_date))}</small>
+                </div>
+                <div class="row-main">
+                    <p class="row-title">${esc(a.doctor_name)} <small>${esc(a.department)}</small></p>
+                    <p class="row-meta">Reason: ${esc(a.symptom_description || 'Not given')}</p>
+                </div>
+                <div class="row-side">
+                    <span class="chip chip-${esc(a.status.toLowerCase())}">${esc(a.status)}</span>
+                    ${a.status === 'Completed' ? `<button type="button" class="btn btn-primary btn-sm view-record-btn" data-apt-id="${a.id}">View record</button>` : ''}
+                    ${a.status === 'Booked' ? `
+                        <button type="button" class="btn btn-quiet btn-sm reschedule-btn" data-apt-id="${a.id}" data-doctor-id="${a.doctor_id}" data-doctor="${esc(a.doctor_name)}" data-when="${esc(`${formatDate(a.appointment_date)}, ${a.appointment_time}`)}">Reschedule</button>
+                        <button type="button" class="btn btn-danger btn-sm cancel-apt-btn" data-apt-id="${a.id}" data-doctor="${esc(a.doctor_name)}" data-when="${esc(`${formatDate(a.appointment_date)}, ${a.appointment_time}`)}">Cancel</button>` : ''}
+                </div>
+            </li>`;
+
     async function loadAppointments() {
         const list = $('appointments-list');
         list.innerHTML = skeleton;
@@ -304,24 +327,11 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        list.innerHTML = data.map((a) => `
-            <li class="row">
-                <div class="slot-block ${a.status === 'Booked' ? 'is-chosen' : 'is-past'}">
-                    <b>${esc(a.appointment_time)}</b>
-                    <small>${esc(shortDate(a.appointment_date))}</small>
-                </div>
-                <div class="row-main">
-                    <p class="row-title">${esc(a.doctor_name)} <small>${esc(a.department)}</small></p>
-                    <p class="row-meta">Reason: ${esc(a.symptom_description || 'Not given')}</p>
-                </div>
-                <div class="row-side">
-                    <span class="chip chip-${esc(a.status.toLowerCase())}">${esc(a.status)}</span>
-                    ${a.status === 'Completed' ? `<button type="button" class="btn btn-primary btn-sm view-record-btn" data-apt-id="${a.id}">View record</button>` : ''}
-                    ${a.status === 'Booked' ? `
-                        <button type="button" class="btn btn-quiet btn-sm reschedule-btn" data-apt-id="${a.id}" data-doctor-id="${a.doctor_id}" data-doctor="${esc(a.doctor_name)}" data-when="${esc(`${formatDate(a.appointment_date)}, ${a.appointment_time}`)}">Reschedule</button>
-                        <button type="button" class="btn btn-danger btn-sm cancel-apt-btn" data-apt-id="${a.id}" data-doctor="${esc(a.doctor_name)}" data-when="${esc(`${formatDate(a.appointment_date)}, ${a.appointment_time}`)}">Cancel</button>` : ''}
-                </div>
-            </li>`).join('');
+        if (searching) { list.innerHTML = data.map(appointmentRow).join(''); return; }
+        const upcoming = data.filter((a) => !App.visitEnded(a)).sort((x, y) => App.visitStart(x) - App.visitStart(y));
+        const passed = data.filter((a) => App.visitEnded(a));
+        list.innerHTML = upcoming.map(appointmentRow).join('')
+            + (passed.length ? `<li><h3 class="h-sub">Time passed, never marked done</h3></li>${passed.map(appointmentRow).join('')}` : '');
     }
 
     $('appointments-list').addEventListener('click', async (e) => {
@@ -380,7 +390,7 @@ document.addEventListener('DOMContentLoaded', () => {
         reError('');
         const box = $('reschedule-slots');
         if (!e.target.value) { return box.replaceChildren(); }
-        const slots = await App.load(`/appointments/slots?doctor_id=${re.doctorId}&date=${e.target.value}`);
+        const slots = await freeSlots(re.doctorId, e.target.value);
         if (!slots) { return; }
         box.innerHTML = slots.length
             ? App.slotButtons(slots)

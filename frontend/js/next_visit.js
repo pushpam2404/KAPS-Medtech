@@ -1,23 +1,25 @@
 // The patient's next booked visit, drawn as the largest slot block on screen.
 
+App.visitStart = (a) => new Date(`${String(a.appointment_date).slice(0, 10)}T${a.appointment_time}`);
+// Past visits can still read "Booked" when a doctor never closed them.
+App.visitEnded = (a) => App.visitStart(a).getTime() + 30 * 60 * 1000 <= Date.now();
+
 App.nextVisit = (box, onManage) => {
     const { esc } = App;
     box.addEventListener('click', (e) => {
         if (e.target.closest('[data-next="manage"]')) { onManage(Number(e.target.closest('[data-next]').dataset.aptId)); }
     });
 
-    // Past visits can still read "Booked", so take the earliest one that has not ended.
     const soonest = (rows) => rows
-        .map((a) => ({ ...a, starts: new Date(`${String(a.appointment_date).slice(0, 10)}T${a.appointment_time}`) }))
-        .filter((a) => a.starts.getTime() + 30 * 60 * 1000 > Date.now())
-        .sort((x, y) => x.starts - y.starts)[0];
+        .filter((a) => !App.visitEnded(a))
+        .sort((x, y) => App.visitStart(x) - App.visitStart(y))[0];
 
     function render(a) {
         box.classList.remove('is-loading');
         // With nothing booked, the booking form below is the whole message.
         box.classList.toggle('is-none', !a);
         if (!a) { return; }
-        const day = a.starts.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+        const day = App.visitStart(a).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
         box.innerHTML = `
             <p class="slot-feature-time">${esc(a.appointment_time)}</p>
             <div>
