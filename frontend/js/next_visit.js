@@ -55,6 +55,7 @@ App.nextVisit = (box, onManage) => {
     function fill({ time, title, lines, note = '', visit = null }) {
         box.classList.toggle('is-open', !time);
         put('time', time || '--:--');
+        if (time) { box.style.setProperty('--at', Math.min(1, Math.max(0, (Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5)) - 480) / 600)).toFixed(3)); }
         put('title', title);
         ['one', 'two', 'three'].forEach((name, i) => put(name, lines[i] || ''));
         put('note', note);
@@ -67,6 +68,7 @@ App.nextVisit = (box, onManage) => {
         const next = soonest();
         const visit = justBooked() || next;
         box.classList.toggle('is-loading', rows === null && !failed && !pick);
+        box.classList.remove('is-just-booked');
 
         // Choosing a department, or bringing a time from the front page, turns the block into the new visit.
         if (draft.dept || pick || (rows && !visit)) {
@@ -87,6 +89,7 @@ App.nextVisit = (box, onManage) => {
             fill({ time: '', title: failed ? 'Your next visit could not be loaded' : 'Looking for your next visit', lines: [failed ? 'Reload the page to try again.' : ''] });
             return;
         }
+        box.classList.toggle('is-just-booked', visit === justBooked());
         fill({
             time: visit.appointment_time,
             title: visit === next ? `Your next visit is ${longDay(visit.appointment_date)}` : `Booked for ${longDay(visit.appointment_date)}`,

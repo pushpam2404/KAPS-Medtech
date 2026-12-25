@@ -125,3 +125,35 @@
     .med-remove { grid-column: 3; grid-row: 1; }
     .treat-form [type="submit"] { width: 100%; }
 }
+
+.now-row { display: flex; align-items: center; gap: 0.6rem; color: var(--rust); font-weight: 700; font-variant-numeric: tabular-nums; }
+.now-row::after { content: ''; flex: 1; height: 3px; background: var(--rust); }
+
+/* ---------- Availability: the week the form describes ---------- */
+
+.week { grid-column: 1 / -1; margin: 0; }
+.week .h-sub { font-size: 1.5rem; }
+.week-grid { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); gap: 0.5rem; margin-bottom: 0.75rem; }
+.week-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.week-grid b { display: block; height: 1.75rem; text-align: center; }
+.week-grid i { display: block; height: 14px; margin-bottom: 2px; font-style: normal; font-size: 0.8125rem; line-height: 14px; font-variant-numeric: tabular-nums; }
+.week-days i { border-radius: 2px; background: var(--brand-wash); transition: background-color var(--t) var(--ease); }
+.week-days i.is-open { background: var(--brand); }
+
+/* ---------- The whole window ---------- */
+
+@media (min-width: 1300px) {
+    .visit-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+    .visit-layout:not(.is-treating) .band-day { display: block; column-count: 2; column-gap: 0.75rem; }
+    .visit-layout:not(.is-treating) .band-day > li { break-inside: avoid; margin-bottom: 4px; }
+    .visit-pane .slot-feature { min-height: calc(100vh - 12rem); }
+    .visit-pane .slot-feature-time { font-size: min(30cqi, 18rem); }
+    .visit-layout.is-treating { grid-template-columns: minmax(0, 1fr) 21rem; }
+    /* Treating: what happened before stays in view while you write. */
+    #treat-body:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); grid-template-rows: auto auto auto 1fr; column-gap: 2.5rem; align-items: start; }
+    #treat-body > #p-details, #treat-body > .fold { grid-column: 1; }
+    #heading-history, #p-history { grid-column: 1; }
+    #treatment-form { grid-column: 2; grid-row: 1 / span 4; }
+    .schedule { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr); }
+    .week { grid-column: auto; }
+}

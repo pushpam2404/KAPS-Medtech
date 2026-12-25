@@ -125,9 +125,17 @@ App.doctorDay = (box, { onSelect, onDay }) => {
 
             const all = [...new Set([...times, ...visits.map((a) => a.appointment_time)])].sort((a, b) => a.localeCompare(b));
             const outside = (a) => Boolean(hours) && !times.includes(a.appointment_time);
-            update(list, bandItems(all, visits).map((item) => (item.visit
+            const items = bandItems(all, visits);
+            const html = items.map((item) => (item.visit
                 ? visitRow(item.visit, { shownId, nextId, outside: outside(item.visit) })
-                : gapRow(item))).join(''), 'aptId');
+                : gapRow(item)));
+            // A line across today's band where the clock is now.
+            if (day === App.todayISO() && items.length) {
+                const now = new Date().toTimeString().slice(0, 5);
+                const at = items.findIndex((item) => (item.visit?.appointment_time ?? item.from) > now);
+                html.splice(at < 0 ? html.length : at, 0, `<li class="now-row">Now ${now}</li>`);
+            }
+            update(list, html.join(''), 'aptId');
         },
         // Without the queue nothing can be said about any half hour.
         renderFailed(day) {

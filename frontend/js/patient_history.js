@@ -50,8 +50,8 @@ App.patientHistory = ({ empty, skeleton }) => {
 
     async function loadMedicine() {
         const data = await App.load('/appointments/my-medicine');
-        $('medicine-block').hidden = !data?.length;
-        $('medicine-list').innerHTML = (data || []).map((m) => `
+        $('medicine-block').hidden = !data;
+        $('medicine-list').innerHTML = data && !data.length ? '<li class="hint">Nothing to take right now.</li>' : (data || []).map((m) => `
             <li class="rx-label">
                 <h3>${esc(m.medicine_name)}</h3>
                 <p class="rx-dose">${esc(m.dosage || '-')}</p>

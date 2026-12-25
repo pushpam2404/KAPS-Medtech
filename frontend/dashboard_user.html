@@ -48,6 +48,8 @@
                     <button type="button" class="btn" data-next="manage" hidden>Reschedule or cancel</button>
                 </div>
             </div>
+            <strong class="stamp" aria-hidden="true">Booked</strong>
+            <div class="day-rail" aria-hidden="true"><i></i><span>08:00</span><span>13:00</span><span>18:00</span></div>
         </section>
 
         <nav class="tabs" aria-label="Sections">
@@ -73,6 +75,7 @@
                         <p class="hint" id="symptom-hint">Pick a common symptom or describe it in your own words.</p>
                         <p class="suggestion" id="symptom-suggestion" hidden></p>
                     </div>
+                    <div class="dept-pane">
                     <h2 class="h-sub" id="dept-heading">Department</h2>
                     <ul class="dept-grid" aria-labelledby="dept-heading">
                             <li><button type="button" class="dept" data-dept="General Medicine"><span class="dept-name">General Medicine</span><span class="dept-desc">Fever, cold, general check-ups</span><span class="dept-flag" hidden>Suggested</span></button></li>
@@ -89,6 +92,7 @@
                             <li><button type="button" class="dept" data-dept="Nephrology"><span class="dept-name">Nephrology</span><span class="dept-desc">Kidneys and urinary tract</span><span class="dept-flag" hidden>Suggested</span></button></li>
                             <li><button type="button" class="dept" data-dept="Dentistry"><span class="dept-name">Dentistry</span><span class="dept-desc">Teeth and gums</span><span class="dept-flag" hidden>Suggested</span></button></li>
                     </ul>
+                    </div>
                 </div>
 
                 <div id="book-step-2" hidden>
@@ -116,6 +120,8 @@
 
             <section id="view-visits" class="view" aria-labelledby="h-visits" hidden>
                 <h1 id="h-visits">Visits and prescriptions</h1>
+                <div class="visits-cols">
+                <div>
                 <h2 class="h-sub" id="h-coming">Coming up</h2>
                 <details class="find">
                     <summary>Search all visits, including cancelled ones</summary>
@@ -140,6 +146,9 @@
                 </details>
                 <p class="hint" id="appointments-scope"></p>
                 <ul id="appointments-list" class="stack"></ul>
+                </div>
+
+                <div>
                 <ul id="reminders-list" class="stack"></ul>
 
                 <div id="medicine-block" class="visit-part" hidden>
@@ -147,10 +156,12 @@
                     <p class="hint">Each one drops off once its course has passed.</p>
                     <ul id="medicine-list" class="label-grid"></ul>
                 </div>
+                </div>
 
                 <div class="visit-part">
                     <h2 class="h-sub">Past visits</h2>
                     <div id="records-list" class="stack"></div>
+                </div>
                 </div>
             </section>
         </div>

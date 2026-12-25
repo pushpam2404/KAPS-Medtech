@@ -22,7 +22,26 @@ App.doctorSchedule = ({ onChange }) => {
         document.querySelectorAll('#hours-form input[name="day"]').forEach((box) => {
             box.checked = a.working_days.includes(Number(box.value));
         });
+        renderWeek();
     }
+
+    const WEEK = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+    // The week as patients would be offered it, drawn from the form as it stands.
+    function renderWeek() {
+        const days = new Set([...document.querySelectorAll('#hours-form input[name="day"]:checked')].map((b) => Number(b.value)));
+        const start = $('hours-start').value;
+        const end = $('hours-end').value;
+        const shown = halfHours.filter((t) => t >= (start < '08:00' ? start : '08:00') && t < (end > '18:00' ? end : '18:00'));
+        $('week-hours').innerHTML = `<b></b>${shown.map((t) => `<i>${t.endsWith('00') ? t : ''}</i>`).join('')}`;
+        $('week-days').innerHTML = WEEK.map((name, n) => `
+            <div><b>${name}</b>${shown.map((t) => `<i class="${days.has(n + 1) && t >= start && t < end ? 'is-open' : ''}"></i>`).join('')}</div>`).join('');
+        const open = WEEK.filter((_, n) => days.has(n + 1));
+        $('week-caption').textContent = open.length && end > start
+            ? `Open ${open.join(', ')} from ${start} to ${end}. Days off are not drawn here.`
+            : 'No half hours open as the form stands.';
+    }
+    $('hours-form').addEventListener('change', renderWeek);
 
     function renderDaysOff(a) {
         const list = $('days-off-list');
