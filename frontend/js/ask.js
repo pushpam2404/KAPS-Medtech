@@ -38,11 +38,9 @@
             : '';
         if (symptom === undefined || (urgent && !symptom)) { return urgent; }
         if (!symptom) {
-            return `${urgent}<p>None of those words are on our symptom list, so you will pick the department yourself.</p>`;
+            return `${urgent}<p>Not on our list. You can pick the department yourself.</p>`;
         }
-        const words = shared(text, symptom.name).map((w) => `<q>${esc(w)}</q>`).join(' and ');
-        const why = words ? `${words} ${words.includes(' and ') ? 'match' : 'matches'} ` : 'it matches ';
-        return `${urgent}<p>Sounds like <strong>${esc(symptom.department)}</strong>: ${why}<q>${esc(symptom.name)}</q> on our list. That is a word match, not a diagnosis.</p>`;
+        return `${urgent}<p>Sounds like <strong>${esc(symptom.department)}</strong>. A word match, not a diagnosis.</p>`;
     }
 
     // `onChange({ text, dept })` runs on every edit; dept is undefined until the lookup is back, null when nothing matched.

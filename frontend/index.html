@@ -38,11 +38,10 @@
                 <textarea id="ask-input" class="ask-input words" rows="1" maxlength="255" autocomplete="off" placeholder="Headaches after late-night study" aria-describedby="ask-answer"></textarea>
                 <div class="ask-foot">
                     <div>
-                        <p class="tries" id="tries">Say it your way, or try
+                        <p class="tries" id="tries">
                             <button type="button">Knee pain</button>
                             <button type="button">Blurry vision</button>
                             <button type="button">Persistent cough</button>
-                            <button type="button">Trouble sleeping</button>
                         </p>
                         <div id="ask-answer" class="ask-answer" role="status"></div>
                     </div>
@@ -50,10 +49,10 @@
                 </div>
             </form>
             <div class="hero-foot">
-                <p class="about">This books half-hour visits at a campus clinic. It is a student project with demo data, so no real doctor will read what you type.</p>
+                <p class="about">Book a visit at the campus clinic. Student project, demo data.</p>
                 <div class="demo" id="demo-quick-box">
-                    <p class="who" id="demo-quick-title">Look around as someone made up</p>
-                    <ul class="demo-list" id="demo-quick" aria-labelledby="demo-quick-title"></ul>
+                    <div class="demo-line"><p class="who" id="demo-quick-title">Try the demo</p>
+                    <ul class="demo-list" id="demo-quick" aria-labelledby="demo-quick-title"></ul></div>
                     <p class="form-error" id="demo-error-quick" role="alert" hidden></p>
                 </div>
             </div>
@@ -61,90 +60,27 @@
 
         <section class="band-white" aria-labelledby="h-desk">
             <div class="shell desk">
-                <div class="tell">
-                    <h2 id="h-desk">The doctor reads your exact words</h2>
-                    <p>You type it once. It shows up in their list for the day as you wrote it, beside your name and time. Nobody shortens it on the way.</p>
-                    <p data-if="typed" hidden>Yours is in this example list at 12:00. A real booking goes to the doctor you pick.</p>
-                </div>
+                <h2 id="h-desk">Your doctor reads exactly that.</h2>
                 <div>
-                    <p class="list-head"><b>Dr. Mohit Khanna, neurology</b> <span data-day="-3">Example day</span></p>
+                    <p class="list-head"><b>Dr. Mohit Khanna's day</b> <span>Example</span></p>
                     <ol class="queue">
-                    <li class="queue-row"><b>09:00</b><span><span class="words">Numbness in left hand</span><small>Diya Kapoor</small></span></li>
-                    <li class="queue-row"><b>09:30</b><span><span class="words">Trouble sleeping, frequent headaches</span><small>Rohan Iyer</small></span></li>
-                    <li class="queue-row"><b>10:00</b><span><span class="words">Dizziness when standing up</span><small>Sana Qureshi</small></span></li>
+                    <li class="queue-row"><b>09:30</b><span><span class="words">Trouble sleeping</span><small>Rohan Iyer</small></span></li>
                     <li class="queue-row is-yours" id="row-example"><b>11:00</b><span><span class="words">Headaches after late-night study</span><small>Aarav Menon</small></span></li>
                     <li class="queue-row" id="row-typed" hidden><b>12:00</b><span><span class="words"></span><small>You</small></span></li>
                     <li class="queue-row"><b>14:00</b><span><span class="words">Tremor in right hand</span><small>Vivaan Gupta</small></span></li>
                     </ol>
-                    <p class="hint">Example list. Every patient in it is made up.</p>
                 </div>
             </div>
         </section>
 
         <section class="shell answer" id="answer" aria-labelledby="h-answer">
-            <p class="who">Aarav Menon said, 11:00</p>
+            <h2 id="h-answer">The answer comes back under it.</h2>
             <p class="words answer-words" id="answer-words">Headaches after late-night study</p>
-            <div class="answer-cols">
-                <div class="tell">
-                    <h2 id="h-answer">Their answer goes right under it</h2>
-                    <p data-if="example">This is Aarav's visit from the demo data. The doctor sees earlier visits beside the form, then writes the answer here.</p>
-                    <p data-if="typed" hidden>No one can answer yours before a doctor has seen you. So this is the visit of Aarav, a made-up patient.</p>
-                </div>
-                <div class="reply">
-                    <p class="who">Dr. Mohit Khanna wrote</p>
-                    <p class="reply-dx">Tension-type headache</p>
-                    <p>Screen breaks every hour, two litres of water a day, regular sleep. Come back sooner if headaches wake you at night.</p>
-                </div>
-                <div class="reply-meds">
-                    <p class="who">Medicines</p>
-                    <table>
-                        <thead><tr><th scope="col">Name</th><th scope="col">Dose</th><th scope="col">How often</th><th scope="col">For</th></tr></thead>
-                        <tbody>
-                            <tr><td>Paracetamol</td><td>500 mg</td><td>Up to 3 times a day</td><td>5 days</td></tr>
-                            <tr><td>Magnesium</td><td>250 mg</td><td>Once at night</td><td>2 weeks</td></tr>
-                        </tbody>
-                    </table>
-                </div>
+            <div class="reply">
+                <p class="who">Dr. Mohit Khanna to Aarav, example</p>
+                <p class="reply-dx">Tension-type headache</p>
+                <p class="reply-rx">Paracetamol 500 mg for 5 days. Take a screen break every hour.</p>
             </div>
-        </section>
-
-        <section class="band-white" aria-labelledby="h-keep">
-            <div class="shell keep">
-                <div class="tell">
-                    <h2 id="h-keep">You keep both sides of it</h2>
-                    <p>Your words and the doctor's answer stay together in your account. Medicines leave the list when their course ends.</p>
-                </div>
-                <div class="keep-record">
-                    <p class="list-head"><b>Aarav's visits</b> <span data-day="-3">Example visit</span></p>
-                    <p class="who">You said</p>
-                    <p class="words keep-words" id="keep-words">Headaches after late-night study</p>
-                    <div class="reply">
-                        <p class="who">Dr. Mohit Khanna wrote</p>
-                        <p class="reply-dx">Tension-type headache</p>
-                        <p>Screen breaks every hour, two litres of water a day, regular sleep. Come back sooner if headaches wake you at night.</p>
-                    </div>
-                </div>
-                <div class="keep-now">
-                    <p class="list-head"><b>Medicines to take now</b></p>
-                    <ul>
-                        <li class="med"><h3>Paracetamol <b>500 mg</b></h3><p>Up to 3 times a day, for 5 days</p></li>
-                        <li class="med"><h3>Magnesium <b>250 mg</b></h3><p>Once at night, for 2 weeks</p></li>
-                    </ul>
-                    <div class="keep-back">
-                        <p>Dr. Mohit Khanna asked to see you again on <b data-day="6">a date the doctor picks</b>.</p>
-                        <p>In the app, one tap opens that booking with the doctor and day filled in.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section class="shell rules" aria-labelledby="h-rules">
-            <h2 id="h-rules">Three things it won't do</h2>
-            <dl>
-                <div><dt>Give your time to someone else</dt><dd>If two people tap the same half hour together, one gets it and the other is asked to pick again. A unique index in PostgreSQL decides, not a check in the code.</dd></div>
-                <div><dt>Open your record to a doctor you never booked</dt><dd>Only a doctor you have booked with can open it. They then see your earlier visits too. For any other doctor the server answers "not found".</dd></div>
-                <div><dt>Let someone look without a trace</dt><dd>Each time a doctor opens a patient's record, it is written to an audit table with who and when. There is no screen for reading that table yet.</dd></div>
-            </dl>
         </section>
 
         <section class="band-white" id="sign-in" tabindex="-1" aria-labelledby="h-signin">
@@ -154,9 +90,8 @@
                     <div data-if="typed" hidden>
                         <p class="who">You said</p>
                         <p class="words said-text" id="said-text"></p>
-                        <p>Booking opens with this filled in. <a href="#h-hero" id="said-change">Change it</a></p>
+                        <p><a href="#h-hero" id="said-change">Change it</a></p>
                     </div>
-                    <p data-if="example">Booking starts with the same question, so you can answer it after you sign in.</p>
                 </div>
 
                 <div>
@@ -223,7 +158,6 @@
 
                 <section class="demo" id="demo-accounts" aria-labelledby="demo-title">
                     <h3 id="demo-title">No account? Borrow one</h3>
-                    <p class="hint">One click signs you in. Everyone here is made up.</p>
                     <ul class="demo-list" id="demo-list"></ul>
                     <p class="form-error" id="demo-error" role="alert" hidden></p>
                 </section>
@@ -233,7 +167,7 @@
 
     <footer class="site-footer">
         <div class="shell">
-            <p>Student project with demo data. It gives no medical advice, and the suggested department is a word match, not a diagnosis. In an emergency call 112.</p>
+            <p>Student project. Not medical advice. In an emergency call 112.</p>
         </div>
     </footer>
 

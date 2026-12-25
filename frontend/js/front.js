@@ -4,12 +4,10 @@ App.front = (() => {
     const $ = (id) => document.getElementById(id);
     const input = $('ask-input');
     const said = $('said-text');
-    const show = (name, on) => document.querySelectorAll(`[data-if="${name}"]`).forEach((el) => { el.hidden = !on; });
 
     // The example visit keeps its own words. Typed words get their own row and never an answer.
     function place(text) {
-        show('typed', Boolean(text));
-        show('example', !text);
+        document.querySelector('[data-if="typed"]').hidden = !text;
         const len = App.lengthOf(text);
         const row = $('row-typed');
         row.hidden = !text;
@@ -50,10 +48,6 @@ App.front = (() => {
     $('said-change').addEventListener('click', (e) => {
         e.preventDefault();
         App.carry(said, () => { window.scrollTo({ top: 0, behavior: 'instant' }); input.focus({ preventScroll: true }); }, () => input);
-    });
-
-    document.querySelectorAll('[data-day]').forEach((el) => {
-        el.textContent = App.formatDate(App.dayISO(Number(el.dataset.day)));
     });
 
     return {
