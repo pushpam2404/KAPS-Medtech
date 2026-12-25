@@ -107,7 +107,12 @@
     App.frontDay.box.addEventListener('daypick', queue);
 
     // Carry whichever copy of the block is on screen over to the next page.
-    window.addEventListener('pageswap', () => {
+    window.addEventListener('pageswap', (e) => {
+        // The doctor's block is someone else's visit, so the picked half hour has nothing to grow into.
+        if (e.activation?.entry.url.includes('dashboard_doctor')) {
+            App.frontDay.chosen().style.viewTransitionName = 'none';
+            return;
+        }
         const home = window.scrollY < window.innerHeight / 3;
         const signIn = chapters.at(-1).getBoundingClientRect().top < window.innerHeight / 2;
         if (home || !signIn) { return; }

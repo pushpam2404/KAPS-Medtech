@@ -17,7 +17,7 @@ window.addEventListener('pagereveal', () => {
     }
     box.querySelector('[data-f="time"]').textContent = pick;
     box.querySelector('[data-f="title"]').textContent = 'If your doctor is free';
-    box.classList.remove('is-open');
+    box.classList.remove('is-open', 'is-loading');
 });
 
 App.nextVisit = (box, onManage) => {
@@ -66,11 +66,11 @@ App.nextVisit = (box, onManage) => {
         const pick = sessionStorage.getItem('slot');
         const next = soonest();
         const visit = justBooked() || next;
-        box.classList.toggle('is-loading', rows === null && !failed);
+        box.classList.toggle('is-loading', rows === null && !failed && !pick);
 
         // Choosing a department, or bringing a time from the front page, turns the block into the new visit.
         if (draft.dept || pick || (rows && !visit)) {
-            const { dept, doctor, date, time, reason, note } = draft;
+            const { dept, doctor, date, time, reason } = draft;
             fill({
                 time: time || pick,
                 title: time ? 'Not booked yet' : pick ? 'If your doctor is free' : 'Your visit',
@@ -79,7 +79,7 @@ App.nextVisit = (box, onManage) => {
                     date ? longDay(date) : 'No day chosen yet',
                     reason ? `For: ${reason}` : 'No reason given yet',
                 ],
-                note: note || (next ? `Also booked: ${next.appointment_time}, ${shortDay(next.appointment_date)}` : ''),
+                note: (next ? `Also booked: ${next.appointment_time}, ${shortDay(next.appointment_date)}` : ''),
             });
             return;
         }

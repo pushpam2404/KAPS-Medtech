@@ -66,14 +66,12 @@ document.addEventListener('DOMContentLoaded', () => {
     // ---------- Booking ----------
 
     let booking = { dept: '', reason: '', doctor: null, doctorName: '', date: null, time: null };
-    let pickNote = '';
     const sync = () => nextVisit.draft({
         dept: booking.dept,
         doctor: booking.doctorName,
         date: booking.date,
         time: booking.time,
         reason: $('symptom-input').value.trim(),
-        note: pickNote,
     });
     let doctorsById = new Map();
     const hoursText = (d) => `${App.formatDays(d.working_days)}, ${d.start_time} to ${d.end_time}`;
@@ -86,7 +84,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Going back drops the later choices, so the block never shows a stale one.
         if (step < 3) {
             Object.assign(booking, { doctor: null, doctorName: '', date: null, time: null });
-            pickNote = '';
+            $('slot-note').textContent = '';
         }
         if (step === 1) { booking.dept = ''; }
         [1, 2, 3].forEach((n) => { $(`book-step-${n}`).hidden = n !== step; });
@@ -229,14 +227,22 @@ document.addEventListener('DOMContentLoaded', () => {
         $('slots-container').innerHTML = slots.length
             ? App.slotButtons(slots, pick)
             : `<p class="hint">${esc(emptyDayMessage(doctorsById.get(booking.doctor), booking.date))}</p>`;
-        if (!pick || !slots.length) { return chooseTime(null); }
-        if (slots.includes(pick)) { return chooseTime(pick); }
-        sessionStorage.removeItem('slot');
-        pickNote = `${pick} is taken that day. Pick another time.`;
-        chooseTime(null);
+        const missed = pick && slots.length && !slots.includes(pick);
+        $('slot-note').textContent = missed ? `${pick} is not free that day. Pick another time.` : '';
+        if (missed) { sessionStorage.removeItem('slot'); }
+        chooseTime(slots.includes(pick) ? pick : null);
     }
 
+    // With a picked time, open the first day that has it, else the first day with any time at all.
     async function showFirstFreeDay(doc) {
+        const pick = sessionStorage.getItem('slot');
+        const wanted = pick && pick >= doc.start_time && pick < doc.end_time ? pick : null;
+        let fallback = null;
+        const open = ({ iso, slots }) => {
+            $('book-date').value = iso;
+            booking.date = iso;
+            showSlots(slots);
+        };
         const day = new Date();
         for (let ahead = 0; ahead < 14; ahead += 1, day.setDate(day.getDate() + 1)) {
             const iso = day.toLocaleDateString('en-CA');
@@ -244,13 +250,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const slots = await freeSlots(doc.id, iso);
             // Stop if the lookup failed, or the patient moved on or typed a date meanwhile.
             if (!slots || booking.doctor !== doc.id || $('book-date').value) { return; }
-            if (slots.length) {
-                $('book-date').value = iso;
-                booking.date = iso;
-                showSlots(slots);
-                return;
-            }
+            if (!slots.length) { continue; }
+            if (!wanted || slots.includes(wanted)) { return open({ iso, slots }); }
+            fallback ||= { iso, slots };
         }
+        if (fallback) { return open(fallback); }
         $('slots-container').innerHTML = '<p class="hint">No free times in the next two weeks. Pick a later date above.</p>';
     }
 
@@ -264,7 +268,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     $('book-date').addEventListener('change', async (e) => {
         booking.date = e.target.value;
-        pickNote = '';
+        $('slot-note').textContent = '';
         chooseTime(null);
         const box = $('slots-container');
         if (!booking.date) { return box.replaceChildren(); }
@@ -275,10 +279,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     $('slots-container').addEventListener('click', (e) => {
         const slot = e.target.closest('.slot-block');
-        if (slot) {
-            pickNote = '';
-            chooseTime(slot.dataset.time);
-        }
+        if (!slot) { return; }
+        // Choosing another time replaces the one brought from the front page.
+        if (slot.dataset.time !== sessionStorage.getItem('slot')) { sessionStorage.removeItem('slot'); }
+        $('slot-note').textContent = '';
+        chooseTime(slot.dataset.time);
     });
 
     $('confirm-book-btn').addEventListener('click', async () => {

@@ -67,6 +67,8 @@
 
 /* Cross-document transition: the slot block carries between pages. */
 @view-transition { navigation: auto; }
+/* Crop the two snapshots to the moving box, or a tall narrow slot balloons as it widens. */
+::view-transition-old(slot-block), ::view-transition-new(slot-block) { height: 100%; object-fit: cover; object-position: left top; overflow: clip; }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
