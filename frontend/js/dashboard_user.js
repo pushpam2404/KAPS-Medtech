@@ -26,7 +26,12 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const shortDate = (iso) => new Date(`${String(iso).slice(0, 10)}T00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
-    const nextVisit = App.nextVisit($('next-visit'), () => showView('view-appointments'), () => {
+    const nextVisit = App.nextVisit($('next-visit'), async (id) => {
+        $('filter-form').reset();
+        showView('view-appointments', false);
+        await loadAppointments();
+        $('appointments-list').querySelector(`.reschedule-btn[data-apt-id="${id}"]`)?.focus();
+    }, () => {
         showView('view-book');
         goToStep(1);
         $('symptom-input').focus();
@@ -50,14 +55,14 @@ document.addEventListener('DOMContentLoaded', () => {
         'view-reminders': () => loadReminders(),
     };
 
-    function showView(id) {
+    function showView(id, load = true) {
         $('next-visit').hidden = id !== 'view-book' && id !== 'view-appointments';
         document.querySelectorAll('.tab').forEach((n) => {
             if (n.dataset.view === id) { n.setAttribute('aria-current', 'page'); }
             else { n.removeAttribute('aria-current'); }
         });
         document.querySelectorAll('.view').forEach((v) => { v.hidden = v.id !== id; });
-        if (loaders[id]) { loaders[id](); }
+        if (load && loaders[id]) { loaders[id](); }
     }
     document.querySelectorAll('.tab').forEach((item) => {
         item.addEventListener('click', () => showView(item.dataset.view));

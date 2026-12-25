@@ -162,6 +162,7 @@ textarea.input { resize: vertical; min-height: 5.5rem; }
 .input:focus-visible { outline-offset: 0; }
 .input[aria-invalid="true"] { border-color: var(--danger); }
 input[type="file"].input { padding: 0.45rem 0.5rem; }
+::file-selector-button { font: 700 0.9375rem var(--font); color: var(--ink); background: var(--brand-wash); border: 0; border-radius: var(--radius); padding: 0.3rem 0.75rem; margin-right: 0.75rem; cursor: pointer; }
 fieldset { margin: 0 0 1rem; padding: 0; border: 0; min-width: 0; }
 .form-error {
     margin: 0 0 1rem;

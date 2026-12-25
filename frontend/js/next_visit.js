@@ -3,7 +3,7 @@
 App.nextVisit = (box, onManage, onBook) => {
     const { esc } = App;
     box.addEventListener('click', (e) => {
-        if (e.target.closest('[data-next="manage"]')) { onManage(); }
+        if (e.target.closest('[data-next="manage"]')) { onManage(Number(e.target.closest('[data-next]').dataset.aptId)); }
         if (e.target.closest('[data-next="book"]')) { onBook(); }
     });
 
@@ -34,7 +34,7 @@ App.nextVisit = (box, onManage, onBook) => {
                 <p><strong>${esc(a.doctor_name)}</strong>, ${esc(a.department)}</p>
                 <p>Reason: ${esc(a.symptom_description || 'Not given')}</p>
             </div>
-            <button type="button" class="btn" data-next="manage">Reschedule or cancel</button>`;
+            <button type="button" class="btn" data-next="manage" data-apt-id="${a.id}">Reschedule or cancel</button>`;
     }
 
     return {
@@ -43,7 +43,7 @@ App.nextVisit = (box, onManage, onBook) => {
             if (rows) { render(soonest(rows)); return; }
             box.classList.remove('is-loading');
             box.classList.add('is-empty');
-            box.innerHTML = '<p class="slot-feature-time" aria-hidden="true">--:--</p><p>Your next visit could not be loaded. Reload the page to try again.</p>';
+            box.innerHTML = '<p>Your next visit could not be loaded. Reload the page to try again.</p>';
         },
     };
 };

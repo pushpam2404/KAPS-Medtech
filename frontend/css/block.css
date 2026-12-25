@@ -19,7 +19,8 @@
 }
 .slot-block b { font-size: 1.5rem; font-weight: 800; line-height: 1; letter-spacing: -0.02em; }
 .slot-block small { font-size: 0.875rem; line-height: 1.2; }
-button.slot-block:hover:not(:disabled) { transform: translateY(-4px); background: var(--brand-wash); }
+button.slot-block:hover:not(:disabled) { transform: translateY(-4px); }
+button.slot-block:hover:not(:disabled, .is-booked, .is-chosen, [aria-pressed="true"]) { background: var(--brand-wash); }
 
 /* Chosen or booked by you */
 .slot-block.is-chosen, .slot-block[aria-pressed="true"], input:checked + .slot-block {
@@ -27,7 +28,6 @@ button.slot-block:hover:not(:disabled) { transform: translateY(-4px); background
     border-color: var(--rust);
     color: var(--on-rust);
 }
-button.slot-block[aria-pressed="true"]:hover { background: var(--rust); }
 input:focus-visible + .slot-block { outline: 3px solid var(--focus); outline-offset: 2px; }
 /* Picked earlier and still free */
 .slot-block.is-wanted { border-color: var(--rust); border-width: 4px; }
@@ -40,6 +40,7 @@ input:focus-visible + .slot-block { outline: 3px solid var(--focus); outline-off
 }
 /* Booked by a patient (doctor's side) */
 .slot-block.is-booked { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
+.slot-block.is-booked[aria-pressed="true"] { background: var(--rust); border-color: var(--rust); color: var(--on-rust); }
 /* Nothing here */
 .slot-block.is-empty { border: 2px dashed var(--line-strong); background: transparent; }
 /* Done or cancelled */
@@ -74,7 +75,8 @@ input:focus-visible + .slot-block { outline: 3px solid var(--focus); outline-off
 .slot-feature-title { margin-bottom: 0.4rem; font-size: clamp(1.5rem, 3vw, 2.25rem); font-weight: 800; }
 .slot-feature .btn { background: var(--on-rust); border-color: var(--on-rust); color: var(--rust); }
 .slot-feature.is-empty .btn { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
-.slot-feature :focus-visible { outline-color: currentcolor; }
+.slot-feature :focus-visible { outline-color: var(--on-rust); }
+.slot-feature.is-empty :focus-visible { outline-color: var(--focus); }
 
 @media (max-width: 760px) {
     .slot-feature { grid-template-columns: minmax(0, 1fr); align-items: start; }
