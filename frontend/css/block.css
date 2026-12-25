@@ -1,5 +1,3 @@
-/* Digits only: Atkinson's zero is slashed, which reads as struck through at display size. */
-
 /* The slot block: one half hour. Every screen is made of it.
    .slot-block on a <button> or <div>; on radios use <input> + <span class="slot-block">. */
 
