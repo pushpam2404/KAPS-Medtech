@@ -10,17 +10,19 @@
     <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
     <link rel="manifest" href="manifest.webmanifest">
     <meta name="theme-color" content="#f0c2ba">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700;800&display=swap" rel="stylesheet">
+    <link rel="preload" href="fonts/andika-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/andika-700.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/rosario.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="css/base.css">
     <link rel="stylesheet" href="css/block.css">
     <link rel="stylesheet" href="css/front.css">
+    <link rel="stylesheet" href="css/depth.css">
     <!-- Must follow the stylesheets: a script here holds the page body back until they apply, which Chrome needs to see the view-transition opt-in. -->
     <script src="js/app.js"></script>
 </head>
 <body class="front">
     <a class="skip-link" href="#sign-in">Skip to sign in</a>
+    <div class="ruled" id="ruled" aria-hidden="true"><i></i></div>
 
     <header class="topbar">
         <div class="shell topbar-inner">
@@ -31,6 +33,17 @@
             <a class="btn btn-quiet btn-sm" href="#sign-in">Sign in</a>
         </div>
     </header>
+
+    <div class="daybar" id="daybar">
+        <div class="bar-slots" id="bar-slots" aria-hidden="true"></div>
+        <nav class="where" id="where" aria-label="On this page">
+            <a href="#ch-book" data-to="book">Booking</a>
+            <a href="#ch-visit" data-to="visit">The visit</a>
+            <a href="#ch-keep" data-to="keep">Your record</a>
+            <a href="#sign-in" data-to="signin">Sign in</a>
+        </nav>
+        <button type="button" class="btn btn-primary btn-sm" id="bar-take" data-take>Sign in to book 11:00</button>
+    </div>
 
     <main>
         <section class="shell day" aria-labelledby="h-day">
@@ -50,7 +63,7 @@
 
             <div class="day-foot">
                 <p>An example day with made-up bookings. A student project, not for real patients.</p>
-                <button type="button" class="btn btn-primary" id="take-btn">Sign in to book 11:00</button>
+                <button type="button" class="btn btn-primary" id="take-btn" data-take>Sign in to book 11:00</button>
             </div>
         </section>
 
@@ -83,6 +96,16 @@
                     </dl>
                     <p class="face-note">Example patient and doctor</p>
                 </div>
+                <aside class="chapter-aside" aria-labelledby="a-book">
+                    <h3 id="a-book">The four things you choose</h3>
+                    <ul>
+                        <li><b>Reason</b><span>Headaches after late-night study</span></li>
+                        <li><b>Department</b><span>Neurology, suggested from the word "headache"</span></li>
+                        <li><b>Doctor</b><span>Dr. Mohit Khanna</span></li>
+                        <li class="is-you"><b data-pick>11:00</b><span>Your half hour</span></li>
+                    </ul>
+                    <p class="face-note">Example booking</p>
+                </aside>
             </section>
 
             <section class="chapter" id="ch-visit" data-chapter="visit" aria-labelledby="h-visit">
@@ -98,6 +121,16 @@
                     </dl>
                     <p class="face-note">Example record</p>
                 </div>
+                <aside class="chapter-aside" aria-labelledby="a-visit">
+                    <h3 id="a-visit">The doctor's queue that day</h3>
+                    <ul>
+                        <li><b>09:00</b><span>Numbness in left hand</span></li>
+                        <li><b>10:00</b><span>Dizziness when standing up</span></li>
+                        <li class="is-you"><b data-pick>11:00</b><span>You: headaches after late-night study</span></li>
+                        <li><b>14:00</b><span>Tremor in right hand</span></li>
+                    </ul>
+                    <p class="face-note">Example queue</p>
+                </aside>
             </section>
 
             <section class="chapter" id="ch-keep" data-chapter="keep" aria-labelledby="h-keep">
@@ -114,6 +147,16 @@
                     <p class="face-lead">Come back in 9 days</p>
                     <p class="face-note">Example prescription</p>
                 </div>
+                <aside class="chapter-aside" aria-labelledby="a-keep">
+                    <h3 id="a-keep">What stays under your name</h3>
+                    <ul>
+                        <li><b>Diagnosis</b><span>Tension-type headache</span></li>
+                        <li><b>Advice</b><span>Screen breaks every hour, water, regular sleep</span></li>
+                        <li><b>Report</b><span>Opens on the visit, if the doctor attached one</span></li>
+                        <li><b>Come back</b><span>The date, if the doctor set one</span></li>
+                    </ul>
+                    <p class="face-note">Example record</p>
+                </aside>
             </section>
 
             <section class="chapter chapter-signin" data-chapter="signin" id="sign-in" tabindex="-1" aria-labelledby="h-signin">
@@ -199,16 +242,18 @@
                         <p class="form-error" id="demo-error" role="alert" hidden></p>
                     </section>
                 </div>
+
+                <aside class="chapter-aside" aria-labelledby="a-signin">
+                    <h3 id="a-signin">What opens when you sign in</h3>
+                    <ul>
+                        <li><b>Book a visit</b><span>Reason, doctor, half hour. Your next visit stays at the side.</span></li>
+                        <li><b>Visits and prescriptions</b><span>What is coming up, what you are taking, and past visits.</span></li>
+                        <li><b>Doctors</b><span>Who is next, the day's queue, and your working hours.</span></li>
+                    </ul>
+                </aside>
             </section>
         </div>
     </main>
-
-    <nav class="where" id="where" aria-label="On this page">
-        <a href="#ch-book" data-to="book">Booking</a>
-        <a href="#ch-visit" data-to="visit">The visit</a>
-        <a href="#ch-keep" data-to="keep">Your record</a>
-        <a href="#sign-in" data-to="signin">Sign in</a>
-    </nav>
 
     <footer class="site-footer">
         <div class="shell">
@@ -220,6 +265,7 @@
 
     <script src="js/front_day.js"></script>
     <script src="js/front_carry.js"></script>
+    <script src="js/front_depth.js"></script>
     <script src="js/login.js"></script>
 </body>
 </html>

@@ -1,5 +1,4 @@
 /* Digits only: Atkinson's zero is slashed, which reads as struck through at display size. */
-@import url('https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@800&text=0123456789%3A-&display=swap');
 
 /* The slot block: one half hour. Every screen is made of it.
    .slot-block on a <button> or <div>; on radios use <input> + <span class="slot-block">. */

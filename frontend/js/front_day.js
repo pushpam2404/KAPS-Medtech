@@ -24,7 +24,7 @@ App.frontDay = (() => {
         const [h, m] = time.split(':').map(Number);
         document.querySelectorAll('[data-pick]').forEach((el) => { el.textContent = time; });
         document.querySelectorAll('[data-pick-end]').forEach((el) => { el.textContent = clock(h * 60 + m + 30); });
-        document.getElementById('take-btn').textContent = `Sign in to book ${time}`;
+        document.querySelectorAll('[data-take]').forEach((el) => { el.textContent = `Sign in to book ${time}`; });
     }
     show(picked);
 

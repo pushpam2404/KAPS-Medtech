@@ -1,3 +1,9 @@
+/* Andika (SIL, made for readers who must not mix up I, l and 1) carries every word, time and dose.
+   Rosario is for headlines only: its figures are left out, so they fall through to Andika. */
+@font-face { font-family: "Andika"; src: url("../fonts/andika-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Andika"; src: url("../fonts/andika-700.woff2") format("woff2"); font-weight: 700 800; font-display: swap; }
+@font-face { font-family: "Rosario"; src: url("../fonts/rosario.woff2") format("woff2"); font-weight: 300 700; font-display: swap; unicode-range: U+0020-002F, U+003B-00FF, U+2018-201D, U+2026; }
+
 /* KAPS MedTech: tokens and shared parts. Calamine pink ground, white working
    surfaces, dark green ink; iodine rust is only ever the chosen or booked slot. */
 
@@ -27,8 +33,10 @@
     --focus: #0e2b1d;
     --shadow: 0 12px 32px -16px rgb(14 43 29 / 45%);
 
-    --font: "Atkinson Hyperlegible Next", system-ui, sans-serif;
-    --font-time: "Libre Franklin", var(--font);
+    --gutter: clamp(1rem, 2.2vw, 2.5rem);
+    --font: "Andika", sans-serif;
+    --font-display: "Rosario", "Andika", sans-serif;
+    --font-time: var(--font);
     --radius: 6px;
     --ease: cubic-bezier(0.2, 0, 0, 1);
     --t-fast: 0.12s;
@@ -80,13 +88,14 @@ body {
     flex-direction: column;
     background: var(--paper);
     color: var(--ink);
-    font: 400 1.0625rem/1.5 var(--font);
+    font: 400 1rem/1.55 var(--font);
     -webkit-font-smoothing: antialiased;
 }
 [hidden] { display: none !important; }
-h1, h2, h3, h4 { margin: 0; line-height: 1.1; letter-spacing: -0.015em; }
-h1 { font-size: clamp(2rem, 4vw, 3rem); font-weight: 800; margin-bottom: 1.25rem; }
-h2 { font-size: 1.5rem; font-weight: 700; }
+h1, h2, h3, h4 { margin: 0; line-height: 1.2; }
+h1, h2 { font-family: var(--font-display); line-height: 1.05; font-weight: 700; }
+h1 { font-size: clamp(2.25rem, 4.4vw, 3.5rem); margin-bottom: 1.25rem; }
+h2 { font-size: 1.75rem; }
 h3 { font-size: 1.1875rem; font-weight: 700; }
 p { margin: 0; }
 ul, ol { margin: 0; padding: 0; list-style: none; }
@@ -107,7 +116,7 @@ button { cursor: pointer; }
 }
 .skip-link:focus { top: 0.75rem; }
 
-.shell { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 clamp(1rem, 3vw, 2rem); }
+.shell { width: 100%; padding: 0 var(--gutter); }
 .hint { font-size: 0.9375rem; color: var(--ink-soft); }
 .h-sub { font-size: 1.1875rem; font-weight: 700; margin-bottom: 0.75rem; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

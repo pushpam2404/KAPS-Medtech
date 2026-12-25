@@ -86,9 +86,7 @@
         }
     }, { rootMargin: '-50% 0px -49% 0px' });
     chapters.forEach((c) => watcher.observe(c));
-    // The marker stays out of the way while the day itself is on screen.
-    new IntersectionObserver(([day]) => where.classList.toggle('is-shown', !day.isIntersecting), { rootMargin: '-50% 0px -49% 0px' })
-        .observe(document.querySelector('.day'));
+
 
     // ---------- Taking a time ----------
 
