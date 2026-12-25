@@ -1,6 +1,6 @@
 // The example clinic day: sixteen half hours that answer pointer, touch and arrow keys.
 
-const FrontDay = (() => {
+App.frontDay = (() => {
     const TAKEN = new Set(['09:30', '10:00', '12:00', '13:00', '14:30', '16:00']);
     const two = (n) => String(n).padStart(2, '0');
     const clock = (minutes) => `${two(Math.floor(minutes / 60))}:${two(minutes % 60)}`;

@@ -39,16 +39,16 @@
     // Where the block is between its place in the day (0) and its seat in the story (1).
     function fly() {
         queued = false;
-        if (still.matches) { FrontDay.box.classList.remove('is-away'); reset(); return; }
-        const seatTop = parseFloat(getComputedStyle(carry).top) || 0;
+        if (still.matches) { App.frontDay.box.classList.remove('is-away'); reset(); return; }
+        const seatTop = Number.parseFloat(getComputedStyle(carry).top) || 0;
         const end = story.getBoundingClientRect().top + window.scrollY - seatTop;
         const p = clamp(window.scrollY / Math.max(1, end));
         carry.classList.toggle('is-home', p < 0.004);
-        FrontDay.box.classList.toggle('is-away', p >= 0.004);
+        App.frontDay.box.classList.toggle('is-away', p >= 0.004);
         if (p >= 1) { reset(); return; }
 
         const t = p * p * (3 - 2 * p);
-        const cell = FrontDay.chosen();
+        const cell = App.frontDay.chosen();
         const from = cell.getBoundingClientRect();
         const now = carry.getBoundingClientRect();
         const to = { left: now.left - shift.x, top: now.top - shift.y, width: carry.offsetWidth, height: carry.offsetHeight };
@@ -59,7 +59,7 @@
 
         // The time starts at the size and spot it has in the small block.
         const small = cell.querySelector('b');
-        const scale = parseFloat(getComputedStyle(small).fontSize) / parseFloat(getComputedStyle(time).fontSize);
+        const scale = Number.parseFloat(getComputedStyle(small).fontSize) / Number.parseFloat(getComputedStyle(time).fontSize);
         const dx = small.offsetLeft + cell.clientLeft - time.offsetLeft;
         const dy = small.offsetTop + cell.clientTop - time.offsetTop;
         time.style.transform = `translate(${mix(dx, 0, t)}px, ${mix(dy, 0, t)}px) scale(${mix(scale, 1, t)})`;
@@ -88,12 +88,12 @@
         pending = setTimeout(() => chapters[0].scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth', block: wide.matches ? 'center' : 'start' }), still.matches ? 0 : 220);
     }
     // Arrow keys on radios also fire click (detail 0); only a real press or Enter moves the page.
-    FrontDay.box.addEventListener('click', (e) => { if (e.target.matches('input') && e.detail > 0) { travel(); } });
-    FrontDay.box.addEventListener('keydown', (e) => { if (e.key === 'Enter') { travel(); } });
+    App.frontDay.box.addEventListener('click', (e) => { if (e.target.matches('input') && e.detail > 0) { travel(); } });
+    App.frontDay.box.addEventListener('keydown', (e) => { if (e.key === 'Enter') { travel(); } });
     // A label click reaches its input with detail 0 in some browsers, so listen on the block too.
-    FrontDay.box.addEventListener('pointerup', (e) => { if (e.target.closest('input:enabled + .slot-block')) { travel(); } });
+    App.frontDay.box.addEventListener('pointerup', (e) => { if (e.target.closest('input:enabled + .slot-block')) { travel(); } });
     document.getElementById('take-btn').addEventListener('click', travel);
-    FrontDay.box.addEventListener('daypick', queue);
+    App.frontDay.box.addEventListener('daypick', queue);
 
     // Carry whichever copy of the block is on screen over to the next page.
     window.addEventListener('pageswap', () => {
@@ -101,7 +101,7 @@
         const signIn = chapters.at(-1).getBoundingClientRect().top < window.innerHeight / 2;
         if (home || !signIn) { return; }
         const target = still.matches || getComputedStyle(carry).display === 'none' ? faces.at(-1) : carry;
-        FrontDay.chosen().style.viewTransitionName = 'none';
+        App.frontDay.chosen().style.viewTransitionName = 'none';
         target.style.viewTransitionName = 'slot-block';
     });
 

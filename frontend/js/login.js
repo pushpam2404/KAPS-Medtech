@@ -65,7 +65,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     App.login(res.token, res.role, { name: res.name, id: res.id });
                 } catch (error) {
                     chips.forEach((c) => { c.disabled = false; });
-                    showError(errorId, `${error.error || 'Sign in failed.'} If the demo data is missing, run npm run db:seed:demo.`);
+                    showError(errorId, `${(error.error || 'Sign in failed').replace(/\.?$/, '.')} If the demo data is missing, run npm run db:seed:demo.`);
                 }
             });
         }
