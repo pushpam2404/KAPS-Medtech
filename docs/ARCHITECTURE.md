@@ -27,7 +27,7 @@ backend/
   routes/          auth, appointments (patients), doctor
   middleware/      JWT check, doctor-only check, rate limiter, error handler
   lib/clinic.js    slots, availability, durations, symptom matching (no database)
-  lib/schedule.js  what a doctor offers on a date, from the database
+  lib/schedule.js  what doctors offer on one or more dates, from the database
   lib/ssl.js       TLS settings for the database connection
   lib/audit.js, lib/demo.js
   lib/validate.js  input checks (no database)

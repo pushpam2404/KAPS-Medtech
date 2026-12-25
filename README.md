@@ -2,33 +2,35 @@
 
 [![CI](https://github.com/pushpam2404/KAPS-Medtech/actions/workflows/ci.yml/badge.svg)](https://github.com/pushpam2404/KAPS-Medtech/actions/workflows/ci.yml)
 
-A university clinic booking app. Students and staff pick a reason for a visit, a department, a doctor and a half-hour slot. Doctors work through a queue, record a diagnosis and prescriptions, and the patient sees the result in their account. It is a course project, built with Express, PostgreSQL and plain JavaScript.
+A university clinic booking app. Students and staff type what is wrong in their own words, get a department suggested, and pick a doctor and a half-hour slot. The doctor reads that same sentence, writes a diagnosis and prescriptions under it, and the patient sees the answer in their account. It is a course project, built with Express, PostgreSQL and plain JavaScript.
 
 Hosted copy: https://kaps-medtech.vercel.app. It runs on free tiers. The database behind it can be paused or removed, and `/api/health` on that URL shows whether it is reachable. If it is down, [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) explains how to bring up a new one.
 
-![Sign-in page](docs/screenshots/login-desktop.png)
+![Front page asking what the trouble is](docs/screenshots/login-desktop.png)
 
 ## Not for real patients
 
-This is a student project with fictional demo data. It gives no medical advice and is not a medical device. The department suggestion on the booking page is a keyword lookup against a list of symptom names, not a diagnosis. If you or someone else needs urgent care, contact your local emergency services. Do not put real patient records into a deployment of this code without a proper review of security, privacy law and hosting.
+This is a student project with fictional demo data. It gives no medical advice and is not a medical device. The department suggestion on the booking page is a keyword lookup against a list of symptom names, not a diagnosis. If you or someone else needs urgent care, call 112 or contact your local emergency services. Do not put real patient records into a deployment of this code without a proper review of security, privacy law and hosting.
 
 ## What it does
 
-Students and staff book with a doctor in three steps. While they type a reason, the page suggests a department and warns if they choose a different one. Each doctor card shows the days and hours that doctor works, and the time picker only offers slots inside them. Patients can list and filter their appointments, reschedule or cancel a booked one, open the record of a finished visit (with any attached report), see the medicines that are still running (a prescription drops off the list when its duration ends) and see upcoming follow-up dates.
+The front page asks "What's the trouble?" and answers before sign-in: it matches the words against the symptom list and names a department. The sentence then follows the visitor through sign-in into booking. Booking is one sentence that fills in ("I have headache for three days, so I'm seeing Dr. Mohit Khanna on Sat 26 Dec at 10:30"), and every filled part can be reopened. Each doctor is listed with their next free time, and tapping it fills the doctor, day and time at once. The page says so if the words point to a different department than the one chosen. Words such as "chest pain" also show a line telling the person to call 112.
 
-Doctors see their booked appointments grouped by day. Starting a visit shows the patient's earlier records. The treatment form takes a diagnosis, advice, a follow-up date, up to 20 prescriptions and an optional PNG, JPEG, WebP, GIF or PDF report up to 2 MB. Saving it marks the visit complete. Doctors can also cancel an appointment. On the Availability tab they set their working days and hours and add blocks of days off; bookings that already exist are kept and the doctor is told how many fall outside the new settings. Patient lookups, saved records and doctor cancellations are written to an audit table.
+The Today page shows upcoming visits, the medicines that are still running (a prescription drops off the list when its duration ends) and any doctor who asked to see the patient again, with a button that opens that booking with the doctor and day filled in. Past visits read as an exchange: what the patient said, what the doctor wrote, the medicines and any attached report. They can be searched by words or dates. Booked visits can be rescheduled or cancelled.
 
-| Booking | Appointments on a phone |
+Doctors see the next patient's words first, then who they are and what happened last time, with the day's list beside it. The patient's words stay in view while the visit is written up, and the next patient comes up after saving. The treatment form takes a diagnosis, advice, a follow-up date, up to 20 prescriptions and an optional PNG, JPEG, WebP, GIF or PDF report up to 2 MB. Saving it marks the visit complete. Doctors can also cancel an appointment. Under Hours and days off they set their working days and hours and add blocks of days off; bookings that already exist are kept and the doctor is told how many fall outside the new settings. Patient lookups, saved records and doctor cancellations are written to an audit table.
+
+| Booking | Today on a phone |
 | --- | --- |
-| ![Booking page with a department suggestion](docs/screenshots/student-booking-desktop.png) | ![Appointments list at 390px](docs/screenshots/student-appointments-mobile.png) |
+| ![Booking sentence with the Neurology doctors and their next free times](docs/screenshots/student-booking-desktop.png) | ![Today page at 390px](docs/screenshots/student-appointments-mobile.png) |
 
 | Doctor queue | Availability |
 | --- | --- |
 | ![Doctor queue](docs/screenshots/doctor-queue-desktop.png) | ![Doctor availability](docs/screenshots/doctor-availability-desktop.png) |
 
-| Treatment form | Records and medicines |
+| Writing up a visit | Past visits |
 | --- | --- |
-| ![Treatment form](docs/screenshots/doctor-treatment-desktop.png) | ![Medicines](docs/screenshots/student-medicines-desktop.png) |
+| ![Treatment form](docs/screenshots/doctor-treatment-desktop.png) | ![Past visits with the patient's words and the doctor's answer](docs/screenshots/student-medicines-desktop.png) |
 
 ## How it is put together
 
