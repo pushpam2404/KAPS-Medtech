@@ -116,7 +116,7 @@ const App = {
     },
 
     // Promise-based replacement for window.confirm().
-    confirm(message, { confirmLabel = 'Confirm', danger = false } = {}) {
+    confirm(message, { confirmLabel = 'Confirm', cancelLabel = 'Cancel', danger = false } = {}) {
         return new Promise((resolve) => {
             const dlg = document.createElement('dialog');
             dlg.className = 'dialog';
@@ -125,7 +125,7 @@ const App = {
                 <div class="dialog-body">
                     <p class="confirm-text">${App.esc(message)}</p>
                     <div class="dialog-actions">
-                        <button type="button" class="btn btn-quiet" data-answer="no">Cancel</button>
+                        <button type="button" class="btn btn-quiet" data-answer="no">${App.esc(cancelLabel)}</button>
                         <button type="button" class="btn ${danger ? 'btn-danger' : 'btn-primary'}" data-answer="yes">${App.esc(confirmLabel)}</button>
                     </div>
                 </div>`;
