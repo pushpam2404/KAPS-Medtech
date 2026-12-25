@@ -24,7 +24,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     // Clinics run late, so a visit still booked today stays next even after its half hour.
-    const nextVisit = () => rows.find((a) => a.appointment_date >= App.todayISO());
+    const nextVisit = () => rows.find((a) => a.appointment_date >= App.todayISO() && a.id !== treatment.current()?.id);
     const shownVisit = () => treatment.current() || rows.find((a) => a.id === selectedId) || nextVisit();
 
     function setFeature(html, state = '') {
@@ -114,10 +114,11 @@ document.addEventListener('DOMContentLoaded', () => {
         void loadQueue();
     }
 
-    async function selectVisit(id) {
+    async function selectVisit(id, onDay = day) {
         if (treatment.current()?.id === id) { treatment.focusHeading(); return; }
         if (!(await treatment.leave())) { return; }
         selectedId = id;
+        day = onDay;
         render();
         focusFeature();
     }
@@ -161,8 +162,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     $('overdue-btn').addEventListener('click', () => {
         const overdue = rows.filter((a) => a.appointment_date < App.todayISO()).at(-1);
-        day = overdue.appointment_date;
-        void selectVisit(overdue.id);
+        void selectVisit(overdue.id, overdue.appointment_date);
     });
 
     // ---------- Tabs ----------

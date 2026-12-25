@@ -40,10 +40,10 @@
 .day-pick small { font-size: 0.875rem; color: var(--ink-soft); }
 .day-note { margin-bottom: 0.75rem; font-weight: 700; }
 
-.gap-row.slot-block { flex-direction: row; align-items: center; justify-content: flex-start; gap: 1rem; min-height: 34px; padding: 0.1rem 0.75rem; border-width: 1px; color: var(--ink-soft); }
+.gap-row.slot-block { flex-direction: row; align-items: center; justify-content: flex-start; gap: 0.5rem; min-height: 34px; padding: 0.1rem calc(0.6rem + 1px); border-width: 1px; color: var(--ink-soft); }
 .gap-row b { min-width: 4.75rem; font-size: 1rem; font-weight: 700; }
 
-.visit-block.slot-block { flex-direction: row; align-items: flex-start; justify-content: flex-start; gap: 1rem; width: 100%; padding: 0.7rem 0.75rem; }
+.visit-block.slot-block { flex-direction: row; align-items: flex-start; justify-content: flex-start; gap: 0.5rem; width: 100%; padding: 0.7rem 0.6rem; }
 .visit-block > b { min-width: 4.75rem; }
 .visit-block.is-next { min-height: 104px; }
 .visit-who { flex: 1; min-width: 0; display: grid; gap: 0.15rem; }
