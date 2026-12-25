@@ -86,6 +86,12 @@ const App = {
         return data;
     },
 
+    // Free half hours as pickable blocks; `wanted` marks one the visitor picked earlier.
+    slotButtons: (times, wanted) => times.map((t) => `
+        <button type="button" class="slot-block${t === wanted ? ' is-wanted' : ''}" aria-pressed="false" data-time="${App.esc(t)}">
+            <b>${App.esc(t)}</b><small>${t === wanted ? 'your pick' : 'free'}</small>
+        </button>`).join(''),
+
     // Call and report failures as a toast. Returns null when the call failed.
     async load(endpoint) {
         try {

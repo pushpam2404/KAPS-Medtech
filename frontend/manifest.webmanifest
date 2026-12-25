@@ -4,8 +4,8 @@
   "description": "Campus clinic appointments. A student project with demo data.",
   "start_url": "/index.html",
   "display": "standalone",
-  "background_color": "#f2f6f7",
-  "theme_color": "#0a2f44",
+  "background_color": "#f0c2ba",
+  "theme_color": "#f0c2ba",
   "icons": [
     { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png" }

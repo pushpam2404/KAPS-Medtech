@@ -1,0 +1,68 @@
+/* Doctor dashboard. */
+
+.doc-main { padding-bottom: 2rem; }
+.doc-main:focus { outline: none; }
+#panel-queue, #panel-schedule { background: var(--surface); border-radius: 0 var(--radius) var(--radius); padding: clamp(1rem, 3vw, 2.25rem); }
+.doc-main > section > .hint { margin: -0.5rem 0 1rem; }
+.panel { border: 1px solid var(--line); border-radius: var(--radius); padding: 1.25rem; }
+.row-title { font-weight: 700; }
+.row-meta { color: var(--ink-soft); }
+/* ---------- Doctor availability ---------- */
+
+.schedule { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; margin-top: 1rem; }
+.days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.35rem; }
+.days legend { grid-column: 1 / -1; padding: 0; }
+.days label { position: relative; display: block; margin: 0; }
+.days input { position: absolute; inset: 0; opacity: 0; }
+.days span {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+    font-weight: 600;
+    font-size: 0.875rem;
+    transition: background-color 0.15s var(--ease);
+}
+.days input:checked + span { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
+.days input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
+.off-list { margin-top: 1.25rem; }
+.off-item { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.7rem 0.9rem; border: 1px solid var(--line); border-radius: var(--radius); }
+.off-item p { overflow-wrap: anywhere; }
+.notice { padding: 0.6rem 0.85rem; background: var(--warn-wash); color: var(--warn); border-left: 3px solid var(--warn); border-radius: 0 var(--radius) var(--radius) 0; font-weight: 500; margin-bottom: 1rem; }
+
+/* ---------- Doctor queue ---------- */
+
+.queue { display: flex; flex-direction: column; gap: 1.75rem; margin-top: 1.25rem; }
+.queue-day h2 { font-size: 1rem; margin-bottom: 0.6rem; color: var(--ink-soft); font-weight: 600; }
+.queue-row { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr) auto; gap: 1rem; align-items: center; padding: 0.9rem 1.1rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.queue-time { font-size: 1.25rem; font-weight: 600; color: var(--brand); font-variant-numeric: tabular-nums; }
+.queue-reason { color: var(--ink-soft); font-size: 0.9375rem; overflow-wrap: anywhere; }
+.queue-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: flex-end; }
+
+.treat { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2rem; }
+.treat-side h3 { font-size: 1.25rem; margin-bottom: 0.25rem; }
+.treat-side .h-sub { margin-top: 1.5rem; }
+.history { display: flex; flex-direction: column; gap: 0.6rem; max-height: 22rem; overflow: auto; }
+.history-item { padding: 0.7rem 0.85rem; border: 1px solid var(--line); border-left: 3px solid var(--brand); border-radius: var(--radius); }
+.history-item .date { font-size: 0.8125rem; color: var(--ink-soft); font-weight: 600; }
+.history-item .dx { font-weight: 600; }
+.history-item .adv { font-size: 0.9375rem; color: var(--ink-soft); overflow-wrap: anywhere; }
+
+.meds legend { padding: 0; }
+.med-row { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 0.4rem; align-items: end; }
+.med-row .field { margin: 0; }
+.med-row .field label { font-size: 0.8125rem; margin-bottom: 0.15rem; font-weight: 500; color: var(--ink-soft); }
+.meds .btn { margin-top: 0.6rem; }
+
+@media (max-width: 860px) {
+    .treat, .schedule { grid-template-columns: 1fr; gap: 1.25rem; }
+}
+
+@media (max-width: 560px) {
+    .queue-row { grid-template-columns: 1fr; gap: 0.5rem; }
+    .queue-actions { justify-content: flex-start; }
+    .med-row { grid-template-columns: 1fr 1fr; }
+    .med-row .field:first-child { grid-column: 1 / -1; }
+}

@@ -1,0 +1,133 @@
+/* Sign-in on the front page. */
+
+.auth-page .site-footer { display: none; }
+.segmented, .ledger { font-variant-numeric: tabular-nums; }
+/* ---------- Sign-in page ---------- */
+
+.auth-layout { flex: 1; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+
+.auth-panel {
+    background: #0e2b1d;
+    color: #f8e3df;
+    padding: clamp(1.5rem, 5vw, 4rem);
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+.auth-title { font-size: clamp(2rem, 3.6vw, 2.75rem); line-height: 1.08; font-weight: 500; margin: auto 0 0; max-width: 18ch; letter-spacing: -0.02em; }
+.auth-lede { color: #d9c3be; max-width: 42ch; font-size: 1.0625rem; }
+.auth-note { color: #d9c3be; font-size: 0.875rem; max-width: 48ch; padding-top: 1rem; border-top: 1px solid rgb(232 242 246 / 18%); }
+
+/* The half-hour ledger: the one thing this product does, drawn small. */
+.ledger { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; max-width: 26rem; }
+.ledger-slot {
+    padding: 0.55rem 0.4rem;
+    border: 1px solid rgb(232 242 246 / 28%);
+    border-radius: var(--radius);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    color: #f8e3df;
+}
+.ledger-slot[data-state="taken"] {
+    color: #d9c3be;
+    border-color: transparent;
+    background: repeating-linear-gradient(135deg, rgb(232 242 246 / 12%) 0 5px, transparent 5px 10px);
+    text-decoration: line-through;
+}
+.ledger-slot[data-state="yours"] { background: #f8e3df; color: #0e2b1d; border-color: #f8e3df; font-weight: 600; }
+
+@media (prefers-reduced-motion: no-preference) {
+    .ledger-slot { animation: ledger-in 0.5s var(--ease) both; }
+    .ledger-slot:nth-child(2) { animation-delay: 0.05s; }
+    .ledger-slot:nth-child(3) { animation-delay: 0.1s; }
+    .ledger-slot:nth-child(4) { animation-delay: 0.15s; }
+    .ledger-slot:nth-child(5) { animation-delay: 0.2s; }
+    .ledger-slot:nth-child(6) { animation-delay: 0.25s; }
+    .ledger-slot:nth-child(7) { animation-delay: 0.3s; }
+    .ledger-slot:nth-child(8) { animation-delay: 0.35s; }
+    @keyframes ledger-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+}
+
+.auth-main { display: grid; place-items: center; padding: clamp(1.5rem, 5vw, 3rem) 1rem; }
+.auth-card {
+    width: 100%;
+    max-width: 26rem;
+    padding: 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+}
+.form-title { margin-bottom: 1.25rem; }
+
+.tabs { display: flex; gap: 0.25rem; margin: -0.25rem 0 1.25rem; border-bottom: 1px solid var(--line); }
+.tab {
+    min-height: 44px;
+    padding: 0.5rem 0.9rem;
+    margin-bottom: -1px;
+    background: none;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    color: var(--ink-soft);
+    font-weight: 600;
+}
+.tab:hover { color: var(--ink); }
+.tab[aria-selected="true"] { color: var(--brand); border-bottom-color: var(--brand); }
+
+.segmented { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; }
+.segmented legend { grid-column: 1 / -1; float: left; width: 100%; }
+.segmented label { position: relative; display: block; margin: 0; }
+.segmented input { position: absolute; opacity: 0; inset: 0; }
+.segmented span {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    border: 1px solid var(--line-strong);
+    margin-left: -1px;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    background: var(--surface);
+}
+.segmented label:first-of-type span { margin-left: 0; border-radius: var(--radius) 0 0 var(--radius); }
+.segmented label:last-of-type span { border-radius: 0 var(--radius) var(--radius) 0; }
+.segmented input:checked + span { background: var(--brand); border-color: var(--brand); color: var(--on-brand); position: relative; z-index: 1; }
+.segmented input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; z-index: 2; }
+
+/* Demo accounts */
+.demo { margin: 0 0 1.25rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--line); }
+.demo-title { font-size: 1rem; }
+.demo .hint { margin: 0.15rem 0 0.75rem; }
+.demo-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.demo-chip {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    transition: border-color 0.15s var(--ease);
+}
+.demo-chip:hover:not(:disabled) { border-color: var(--brand); }
+.demo-chip:disabled { opacity: 0.6; cursor: wait; }
+.demo-chip strong { display: block; font-size: 0.9375rem; }
+.demo-chip span { display: block; font-size: 0.8125rem; color: var(--ink-soft); }
+
+.auth-main .tabs { margin-bottom: 1.25rem; border-bottom: 2px solid var(--line); }
+.auth-main .tab[aria-selected="true"] { background: var(--brand-wash); }
+
+@media (max-width: 860px) {
+    .auth-layout { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+    .auth-panel { padding: 1.25rem 1rem 1.5rem; gap: 1rem; }
+    .auth-title { margin-top: 0.5rem; font-size: 1.625rem; }
+    .auth-lede, .auth-note { display: none; }
+    .ledger { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .ledger-slot:nth-child(n+5) { display: none; }
+}
+
+@media (max-width: 560px) {
+    .demo-list { grid-template-columns: 1fr; }
+}

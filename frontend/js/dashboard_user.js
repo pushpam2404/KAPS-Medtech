@@ -25,6 +25,14 @@ document.addEventListener('DOMContentLoaded', () => {
         Dentistry: 'Dentist',
     };
 
+    const shortDate = (iso) => new Date(`${String(iso).slice(0, 10)}T00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+    const nextVisit = App.nextVisit($('next-visit'), () => showView('view-appointments'), () => {
+        showView('view-book');
+        goToStep(1);
+        $('symptom-input').focus();
+    });
+    void nextVisit.refresh();
+
     const skeleton = '<li class="skeleton" aria-hidden="true"></li><li class="skeleton" aria-hidden="true"></li>';
     const empty = (iconName, title, text) => `
         <div class="empty">
@@ -43,14 +51,15 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     function showView(id) {
-        document.querySelectorAll('.nav-item').forEach((n) => {
+        $('next-visit').hidden = id !== 'view-book' && id !== 'view-appointments';
+        document.querySelectorAll('.tab').forEach((n) => {
             if (n.dataset.view === id) { n.setAttribute('aria-current', 'page'); }
             else { n.removeAttribute('aria-current'); }
         });
         document.querySelectorAll('.view').forEach((v) => { v.hidden = v.id !== id; });
         if (loaders[id]) { loaders[id](); }
     }
-    document.querySelectorAll('.nav-item').forEach((item) => {
+    document.querySelectorAll('.tab').forEach((item) => {
         item.addEventListener('click', () => showView(item.dataset.view));
     });
 
@@ -185,14 +194,14 @@ document.addEventListener('DOMContentLoaded', () => {
         const slots = await App.load(`/appointments/slots?doctor_id=${booking.doctor}&date=${booking.date}`);
         if (!slots) { return; }
         box.innerHTML = slots.length
-            ? slots.map((t) => `<button type="button" class="slot" aria-pressed="false" data-time="${esc(t)}">${esc(t)}</button>`).join('')
+            ? App.slotButtons(slots, sessionStorage.getItem('slot'))
             : `<p class="hint">${esc(emptyDayMessage(doctorsById.get(booking.doctor), booking.date))}</p>`;
     });
 
     $('slots-container').addEventListener('click', (e) => {
-        const slot = e.target.closest('.slot');
+        const slot = e.target.closest('.slot-block');
         if (!slot) { return; }
-        $('slots-container').querySelectorAll('.slot').forEach((s) => s.setAttribute('aria-pressed', String(s === slot)));
+        $('slots-container').querySelectorAll('.slot-block').forEach((s) => s.setAttribute('aria-pressed', String(s === slot)));
         booking.time = slot.dataset.time;
         $('confirm-book-btn').hidden = false;
     });
@@ -210,8 +219,10 @@ document.addEventListener('DOMContentLoaded', () => {
             $('symptom-suggestion').hidden = true;
             suggestedDept = null;
             markSuggested(null);
+            sessionStorage.removeItem('slot');
             goToStep(1);
             showView('view-appointments');
+            void nextVisit.refresh();
         } catch (error) {
             App.showToast(error.error || 'Booking failed', 'error');
             if (error.status === 409) { $('book-date').dispatchEvent(new Event('change')); }
@@ -252,9 +263,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         list.innerHTML = data.map((a) => `
             <li class="row">
+                <div class="slot-block ${a.status === 'Booked' ? 'is-chosen' : 'is-past'}">
+                    <b>${esc(a.appointment_time)}</b>
+                    <small>${esc(shortDate(a.appointment_date))}</small>
+                </div>
                 <div class="row-main">
                     <p class="row-title">${esc(a.doctor_name)} <small>${esc(a.department)}</small></p>
-                    <p class="row-meta"><strong>${esc(formatDate(a.appointment_date))}, ${esc(a.appointment_time)}</strong></p>
                     <p class="row-meta">Reason: ${esc(a.symptom_description || 'Not given')}</p>
                 </div>
                 <div class="row-side">
@@ -282,6 +296,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 await App.api(`/appointments/${cancel.dataset.aptId}/cancel`, 'POST');
                 App.showToast('Appointment cancelled.', 'success');
                 void loadAppointments();
+                void nextVisit.refresh();
             } catch (error) {
                 App.showToast(error.error || 'Could not cancel the appointment.', 'error');
             }
@@ -325,13 +340,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const slots = await App.load(`/appointments/slots?doctor_id=${re.doctorId}&date=${e.target.value}`);
         if (!slots) { return; }
         box.innerHTML = slots.length
-            ? slots.map((t) => `<button type="button" class="slot" aria-pressed="false" data-time="${esc(t)}">${esc(t)}</button>`).join('')
+            ? App.slotButtons(slots)
             : '<p class="hint">No free times on this date. The doctor may not work that day or may be away.</p>';
     });
     $('reschedule-slots').addEventListener('click', (e) => {
-        const slot = e.target.closest('.slot');
+        const slot = e.target.closest('.slot-block');
         if (!slot) { return; }
-        $('reschedule-slots').querySelectorAll('.slot').forEach((s) => s.setAttribute('aria-pressed', String(s === slot)));
+        $('reschedule-slots').querySelectorAll('.slot-block').forEach((s) => s.setAttribute('aria-pressed', String(s === slot)));
         re.time = slot.dataset.time;
         $('reschedule-confirm').disabled = false;
     });
@@ -343,6 +358,7 @@ document.addEventListener('DOMContentLoaded', () => {
             reModal.close();
             App.showToast(`Moved to ${formatDate($('reschedule-date').value)} at ${re.time}.`, 'success');
             void loadAppointments();
+            void nextVisit.refresh();
         } catch (error) {
             reError(error.error || 'Could not move the appointment.');
             btn.disabled = false;

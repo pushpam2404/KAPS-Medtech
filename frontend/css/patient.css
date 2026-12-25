@@ -1,0 +1,73 @@
+/* Student and staff dashboard. */
+
+.patient-main { padding-bottom: 2rem; }
+.patient-main:focus { outline: none; }
+.next-visit { margin-bottom: 1.75rem; }
+
+.steps { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin-bottom: 1.5rem; }
+.steps li { padding-bottom: 0.25rem; border-bottom: 4px solid var(--line); min-width: 6rem; font-weight: 700; color: var(--ink-soft); }
+.steps li[aria-current="step"] { border-color: var(--rust); color: var(--ink); }
+.steps li.done { border-color: var(--ink); color: var(--ink); }
+
+#book-step-1 .field { max-width: 40rem; }
+#symptom-input { min-height: 60px; font-size: 1.25rem; }
+.suggestion { margin-top: 0.6rem; padding: 0.7rem 0.9rem; background: var(--brand-wash); border-radius: var(--radius); }
+
+.dept-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); column-gap: 1.5rem; }
+.dept { display: grid; grid-template-columns: 1fr auto; gap: 0 0.5rem; width: 100%; height: 100%; align-content: center; padding: 0.8rem 0.6rem; text-align: left; background: none; border: 0; border-top: 1px solid var(--line); }
+.dept:hover { background: var(--brand-wash); }
+.dept-name { font-weight: 700; font-size: 1.1875rem; }
+.dept-desc { grid-column: 1; font-size: 0.9375rem; color: var(--ink-soft); }
+.dept[data-suggested="true"] { background: var(--brand-wash); box-shadow: inset 0 0 0 2px var(--ink); }
+.dept-flag { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-weight: 700; font-size: 0.875rem; }
+
+.pick { display: block; width: 100%; padding: 1rem 0.6rem; text-align: left; background: none; border: 0; border-top: 1px solid var(--line); }
+.pick:hover { background: var(--brand-wash); }
+.pick span { display: block; }
+.pick-name { font-size: 1.375rem; font-weight: 800; }
+.pick-sub { color: var(--ink-soft); font-size: 1rem; }
+
+#slots-container { margin-bottom: 1.25rem; padding-top: 4px; }
+
+.filters { display: flex; flex-wrap: wrap; gap: 0 0.75rem; align-items: flex-end; }
+.filters-actions { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+#appointments-scope { margin-bottom: 1rem; }
+
+.row { display: grid; grid-template-columns: 7rem minmax(0, 1fr) auto; gap: 1.25rem; align-items: center; padding: 1rem 0; border-top: 1px solid var(--line); }
+.row-title { font-size: 1.25rem; font-weight: 800; }
+.row-title small { font-size: 1rem; font-weight: 400; color: var(--ink-soft); }
+.row-meta { color: var(--ink-soft); overflow-wrap: anywhere; }
+.row-side { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0.5rem; }
+
+.record { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 0.75rem 2rem; padding: 1.5rem 0; border-top: 3px solid var(--ink); }
+.record-date { font-size: 1.375rem; font-weight: 800; line-height: 1.15; }
+dl.facts { margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.4rem 1.25rem; }
+dl.facts dt { font-weight: 700; }
+dl.facts dd { margin: 0; overflow-wrap: anywhere; }
+.rx { margin-top: 1rem; }
+.record .rx { grid-column: 2; margin-top: 0; }
+.rx h4 { margin-bottom: 0.35rem; }
+.rx li { padding: 0.45rem 0; border-top: 1px dashed var(--line-strong); }
+.report-img { display: block; max-width: 100%; margin-top: 0.75rem; border: 1px solid var(--line); border-radius: var(--radius); }
+
+.label-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr)); gap: 1.5rem; }
+.rx-label { padding-top: 0.9rem; border-top: 6px solid var(--ink); }
+.rx-label h3 { font-size: 1.5rem; overflow-wrap: anywhere; }
+.rx-label p { color: var(--ink-soft); }
+.rx-label .rx-dose { color: var(--ink); font-size: 2.25rem; font-weight: 800; }
+.label-grid > li:has(.empty) { grid-column: 1 / -1; }
+
+.followup-date { font-weight: 800; font-size: 1.5rem; }
+#reminders-list .row { grid-template-columns: minmax(0, 14rem) minmax(0, 1fr); }
+
+@media (max-width: 760px) {
+    .row { grid-template-columns: 6rem minmax(0, 1fr); }
+    .row-side { grid-column: 1 / -1; justify-content: flex-start; }
+    .record { grid-template-columns: minmax(0, 1fr); }
+    .record .rx { grid-column: 1; }
+    #reminders-list .row { grid-template-columns: minmax(0, 1fr); gap: 0.25rem; }
+    .filters-actions { width: 100%; }
+    .filters-actions .btn { flex: 1; }
+    dl.facts { grid-template-columns: 1fr; gap: 0; }
+    dl.facts dd { margin-bottom: 0.5rem; }
+}
