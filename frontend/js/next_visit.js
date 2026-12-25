@@ -37,8 +37,17 @@ App.nextVisit = (box, onManage, onBook) => {
             <button type="button" class="btn" data-next="manage" data-apt-id="${a.id}">Reschedule or cancel</button>`;
     }
 
+    // The time picked on the front page, mentioned where booking starts.
+    function notePick() {
+        const pick = sessionStorage.getItem('slot');
+        document.getElementById('picked-note')?.remove();
+        if (!pick) { return; }
+        document.getElementById('symptom-hint').insertAdjacentHTML('afterend', `<p class="hint" id="picked-note"><strong>You picked ${esc(pick)}.</strong> We will mark it if the doctor is free then.</p>`);
+    }
+
     return {
         async refresh() {
+            notePick();
             const rows = await App.load('/appointments/my-appointments');
             if (rows) { render(soonest(rows)); return; }
             box.classList.remove('is-loading');

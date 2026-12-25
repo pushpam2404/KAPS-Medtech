@@ -1,0 +1,110 @@
+// The chosen block leaves the day, rides down the page and ends beside sign-in.
+
+(() => {
+    const story = document.getElementById('story');
+    const carry = document.getElementById('carry');
+    const time = carry.querySelector('.carry-time');
+    const stage = document.getElementById('carry-faces');
+    const chapters = [...story.querySelectorAll('.chapter')];
+    const faces = chapters.map((c) => c.querySelector('.face'));
+
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const wide = window.matchMedia('(min-width: 900px)');
+    let shift = { x: 0, y: 0 };
+    let queued = false;
+
+    // Wide screens: the faces live inside the carried block. Otherwise each stays with its chapter.
+    function seat() {
+        const carried = wide.matches && !still.matches;
+        faces.forEach((face, i) => (carried ? stage : chapters[i]).insertBefore(face, carried ? null : chapters[i].querySelector('.chapter-text').nextSibling));
+        story.classList.toggle('is-carried', !still.matches);
+        fly();
+    }
+
+    function setChapter(name) {
+        story.dataset.at = name;
+        faces.forEach((f) => f.classList.toggle('is-current', f.dataset.face === name));
+    }
+
+    const clamp = (n) => Math.min(1, Math.max(0, n));
+    const mix = (a, b, t) => a + (b - a) * t;
+
+    function reset() {
+        shift = { x: 0, y: 0 };
+        for (const el of [carry, time]) { el.style.removeProperty('transform'); }
+        carry.style.removeProperty('clip-path');
+        carry.style.removeProperty('--arrived');
+    }
+
+    // Where the block is between its place in the day (0) and its seat in the story (1).
+    function fly() {
+        queued = false;
+        if (still.matches) { FrontDay.box.classList.remove('is-away'); reset(); return; }
+        const seatTop = parseFloat(getComputedStyle(carry).top) || 0;
+        const end = story.getBoundingClientRect().top + window.scrollY - seatTop;
+        const p = clamp(window.scrollY / Math.max(1, end));
+        carry.classList.toggle('is-home', p < 0.004);
+        FrontDay.box.classList.toggle('is-away', p >= 0.004);
+        if (p >= 1) { reset(); return; }
+
+        const t = p * p * (3 - 2 * p);
+        const cell = FrontDay.chosen();
+        const from = cell.getBoundingClientRect();
+        const now = carry.getBoundingClientRect();
+        const to = { left: now.left - shift.x, top: now.top - shift.y, width: carry.offsetWidth, height: carry.offsetHeight };
+        shift = { x: (from.left - to.left) * (1 - t), y: (from.top - to.top) * (1 - t) };
+        carry.style.transform = `translate(${shift.x}px, ${shift.y}px)`;
+        carry.style.clipPath = `inset(0 ${mix(to.width - from.width, 0, t)}px ${mix(to.height - from.height, 0, t)}px 0 round 6px)`;
+        carry.style.setProperty('--arrived', clamp((t - 0.6) / 0.4).toFixed(3));
+
+        // The time starts at the size and spot it has in the small block.
+        const small = cell.querySelector('b');
+        const scale = parseFloat(getComputedStyle(small).fontSize) / parseFloat(getComputedStyle(time).fontSize);
+        const dx = small.offsetLeft + cell.clientLeft - time.offsetLeft;
+        const dy = small.offsetTop + cell.clientTop - time.offsetTop;
+        time.style.transform = `translate(${mix(dx, 0, t)}px, ${mix(dy, 0, t)}px) scale(${mix(scale, 1, t)})`;
+    }
+
+    const queue = () => {
+        if (!queued) { queued = true; requestAnimationFrame(fly); }
+    };
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    wide.addEventListener('change', seat);
+    still.addEventListener('change', seat);
+
+    const watcher = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+            if (entry.isIntersecting) { setChapter(entry.target.dataset.chapter); }
+        }
+    }, { rootMargin: '-50% 0px -49% 0px' });
+    chapters.forEach((c) => watcher.observe(c));
+
+    // ---------- Taking a time ----------
+
+    let pending;
+    function travel() {
+        clearTimeout(pending);
+        pending = setTimeout(() => chapters[0].scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth', block: wide.matches ? 'center' : 'start' }), still.matches ? 0 : 220);
+    }
+    // Arrow keys on radios also fire click (detail 0); only a real press or Enter moves the page.
+    FrontDay.box.addEventListener('click', (e) => { if (e.target.matches('input') && e.detail > 0) { travel(); } });
+    FrontDay.box.addEventListener('keydown', (e) => { if (e.key === 'Enter') { travel(); } });
+    // A label click reaches its input with detail 0 in some browsers, so listen on the block too.
+    FrontDay.box.addEventListener('pointerup', (e) => { if (e.target.closest('input:enabled + .slot-block')) { travel(); } });
+    document.getElementById('take-btn').addEventListener('click', travel);
+    FrontDay.box.addEventListener('daypick', queue);
+
+    // Carry whichever copy of the block is on screen over to the next page.
+    window.addEventListener('pageswap', () => {
+        const home = window.scrollY < window.innerHeight / 3;
+        const signIn = chapters.at(-1).getBoundingClientRect().top < window.innerHeight / 2;
+        if (home || !signIn) { return; }
+        const target = still.matches || getComputedStyle(carry).display === 'none' ? faces.at(-1) : carry;
+        FrontDay.chosen().style.viewTransitionName = 'none';
+        target.style.viewTransitionName = 'slot-block';
+    });
+
+    setChapter('book');
+    seat();
+})();

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Campus clinic appointments for students, staff and doctors. A student project with demo data.">
     <meta name="color-scheme" content="light dark">
-    <title>Sign in - KAPS MedTech</title>
+    <title>KAPS MedTech: half an hour with a campus doctor</title>
     <link rel="icon" href="img/mark.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
     <link rel="manifest" href="manifest.webmanifest">
@@ -16,43 +16,124 @@
     <link rel="stylesheet" href="css/base.css">
     <link rel="stylesheet" href="css/block.css">
     <link rel="stylesheet" href="css/front.css">
-    <!-- Must follow the stylesheets: a script here holds <body> back until they apply, which Chrome needs to see the view-transition opt-in. -->
+    <!-- Must follow the stylesheets: a script here holds the page body back until they apply, which Chrome needs to see the view-transition opt-in. -->
     <script src="js/app.js"></script>
 </head>
-<body class="auth-page">
-    <a class="skip-link" href="#auth-main">Skip to sign in</a>
+<body class="front">
+    <a class="skip-link" href="#sign-in">Skip to sign in</a>
 
-    <div class="auth-layout">
-        <aside class="auth-panel">
+    <header class="topbar">
+        <div class="shell topbar-inner">
             <div class="brand">
                 <img class="brand-mark" src="img/mark.svg" alt="" width="32" height="32">
                 <span class="brand-name">KAPS MedTech</span>
             </div>
+            <a class="btn btn-quiet btn-sm" href="#sign-in">Sign in</a>
+        </div>
+    </header>
 
-            <h1 class="auth-title">Book a visit with a campus doctor</h1>
-            <p class="auth-lede">Choose a reason, a department and a half-hour slot. After the visit, your prescriptions and follow-up date show up in your account.</p>
-
-            <div class="ledger" aria-hidden="true">
-                <span class="ledger-slot" data-state="open">09:00</span>
-                <span class="ledger-slot" data-state="taken">09:30</span>
-                <span class="ledger-slot" data-state="taken">10:00</span>
-                <span class="ledger-slot" data-state="open">10:30</span>
-                <span class="ledger-slot" data-state="open">11:00</span>
-                <span class="ledger-slot" data-state="yours">11:30</span>
-                <span class="ledger-slot" data-state="taken">12:00</span>
-                <span class="ledger-slot" data-state="open">12:30</span>
+    <main>
+        <section class="shell day" aria-labelledby="h-day">
+            <div class="day-head">
+                <div>
+                    <h1 id="h-day">Half an hour that is yours.</h1>
+                    <p class="day-lede">Book a half hour with a campus doctor. Afterwards, what they found and prescribed is yours to read.</p>
+                </div>
+                <div class="demo" id="demo-quick-box">
+                    <h2 class="demo-title">Try it with a demo account</h2>
+                    <ul class="demo-list" id="demo-quick"></ul>
+                    <p class="form-error" id="demo-error-quick" role="alert" hidden></p>
+                </div>
             </div>
 
-            <p class="auth-note">Student project with demo data. It does not give medical advice and is not a medical device. In an emergency, contact your local emergency services.</p>
-        </aside>
+            <div class="day-slots" id="day-slots" role="radiogroup" aria-label="Pick a half hour from the example day"></div>
 
-        <main class="auth-main" id="auth-main">
-            <div class="auth-card">
-                <section class="demo" id="demo-accounts" aria-labelledby="demo-title" hidden>
-                    <h2 id="demo-title" class="demo-title">Try a demo account</h2>
-                    <p class="hint">One click signs you in. Everything here is fictional.</p>
-                    <ul class="demo-list" id="demo-list"></ul>
-                </section>
+            <div class="day-foot">
+                <p>An example day with made-up bookings. A student project, not for real patients.</p>
+                <button type="button" class="btn btn-primary" id="take-btn">Take 11:00</button>
+            </div>
+        </section>
+
+        <div class="shell story" id="story">
+            <div class="carry-col" aria-hidden="true">
+                <div class="carry" id="carry">
+                    <b class="carry-time" data-pick>11:00</b>
+                    <div class="carry-faces" id="carry-faces"></div>
+                    <div class="carry-short">
+                        <p data-short="book">Booked with Neurology</p>
+                        <p data-short="visit">Seen: tension-type headache</p>
+                        <p data-short="keep">Paracetamol and magnesium</p>
+                        <p data-short="signin">Sign in to see if it is free</p>
+                    </div>
+                </div>
+            </div>
+
+            <section class="chapter" data-chapter="book" aria-labelledby="h-book">
+                <div class="chapter-text">
+                    <h2 id="h-book">You book it</h2>
+                    <p>Say what the visit is about. A department is suggested from your words by keyword match, and you can pick another. Then choose a doctor, a date and a free half hour.</p>
+                    <p>Plans change. Move it or cancel it, and the time goes back to other patients.</p>
+                </div>
+                <div class="face" data-face="book">
+                    <p class="face-time"><b data-pick>11:00</b> to <span data-pick-end>11:30</span></p>
+                    <p class="face-lead">Neurology, Dr. Mohit Khanna</p>
+                    <dl>
+                        <dt>Reason</dt><dd>Headaches after late-night study</dd>
+                        <dt>Status</dt><dd>Booked</dd>
+                    </dl>
+                    <p class="face-note">Example patient and doctor</p>
+                </div>
+            </section>
+
+            <section class="chapter" data-chapter="visit" aria-labelledby="h-visit">
+                <div class="chapter-text">
+                    <h2 id="h-visit">You turn up</h2>
+                    <p>The doctor has you in their queue, with your earlier visits beside the form. They write the diagnosis and advice there, and can attach a report.</p>
+                </div>
+                <div class="face" data-face="visit">
+                    <p class="face-time"><b data-pick>11:00</b> to <span data-pick-end>11:30</span></p>
+                    <p class="face-lead">Tension-type headache</p>
+                    <dl>
+                        <dt>Advice</dt><dd>Screen breaks every hour, two litres of water a day, regular sleep.</dd>
+                    </dl>
+                    <p class="face-note">Example record</p>
+                </div>
+            </section>
+
+            <section class="chapter" data-chapter="keep" aria-labelledby="h-keep">
+                <div class="chapter-text">
+                    <h2 id="h-keep">You keep what they wrote</h2>
+                    <p>Medicines stay on your list until the course ends. If the doctor asks you back, the date is under your follow-ups.</p>
+                </div>
+                <div class="face" data-face="keep">
+                    <p class="face-time"><b data-pick>11:00</b> to <span data-pick-end>11:30</span></p>
+                    <ul class="face-rx">
+                        <li><strong>Paracetamol 500 mg</strong> Up to 3 times a day, 5 days</li>
+                        <li><strong>Magnesium 250 mg</strong> Once at night, 2 weeks</li>
+                    </ul>
+                    <p class="face-lead">Come back in 9 days</p>
+                    <p class="face-note">Example prescription</p>
+                </div>
+            </section>
+
+            <section class="chapter chapter-signin" data-chapter="signin" id="sign-in" tabindex="-1" aria-labelledby="h-signin">
+                <div class="chapter-text">
+                    <h2 id="h-signin">Sign in for a real one</h2>
+                    <p>The day above is made up. Sign in to see when doctors are actually free.</p>
+                </div>
+                <div class="face" data-face="signin">
+                    <p class="face-time"><b data-pick>11:00</b> to <span data-pick-end>11:30</span></p>
+                    <p class="face-lead">Not booked yet</p>
+                    <p>When you book, we mark this time if the doctor is free then.</p>
+                </div>
+
+                <div class="sheet signin-sheet">
+                    <section class="demo" id="demo-accounts" aria-labelledby="demo-title">
+                        <h3 id="demo-title" class="demo-title">Demo accounts</h3>
+                        <p class="hint">One click signs you in. Everyone here is fictional.</p>
+                        <ul class="demo-list" id="demo-list"></ul>
+                        <p class="form-error" id="demo-error" role="alert" hidden></p>
+                    </section>
 
                 <div class="tabs" role="tablist" aria-label="Account">
                     <button type="button" class="tab" role="tab" id="tab-login" aria-selected="true" aria-controls="login-form">Sign in</button>
@@ -60,7 +141,7 @@
                 </div>
 
                 <form id="login-form" role="tabpanel" aria-labelledby="tab-login" novalidate>
-                    <h2 class="form-title">Sign in</h2>
+                    <h3 class="form-title">Sign in</h3>
                     <div class="field">
                         <label for="l-email">Email</label>
                         <input type="email" id="l-email" class="input" autocomplete="username" required>
@@ -74,7 +155,7 @@
                 </form>
 
                 <form id="signup-form" role="tabpanel" aria-labelledby="tab-signup" novalidate hidden>
-                    <h2 class="form-title">Create an account</h2>
+                    <h3 class="form-title">Create an account</h3>
                     <fieldset class="segmented">
                         <legend>I am a</legend>
                         <label><input type="radio" name="role" value="student" checked><span>Student</span></label>
@@ -115,12 +196,21 @@
                     <p class="form-error" id="signup-error" role="alert" hidden></p>
                     <button type="submit" class="btn btn-primary btn-block">Create account</button>
                 </form>
-            </div>
-        </main>
-    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="shell">
+            <p>Student project with demo data. It does not give medical advice and is not a medical device. In an emergency, contact your local emergency services.</p>
+        </div>
+    </footer>
 
     <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
 
+    <script src="js/front_day.js"></script>
+    <script src="js/front_carry.js"></script>
     <script src="js/login.js"></script>
 </body>
 </html>

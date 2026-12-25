@@ -41,29 +41,35 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // One-click demo logins, when the server offers them.
+    // One-click demo logins, when the server offers them: two up front, all of them beside the form.
+    const chipHtml = (a) => `
+        <li><button type="button" class="demo-chip" data-email="${App.esc(a.email)}">
+            <strong>${App.esc(a.label)}</strong><span>${App.esc(a.name)}</span>
+        </button></li>`;
+    const hideDemo = () => ['demo-quick-box', 'demo-accounts'].forEach((id) => { document.getElementById(id).hidden = true; });
+
     fetch('/api/demo-accounts').then((r) => r.json()).then(({ accounts, password }) => {
-        if (!accounts || !accounts.length) { return; }
-        document.getElementById('demo-list').innerHTML = accounts.map((a) => `
-            <li><button type="button" class="demo-chip" data-email="${App.esc(a.email)}">
-                <strong>${App.esc(a.label)}</strong><span>${App.esc(a.name)}</span>
-            </button></li>`).join('');
-        document.getElementById('demo-accounts').hidden = false;
-        document.getElementById('demo-list').addEventListener('click', async (e) => {
-            const chip = e.target.closest('.demo-chip');
-            if (!chip) { return; }
-            const chips = document.querySelectorAll('.demo-chip');
-            chips.forEach((c) => { c.disabled = true; });
-            try {
-                const res = await App.api('/auth/login', 'POST', { email: chip.dataset.email, password });
-                App.login(res.token, res.role, { name: res.name, id: res.id });
-            } catch (error) {
-                chips.forEach((c) => { c.disabled = false; });
-                selectTab(0);
-                showError('login-error', `${error.error || 'Sign in failed.'} If the demo data is missing, run npm run db:seed:demo.`);
-            }
-        });
-    }).catch(() => { /* no demo accounts */ });
+        if (!accounts || !accounts.length) { return hideDemo(); }
+        const quick = [accounts.find((a) => a.role !== 'doctor'), accounts.find((a) => a.role === 'doctor')].filter(Boolean);
+        for (const [listId, errorId, rows] of [['demo-quick', 'demo-error-quick', quick], ['demo-list', 'demo-error', accounts]]) {
+            const list = document.getElementById(listId);
+            list.innerHTML = rows.map(chipHtml).join('');
+            list.addEventListener('click', async (e) => {
+                const chip = e.target.closest('.demo-chip');
+                if (!chip) { return; }
+                const chips = document.querySelectorAll('.demo-chip');
+                chips.forEach((c) => { c.disabled = true; });
+                document.getElementById(errorId).hidden = true;
+                try {
+                    const res = await App.api('/auth/login', 'POST', { email: chip.dataset.email, password });
+                    App.login(res.token, res.role, { name: res.name, id: res.id });
+                } catch (error) {
+                    chips.forEach((c) => { c.disabled = false; });
+                    showError(errorId, `${error.error || 'Sign in failed.'} If the demo data is missing, run npm run db:seed:demo.`);
+                }
+            });
+        }
+    }).catch(hideDemo);
 
     function showError(id, message, field) {
         const el = document.getElementById(id);
