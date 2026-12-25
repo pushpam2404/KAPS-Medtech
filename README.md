@@ -102,6 +102,10 @@ The integration suite starts the app on a random port and runs against whatever 
 
 [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) covers a fresh free Neon database (`scripts/setup-neon.sh`) and Vercel. Set `JWT_SECRET` and `DATABASE_URL` as environment variables there, never in the repository.
 
+## The pictures
+
+The stethoscope and the strip of tablets are modelled and rendered in C++ by a small path tracer in `tools/scenery` (macOS on Apple silicon). `make -C tools/scenery all` downloads what it needs, renders and encodes. The results are committed in `frontend/img`, so the app never needs it. The last step needs Python with Pillow 11.3 or newer. The photo studio that lights them is a CC0 scan from [Poly Haven](https://polyhaven.com), [Intel Open Image Denoise](https://www.openimagedenoise.org) removes the last of the grain, and [stb](https://github.com/nothings/stb) reads and writes the images.
+
 ## Limitations
 
 - Every doctor's slots are half an hour long, and a doctor has one set of working hours for all their working days.

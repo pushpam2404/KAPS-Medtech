@@ -77,7 +77,11 @@
             setFeature(`
                 ${savedNote()}
                 <h2 class="words current-words" tabindex="-1">No one is waiting</h2>
-                <p>When a patient books with you, their words appear here.</p>`);
+                <p>When a patient books with you, their words appear here.</p>
+                <picture>
+                    <source type="image/avif" srcset="img/stethoscope.avif">
+                    <img class="still" src="img/stethoscope.webp" alt="" width="1200" height="492" decoding="async">
+                </picture>`);
             return;
         }
         const isNext = a.id === nextVisit()?.id;

@@ -45,6 +45,7 @@ html { scroll-padding-top: 4.5rem; }
 
 .desk { display: grid; gap: 2.5rem clamp(2rem, 5vw, 6rem); align-content: center; }
 .desk h2 { font-size: clamp(2rem, 4.6vw, 5rem); }
+.desk .still { width: min(38rem, 100%); margin-top: clamp(1rem, 4vh, 2.5rem); }
 .list-head { display: flex; justify-content: space-between; gap: 1rem; padding-bottom: 0.6rem; border-bottom: 3px solid var(--ink); font-size: 1.125rem; }
 .desk .queue-row { padding-block: clamp(0.8rem, 2.4vh, 1.75rem); }
 .desk .queue-row .words { font-size: clamp(1.375rem, 2.6vw, 3rem); }
@@ -54,6 +55,7 @@ html { scroll-padding-top: 4.5rem; }
 .answer { display: grid; align-content: center; }
 .answer-words { margin: 0.45em 0 0.3em; font-size: clamp(2.25rem, 6.6vw, 9rem); line-height: 1; }
 .answer .reply { padding-top: 1.75rem; border-top: 3px solid var(--ink); transition: opacity 0.35s var(--ease); }
+.answer .reply .still { width: min(34rem, 100%); margin-top: 1rem; }
 .answer.is-waiting .reply { opacity: 0; }
 .answer .who { color: var(--ink); font-size: 1.0625rem; }
 .answer .reply-dx { font-size: clamp(1.75rem, 3.6vw, 4.5rem); line-height: 1.15; }
@@ -89,6 +91,8 @@ html { scroll-padding-top: 4.5rem; }
 }
 @media (min-width: 1000px) {
     .desk { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); align-items: center; }
+    .answer .reply { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: clamp(2rem, 4vw, 5rem); }
+    .answer .reply .still { margin-top: 0; }
     .signin { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.2fr) minmax(0, 0.8fr); }
     .signin-said { grid-column: auto; }
 }
