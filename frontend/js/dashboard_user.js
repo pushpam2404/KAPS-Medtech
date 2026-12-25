@@ -357,7 +357,7 @@ document.addEventListener('DOMContentLoaded', () => {
         $('h-coming').textContent = searching ? 'Search results' : 'Coming up';
 
         const data = await App.load(`/appointments/my-appointments?${params}`);
-        if (!data) { list.innerHTML = ''; return; }
+        if (!data) { list.innerHTML = '<li class="hint">Your visits did not load. Reload the page to try again.</li>'; return; }
         if (!data.length) {
             list.innerHTML = searching
                 ? `<li>${empty('calendar', 'Nothing matches', 'Change the dates or the reason, or clear the search.')}</li>`

@@ -130,7 +130,7 @@ App.doctorDay = (box, { onSelect, onDay }) => {
                 ? visitRow(item.visit, { shownId, nextId, outside: outside(item.visit) })
                 : gapRow(item)));
             // A line across today's band where the clock is now.
-            if (day === App.todayISO() && items.length) {
+            if (day === App.todayISO() && visits.length) {
                 const now = new Date().toTimeString().slice(0, 5);
                 const at = items.findIndex((item) => (item.visit?.appointment_time ?? item.from) > now);
                 html.splice(at < 0 ? html.length : at, 0, `<li class="now-row">Now ${now}</li>`);

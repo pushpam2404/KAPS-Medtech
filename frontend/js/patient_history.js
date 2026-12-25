@@ -30,7 +30,7 @@ App.patientHistory = ({ empty, skeleton }) => {
         const list = $('records-list');
         list.innerHTML = skeleton;
         const data = await App.load('/appointments/medical-records');
-        if (!data) { list.innerHTML = ''; return; }
+        if (!data) { list.innerHTML = '<p class="hint">Past visits did not load. Reload the page to try again.</p>'; return; }
         if (!data.length) {
             list.innerHTML = empty('file', 'No past visits yet', 'After a doctor sees you, what they found and prescribed appears here.');
             return;
@@ -51,7 +51,7 @@ App.patientHistory = ({ empty, skeleton }) => {
     async function loadMedicine() {
         const data = await App.load('/appointments/my-medicine');
         $('medicine-block').hidden = !data;
-        $('medicine-list').innerHTML = data && !data.length ? '<li class="hint">Nothing to take right now.</li>' : (data || []).map((m) => `
+        $('medicine-list').innerHTML = data && !data.length ? '<li class="hint">No current medicines from your visits here.</li>' : (data || []).map((m) => `
             <li class="rx-label">
                 <h3>${esc(m.medicine_name)}</h3>
                 <p class="rx-dose">${esc(m.dosage || '-')}</p>

@@ -78,9 +78,17 @@
 
 .meds { margin-top: 1.5rem; }
 .meds legend { padding: 0; }
+#treatment-form { container-type: inline-size; }
 .med-row { display: grid; grid-template-columns: 2fr 1fr 1.2fr 1.2fr 44px; gap: 0.5rem; align-items: end; }
 .med-row .field { margin: 0; }
 .med-row .field label { margin: 0; font-size: 0.9375rem; font-weight: 400; }
+/* A dose has to be readable as it is typed: two lines when the form is narrow. */
+@container (max-width: 48rem) {
+    .med-row { grid-template-columns: 1fr 1fr 44px; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
+    .med-row .field:first-child { grid-column: 1 / 3; }
+    .med-row .field:nth-child(4) { grid-column: 1 / -1; }
+    .med-remove { grid-column: 3; grid-row: 1; }
+}
 .meds .btn { margin-top: 0.75rem; }
 
 /* ---------- Availability ---------- */
@@ -119,10 +127,6 @@
     .treat-head .btn { grid-column: 1 / -1; grid-row: 1; justify-self: start; }
     .treat-head .treat-time { grid-column: 1 / -1; }
     .treat-head > div { grid-column: 1 / -1; }
-    .med-row { grid-template-columns: 1fr 1fr 44px; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
-    .med-row .field:first-child { grid-column: 1 / 3; }
-    .med-row .field:nth-child(4) { grid-column: 1 / -1; }
-    .med-remove { grid-column: 3; grid-row: 1; }
     .treat-form [type="submit"] { width: 100%; }
 }
 

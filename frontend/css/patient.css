@@ -143,7 +143,7 @@ dl.facts dd { margin: 0; overflow-wrap: anywhere; }
     .day-rail i { position: absolute; top: 0; left: 0; width: 100%; height: 3.25rem; transform: translateX(calc(var(--at, 0) * 100%)); transition: transform 600ms var(--ease); }
     .day-rail i::before { content: ''; position: absolute; left: -5px; top: 0; bottom: 0; width: 12px; background: currentColor; border-radius: 3px; }
     .next-visit.is-open .day-rail i { display: none; }
-    .is-just-booked .stamp { display: block; position: absolute; right: 1.5rem; bottom: 8rem; padding: 0.25rem 0.9rem; font: 700 1.5rem var(--font-display); border: 4px double currentColor; transform: rotate(-6deg); animation: stamp 420ms var(--ease) backwards; }
+    .is-just-booked .stamp { display: block; position: absolute; right: 1.5rem; bottom: 8rem; padding: 0.25rem 0.9rem; font: 700 1.5rem var(--font-display); border: 4px double currentColor; pointer-events: none; transform: rotate(-6deg); animation: stamp 420ms var(--ease) backwards; }
 
     #book-step-1:not([hidden]) { display: grid; grid-template-columns: minmax(14rem, 18rem) minmax(0, 1fr); gap: 2rem; align-items: start; }
     #book-step-1 .dept-grid { grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); }
@@ -160,4 +160,5 @@ dl.facts dd { margin: 0; overflow-wrap: anywhere; }
     .visits-cols .visit-part { margin-top: 0; }
     .visits-cols .record { grid-template-columns: minmax(0, 1fr); }
 }
+@media (max-height: 720px) { .is-just-booked .stamp { display: none; } }
 @keyframes stamp { from { transform: rotate(-6deg) scale(1.8); opacity: 0; } }

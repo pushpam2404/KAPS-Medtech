@@ -38,7 +38,7 @@ App.doctorSchedule = ({ onChange }) => {
             <div><b>${name}</b>${shown.map((t) => `<i class="${days.has(n + 1) && t >= start && t < end ? 'is-open' : ''}"></i>`).join('')}</div>`).join('');
         const open = WEEK.filter((_, n) => days.has(n + 1));
         $('week-caption').textContent = open.length && end > start
-            ? `Open ${open.join(', ')} from ${start} to ${end}. Days off are not drawn here.`
+            ? `Open ${open.join(', ')} from ${start} to ${end}. Patients get this once saved. Days off are not drawn here.`
             : 'No half hours open as the form stands.';
     }
     $('hours-form').addEventListener('change', renderWeek);
