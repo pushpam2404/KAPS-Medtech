@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light dark">
-    <title>Doctor queue - KAPS MedTech</title>
+    <title>Your visits - KAPS MedTech</title>
     <link rel="icon" href="img/mark.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
     <link rel="manifest" href="manifest.webmanifest">
@@ -36,17 +36,12 @@
 
     <main class="shell doc-main" id="main" tabindex="-1">
         <div class="tabs" role="tablist" aria-label="Doctor sections">
-            <button type="button" class="tab" role="tab" id="tab-queue" aria-selected="true" aria-controls="panel-queue">Queue</button>
-            <button type="button" class="tab" role="tab" id="tab-schedule" aria-selected="false" aria-controls="panel-schedule" tabindex="-1">Availability</button>
+            <button type="button" class="tab" role="tab" id="tab-queue" aria-selected="true" aria-controls="panel-queue">Visits</button>
+            <button type="button" class="tab" role="tab" id="tab-schedule" aria-selected="false" aria-controls="panel-schedule" tabindex="-1">Hours and days off</button>
         </div>
 
         <section id="panel-queue" role="tabpanel" aria-labelledby="tab-queue">
-            <h1 class="visually-hidden">Patient queue</h1>
-            <div id="overdue" class="notice" hidden>
-                <p id="overdue-text"></p>
-                <button type="button" id="overdue-btn" class="btn btn-quiet btn-sm">Show latest</button>
-            </div>
-
+            <h1 class="visually-hidden">Your visits</h1>
             <div id="visit-layout" class="visit-layout">
                 <div class="visit-pane">
                     <div id="visit-feature" class="slot-feature is-loading">
@@ -75,6 +70,20 @@
 
                         <div id="treat-body" class="view" hidden>
                             <p id="p-details"></p>
+                            <details class="fold">
+                                <summary>Correct phone or ID number</summary>
+                                <div class="pair">
+                                    <div class="field">
+                                        <label for="update-phone">New phone</label>
+                                        <input type="text" id="update-phone" class="input" form="treatment-form" maxlength="20" autocomplete="off">
+                                    </div>
+                                    <div class="field">
+                                        <label for="update-id">New ID number</label>
+                                        <input type="text" id="update-id" class="input" form="treatment-form" maxlength="50" autocomplete="off">
+                                    </div>
+                                </div>
+                                <p class="hint">Saved together with the visit.</p>
+                            </details>
                             <h3 id="heading-history">Earlier visits</h3>
                             <div id="p-history" class="history"></div>
 
@@ -84,41 +93,30 @@
                             <input type="text" id="diagnosis" class="input" maxlength="2000" required>
                         </div>
                         <div class="field">
-                            <label for="advice">Advice</label>
+                            <label for="advice">Advice (optional)</label>
                             <textarea id="advice" rows="3" class="input" maxlength="5000"></textarea>
                         </div>
-                        <div class="field">
-                            <label for="attached-reports">Attach a report</label>
-                            <input type="file" id="attached-reports" class="input" accept="image/png,image/jpeg,image/webp,image/gif,application/pdf" aria-describedby="file-hint">
-                            <p class="hint" id="file-hint">PNG, JPEG, WebP, GIF or PDF, up to 2 MB.</p>
-                        </div>
-                        <div class="field field-narrow">
-                            <label for="follow-up">Follow-up date</label>
-                            <input type="date" id="follow-up" class="input">
-                        </div>
-
                         <fieldset class="meds">
-                            <legend>Prescriptions</legend>
+                            <legend>Medicines (optional)</legend>
                             <div id="med-rows" class="stack"></div>
                             <button type="button" id="add-med-btn" class="btn btn-quiet btn-sm">Add medicine</button>
                         </fieldset>
 
-                        <fieldset class="meds">
-                            <legend>Correct patient contact details (optional)</legend>
-                            <div class="pair">
-                                <div class="field">
-                                    <label for="update-phone">Phone</label>
-                                    <input type="text" id="update-phone" class="input" maxlength="20" autocomplete="off">
-                                </div>
-                                <div class="field">
-                                    <label for="update-id">ID number</label>
-                                    <input type="text" id="update-id" class="input" maxlength="50" autocomplete="off">
-                                </div>
+                        <details class="fold">
+                            <summary>Add a follow-up date or report</summary>
+                            <div class="field">
+                                <label for="attached-reports">Attach a report</label>
+                                <input type="file" id="attached-reports" class="input" accept="image/png,image/jpeg,image/webp,image/gif,application/pdf" aria-describedby="file-hint">
+                                <p class="hint" id="file-hint">PNG, JPEG, WebP, GIF or PDF, up to 2 MB.</p>
                             </div>
-                        </fieldset>
+                            <div class="field field-narrow">
+                                <label for="follow-up">Follow-up date</label>
+                                <input type="date" id="follow-up" class="input">
+                            </div>
+                        </details>
 
                         <p class="form-error" id="treatment-error" role="alert" hidden></p>
-                        <button type="submit" class="btn btn-primary">Save and complete visit</button>
+                        <button type="submit" class="btn btn-primary">Save and finish visit</button>
                             </form>
                         </div>
                     </section>
@@ -133,7 +131,11 @@
                         </div>
                         <button type="button" id="day-next" class="icon-btn" aria-label="Next day" data-icon="arrow-left"></button>
                     </div>
-                    <div id="day-strip" class="day-strip" role="group" aria-label="Days with booked visits"></div>
+                    <div id="day-strip" class="day-strip" role="group" aria-label="Days with booked visits" hidden></div>
+                    <div id="overdue" class="notice" hidden>
+                        <p id="overdue-text"></p>
+                        <button type="button" id="overdue-btn" class="btn btn-quiet btn-sm">Show latest</button>
+                    </div>
                     <p id="day-note" class="day-note" hidden></p>
                     <ol id="appointments-list" class="band band-day">
                         <li class="skeleton" aria-hidden="true"></li>
@@ -145,7 +147,7 @@
         </section>
 
         <section id="panel-schedule" role="tabpanel" aria-labelledby="tab-schedule" hidden>
-            <h1>Availability</h1>
+            <h1>Hours and days off</h1>
             <p class="hint">Patients can book half-hour slots inside these days and hours. Appointments that are already booked stay where they are.</p>
 
             <div id="schedule-loading" class="skeleton" role="status" aria-label="Loading your hours"></div>

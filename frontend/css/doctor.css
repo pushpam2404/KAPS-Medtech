@@ -5,7 +5,7 @@
 #panel-queue, #panel-schedule { background: var(--surface); border-radius: 0 var(--radius) var(--radius); padding: clamp(1rem, 3vw, 2.25rem); }
 #panel-schedule { border-top-left-radius: var(--radius); }
 
-.notice { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; margin-bottom: 1.25rem; padding: 0.6rem 0.6rem 0.6rem 1rem; background: var(--warn-wash); color: var(--warn); border-radius: var(--radius); font-weight: 700; }
+.notice { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; margin-bottom: 0.75rem; padding: 0.5rem 0.5rem 0.5rem 0.75rem; line-height: 1.3; background: var(--warn-wash); color: var(--warn); border-radius: var(--radius); font-weight: 700; }
 .notice .btn { flex: none; border-color: currentcolor; color: inherit; }
 .notice .btn:hover { background: var(--surface); }
 
@@ -24,7 +24,10 @@
 .visit-reason { font-size: 1.1875rem; overflow-wrap: anywhere; }
 .visit-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 .visit-actions .start-btn { min-height: 60px; padding-inline: 2rem; font-size: 1.25rem; }
-.visit-actions .cancel-btn { min-height: 60px; background: transparent; color: var(--on-rust); }
+.visit-pane .cancel-btn, .visit-pane .after-btn { background: transparent; color: var(--on-rust); }
+.visit-actions .cancel-btn { min-height: 60px; border-color: transparent; text-decoration: underline; text-underline-offset: 0.2em; }
+.visit-after { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1rem; padding-top: 1.25rem; border-top: 2px solid var(--on-rust); }
+.visit-after p { flex: 1 1 14rem; font-size: 1.125rem; overflow-wrap: anywhere; }
 
 /* ---------- The day ---------- */
 
@@ -62,7 +65,9 @@
 .treat-head p { overflow-wrap: anywhere; }
 .treat-head .btn { border-color: var(--on-rust); background: transparent; color: var(--on-rust); }
 .treat-head .btn:focus-visible { outline-color: var(--on-rust); }
-#p-details { margin-bottom: 1.25rem; }
+.fold { margin-bottom: 1.25rem; }
+.fold summary, .history-more summary { min-height: 44px; align-content: center; font-weight: 700; cursor: pointer; }
+.fold[open] summary { margin-bottom: 0.5rem; }
 #heading-history { margin-bottom: 0.25rem; }
 .history { margin-bottom: 1.5rem; padding-bottom: 1.25rem; border-bottom: 3px solid var(--ink); }
 .history-item { padding: 0.6rem 0; }
@@ -70,7 +75,6 @@
 .history-item .date { font-size: 0.9375rem; color: var(--ink-soft); }
 .history-item .dx { font-weight: 700; overflow-wrap: anywhere; }
 .history-item .adv { overflow-wrap: anywhere; }
-.history-more summary { min-height: 44px; align-content: center; font-weight: 700; cursor: pointer; }
 
 .meds { margin-top: 1.5rem; }
 .meds legend { padding: 0; }
@@ -105,12 +109,12 @@
     .visit-layout:not(.is-treating) .visit-pane { position: static; }
     .visit-pane .slot-feature { min-height: 0; }
     /* One job at a time on a small screen; "Back to the day" returns to the band. */
-    .is-treating .day, .notice:has(+ .is-treating) { display: none; }
+    .is-treating .day { display: none; }
     .schedule { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 560px) {
-    .visit-actions .btn { flex: 1 1 100%; }
+    .visit-actions .btn, .visit-after .btn { flex: 1 1 100%; }
     .treat-head { grid-template-columns: auto minmax(0, 1fr); padding: 1rem; }
     .treat-head .btn { grid-column: 1 / -1; grid-row: 1; justify-self: start; }
     .treat-head .treat-time { grid-column: 1 / -1; }

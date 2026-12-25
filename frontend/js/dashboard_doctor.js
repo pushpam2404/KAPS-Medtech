@@ -25,6 +25,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Clinics run late, so a visit still booked today stays next even after its half hour.
     const nextVisit = () => rows.find((a) => a.appointment_date >= App.todayISO() && a.id !== treatment.current()?.id);
+    const hasPassed = (a) => new Date(`${a.appointment_date}T${a.appointment_time}`).getTime() + 30 * 60 * 1000 < Date.now();
+    // When the next visit's time has passed: whoever is booked after it today.
+    function visitAfter(a) {
+        if (a.id !== nextVisit()?.id || !hasPassed(a)) { return null; }
+        const after = rows[rows.indexOf(a) + 1];
+        return after?.appointment_date === App.todayISO() ? after : null;
+    }
     const shownVisit = () => treatment.current() || rows.find((a) => a.id === selectedId) || nextVisit();
 
     function setFeature(html, state = '') {
@@ -32,9 +39,10 @@ document.addEventListener('DOMContentLoaded', () => {
         feature.classList.toggle('is-empty', state === 'empty');
         if (feature.dataset.rendered === html) { return; }
         const hadFocus = feature.contains(document.activeElement);
+        const action = document.activeElement.dataset.action;
         feature.innerHTML = html;
         feature.dataset.rendered = html;
-        if (hadFocus) { focusFeature(); }
+        if (hadFocus) { (feature.querySelector(`[data-action="${action}"]`) || feature.querySelector('h2')).focus({ preventScroll: true }); }
     }
 
     function focusFeature(selector = 'h2') {
@@ -47,27 +55,32 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!a) {
             setFeature(`
                 <div>
-                    <h2 class="slot-feature-title visit-name" tabindex="-1">No one is waiting</h2>
-                    <p>Booked visits appear here as patients make them.</p>
+                    <h2 class="slot-feature-title visit-name" tabindex="-1">No visits booked</h2>
+                    <p>When a patient books with you, their visit appears here.</p>
                 </div>`, 'empty');
             return;
         }
         const today = App.todayISO();
         const date = a.appointment_date === today ? 'today' : longDay(a.appointment_date);
         const isNext = a.id === nextVisit()?.id;
-        const ended = new Date(`${a.appointment_date}T${a.appointment_time}`).getTime() + 30 * 60 * 1000 < Date.now();
+        const after = visitAfter(a);
         setFeature(`
             <p class="slot-feature-time">${esc(a.appointment_time)}</p>
             <div>
                 <p class="visit-when">${isNext ? 'Next patient' : 'Booked visit'}, ${esc(date)}</p>
                 <h2 class="slot-feature-title visit-name" tabindex="-1">${esc(a.patient_name)}</h2>
                 <p class="visit-reason">Reason: ${esc(a.symptom_description || 'Not given')}</p>
-                ${ended ? '<p>This half hour has passed and the visit is still open.</p>' : ''}
+                ${hasPassed(a) ? '<p>This time has passed. Start the visit to write it up, or cancel it.</p>' : ''}
             </div>
             <div class="visit-actions">
-                <button type="button" class="btn start-btn">Start visit</button>
-                <button type="button" class="btn cancel-btn">Cancel appointment</button>
-            </div>`);
+                <button type="button" class="btn start-btn" data-action="start">Start visit</button>
+                <button type="button" class="btn cancel-btn" data-action="cancel">Cancel appointment</button>
+            </div>
+            ${after ? `
+            <div class="visit-after">
+                <p>Not here yet? <strong>${esc(after.patient_name)}</strong> is booked next, at ${esc(after.appointment_time)}.</p>
+                <button type="button" class="btn after-btn" data-action="after" data-apt-id="${after.id}">Start the ${esc(after.appointment_time)} visit instead</button>
+            </div>` : ''}`);
     }
 
     function renderOverdue() {
@@ -98,10 +111,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (rows) { render(); return; }
         setFeature(`
             <div>
-                <h2 class="slot-feature-title visit-name" tabindex="-1">The queue could not be loaded</h2>
+                <h2 class="slot-feature-title visit-name" tabindex="-1">Your visits could not be loaded</h2>
                 <p>Check your connection, then try again.</p>
             </div>
-            <button type="button" class="btn retry-btn">Try again</button>`, 'empty');
+            <button type="button" class="btn retry-btn" data-action="retry">Try again</button>`, 'empty');
         band.renderFailed(day);
     }
 
@@ -123,8 +136,7 @@ document.addEventListener('DOMContentLoaded', () => {
         focusFeature();
     }
 
-    function startVisit() {
-        const a = shownVisit();
+    function startVisit(a) {
         selectedId = a.id;
         const open = () => { treatment.open(a); render(); treatment.focusHeading(); };
         if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) { open(); return; }
@@ -134,7 +146,7 @@ document.addEventListener('DOMContentLoaded', () => {
     async function cancelVisit() {
         const a = shownVisit();
         const ok = await App.confirm(`Cancel the appointment with ${a.patient_name}? They will need to book again.`, {
-            confirmLabel: 'Cancel appointment', danger: true,
+            confirmLabel: 'Cancel appointment', cancelLabel: 'Keep appointment', danger: true,
         });
         if (!ok) { return; }
         try {
@@ -156,9 +168,15 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     feature.addEventListener('click', (e) => {
-        if (e.target.closest('.start-btn')) { startVisit(); }
-        if (e.target.closest('.cancel-btn')) { void cancelVisit(); }
-        if (e.target.closest('.retry-btn')) { void loadQueue(); }
+        const button = e.target.closest('[data-action]');
+        if (!button) { return; }
+        const actions = {
+            start: () => startVisit(shownVisit()),
+            after: () => startVisit(rows.find((a) => a.id === Number(button.dataset.aptId))),
+            cancel: cancelVisit,
+            retry: loadQueue,
+        };
+        void actions[button.dataset.action]();
     });
     $('overdue-btn').addEventListener('click', () => {
         const overdue = rows.filter((a) => a.appointment_date < App.todayISO()).at(-1);
@@ -190,4 +208,5 @@ document.addEventListener('DOMContentLoaded', () => {
 
     void schedule.load();
     void loadQueue();
+    setInterval(render, 60 * 1000); // a visit's time can pass while the page is open
 });

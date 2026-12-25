@@ -10,7 +10,7 @@ App.doctorTreatment = (root, { onBack, onSaved }) => {
     let visit = null; // a fresh object per opening, so a late response can tell it is stale
     let saving = false;
 
-    const isDirty = () => Boolean(visit) && [...form.querySelectorAll('.input')].some((input) => input.value.trim());
+    const isDirty = () => Boolean(visit) && [...form.elements].some((input) => input.matches('.input') && input.value.trim());
 
     // ---------- Medicines ----------
 
@@ -63,6 +63,7 @@ App.doctorTreatment = (root, { onBack, onSaved }) => {
 
     function resetForm() {
         form.reset();
+        root.querySelectorAll('details').forEach((fold) => { fold.open = false; });
         clearError();
         $('follow-up').min = App.todayISO();
         $('med-rows').replaceChildren();
@@ -137,7 +138,7 @@ App.doctorTreatment = (root, { onBack, onSaved }) => {
         if (saving) { App.showToast('This visit is still saving. Wait a moment.'); return false; }
         if (isDirty()) {
             const discard = await App.confirm(`You have unsaved notes for ${visit.patient_name}. Leave and lose them?`, {
-                confirmLabel: 'Discard notes', danger: true,
+                confirmLabel: 'Discard notes', cancelLabel: 'Keep writing', danger: true,
             });
             if (!discard) { return false; }
         }
@@ -168,7 +169,10 @@ App.doctorTreatment = (root, { onBack, onSaved }) => {
     function formError(message, field) {
         $('treatment-error').textContent = message;
         $('treatment-error').hidden = false;
-        if (field) { field.setAttribute('aria-invalid', 'true'); }
+        if (field) {
+            field.setAttribute('aria-invalid', 'true');
+            field.closest('details')?.setAttribute('open', '');
+        }
         (field || submit).focus();
     }
 
@@ -180,9 +184,9 @@ App.doctorTreatment = (root, { onBack, onSaved }) => {
 
     function setSaving(on) {
         saving = on;
-        form.inert = on;
+        $('treat-body').inert = on;
         submit.disabled = on;
-        submit.textContent = on ? 'Saving...' : 'Save and complete visit';
+        submit.textContent = on ? 'Saving...' : 'Save and finish visit';
     }
 
     form.addEventListener('submit', async (e) => {
@@ -222,7 +226,7 @@ App.doctorTreatment = (root, { onBack, onSaved }) => {
         }
         setSaving(false);
         close();
-        App.showToast('Visit saved and marked complete.', 'success');
+        App.showToast('Visit saved. The patient can now read it.', 'success');
         onSaved(id);
     });
 

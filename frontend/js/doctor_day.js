@@ -35,8 +35,25 @@ App.doctorDay = (box, { onSelect, onDay }) => {
         return { times: workingTimes(hours), note: '' };
     }
 
-    const emptyRow = (time) => `
-        <li class="slot-block is-empty gap-row"><b>${time}</b><small>no booked visit</small></li>`;
+    const halfHourAfter = (t) => (t.endsWith('00') ? `${t.slice(0, 2)}:30` : `${String(Number(t.slice(0, 2)) + 1).padStart(2, '0')}:00`);
+
+    const gapRow = ({ from, to }) => `
+        <li class="slot-block is-empty gap-row">${to === halfHourAfter(from)
+            ? `<b>${from}</b><small>no booked visit</small>`
+            : `<b>${from} to ${to}</b><small>no booked visits</small>`}</li>`;
+
+    // Neighbouring empty half hours become one gap.
+    function bandItems(times, visits) {
+        const items = [];
+        for (const time of times) {
+            const booked = visits.filter((a) => a.appointment_time === time);
+            const last = items.at(-1);
+            if (booked.length) { items.push(...booked.map((visit) => ({ visit }))); }
+            else if (last?.to === time) { last.to = halfHourAfter(time); }
+            else { items.push({ from: time, to: halfHourAfter(time) }); }
+        }
+        return items;
+    }
 
     function visitRow(a, { shownId, nextId, outside }) {
         const tags = [a.id === nextId && 'Next', outside && 'outside your hours'].filter(Boolean).join(', ').replace(/^o/, 'O');
@@ -55,24 +72,26 @@ App.doctorDay = (box, { onSelect, onDay }) => {
 
     // Swap markup only when it changed, and keep keyboard focus on the same control.
     function update(target, html, key) {
-        if (target.dataset.rendered === html) { return; }
+        if (target.dataset.rendered === html) { return false; }
         const focused = target.contains(document.activeElement) ? document.activeElement.dataset[key] : null;
         target.innerHTML = html;
         target.dataset.rendered = html;
         if (focused) { [...target.querySelectorAll('button')].find((b) => b.dataset[key] === focused)?.focus({ preventScroll: true }); }
+        return true;
     }
 
     function renderStrip(rows, day) {
         const today = App.todayISO();
         const counts = new Map([[today, 0]]);
         for (const a of rows) { counts.set(a.appointment_date, (counts.get(a.appointment_date) || 0) + 1); }
-        update(strip, [...counts].sort(([a], [b]) => a.localeCompare(b)).map(([d, n]) => `
+        strip.hidden = counts.size === 1;
+        const changed = update(strip, [...counts].sort(([a], [b]) => a.localeCompare(b)).map(([d, n]) => `
             <button type="button" class="day-pick" data-day="${d}" aria-pressed="${d === day}">
                 <b>${d === today ? 'Today' : esc(dayName(d, { weekday: 'short', day: 'numeric', month: 'short' }))}</b>
                 <small>${n} ${d < today ? 'still open' : 'booked'}</small>
             </button>`).join(''), 'day');
         const picked = strip.querySelector('[aria-pressed="true"]');
-        if (picked) { strip.scrollLeft = picked.offsetLeft - (strip.clientWidth - picked.offsetWidth) / 2; }
+        if (changed && picked) { strip.scrollLeft = picked.offsetLeft - (strip.clientWidth - picked.offsetWidth) / 2; }
     }
 
     let shownDay = App.todayISO();
@@ -105,11 +124,10 @@ App.doctorDay = (box, { onSelect, onDay }) => {
             renderStrip(rows, day);
 
             const all = [...new Set([...times, ...visits.map((a) => a.appointment_time)])].sort((a, b) => a.localeCompare(b));
-            update(list, all.map((time) => {
-                const booked = visits.filter((a) => a.appointment_time === time);
-                const outside = Boolean(hours) && !times.includes(time);
-                return booked.map((a) => visitRow(a, { shownId, nextId, outside })).join('') || emptyRow(time);
-            }).join(''), 'aptId');
+            const outside = (a) => Boolean(hours) && !times.includes(a.appointment_time);
+            update(list, bandItems(all, visits).map((item) => (item.visit
+                ? visitRow(item.visit, { shownId, nextId, outside: outside(item.visit) })
+                : gapRow(item))).join(''), 'aptId');
         },
         // Without the queue nothing can be said about any half hour.
         renderFailed(day) {

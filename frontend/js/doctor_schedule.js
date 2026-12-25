@@ -81,7 +81,7 @@ App.doctorSchedule = ({ onChange }) => {
             renderHours(a);
             onChange(a);
             App.showToast(a.outside_new_hours
-                ? `Hours saved. ${a.outside_new_hours} booked appointment(s) fall outside them; cancel or keep them from the queue.`
+                ? `Hours saved. ${a.outside_new_hours} booked appointment(s) fall outside them; cancel or keep them under Visits.`
                 : 'Hours saved.', 'success');
         } catch (error) {
             setError('hours-error', error.error || 'Could not save the hours.');
@@ -102,7 +102,7 @@ App.doctorSchedule = ({ onChange }) => {
             e.target.reset();
             await refreshDaysOff();
             App.showToast(r.booked_in_range
-                ? `Days off added. ${r.booked_in_range} booked appointment(s) fall in that range; cancel them from the queue if you will be away.`
+                ? `Days off added. ${r.booked_in_range} booked appointment(s) fall in that range; cancel them under Visits if you will be away.`
                 : 'Days off added.', r.booked_in_range ? 'info' : 'success');
         } catch (error) {
             setError('days-off-error', error.error || 'Could not add the days off.');
