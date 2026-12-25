@@ -68,6 +68,10 @@
 .carry-faces .face.is-current { opacity: 1; visibility: visible; transform: none; }
 .carry-faces .face-time { display: none; }
 .carry-short { display: none; }
+@media (min-width: 900px) {
+    /* The carried block shows these; they stay in place for screen readers. */
+    .story.is-carried .chapter > .face { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
 
 .signin-sheet { width: 100%; max-width: 32rem; border-radius: var(--radius); border: 2px solid var(--ink); }
 .signin-sheet .demo { margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--line); }
@@ -96,7 +100,7 @@
     :root { scroll-padding-top: 6.5rem; }
     .day-head { grid-template-columns: minmax(0, 1fr); align-items: start; }
     .story { display: block; }
-    .story.is-carried .carry-col { display: block; position: sticky; top: 0; z-index: 5; padding: 0.5rem 0; }
+    .story.is-carried .carry-col { display: block; position: sticky; top: 0; z-index: 5; padding: 0.5rem 0; background: var(--paper); }
     .carry { position: static; flex-direction: row; justify-content: flex-start; align-items: center; gap: 1rem; height: 5.25rem; padding: 0 1rem; }
     .carry-time { align-self: center; font-size: 2.75rem; }
     .carry-faces { display: none; }

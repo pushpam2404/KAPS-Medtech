@@ -7,23 +7,26 @@
     const stage = document.getElementById('carry-faces');
     const chapters = [...story.querySelectorAll('.chapter')];
     const faces = chapters.map((c) => c.querySelector('.face'));
+    // The block shows copies: its column is hidden from screen readers, so the originals stay put.
+    const copies = faces.map((f) => f.cloneNode(true));
+    stage.append(...copies);
 
     const still = window.matchMedia('(prefers-reduced-motion: reduce)');
     const wide = window.matchMedia('(min-width: 900px)');
     let shift = { x: 0, y: 0 };
     let queued = false;
 
-    // Wide screens: the faces live inside the carried block. Otherwise each stays with its chapter.
     function seat() {
-        const carried = wide.matches && !still.matches;
-        faces.forEach((face, i) => (carried ? stage : chapters[i]).insertBefore(face, carried ? null : chapters[i].querySelector('.chapter-text').nextSibling));
         story.classList.toggle('is-carried', !still.matches);
         fly();
     }
 
+    const keep = () => sessionStorage.setItem('slot', App.frontDay.box.querySelector('input:checked').value);
+
     function setChapter(name) {
         story.dataset.at = name;
-        faces.forEach((f) => f.classList.toggle('is-current', f.dataset.face === name));
+        copies.forEach((f) => f.classList.toggle('is-current', f.dataset.face === name));
+        if (name === 'signin') { keep(); }
     }
 
     const clamp = (n) => Math.min(1, Math.max(0, n));
@@ -70,7 +73,7 @@
     };
     window.addEventListener('scroll', queue, { passive: true });
     window.addEventListener('resize', queue);
-    wide.addEventListener('change', seat);
+    wide.addEventListener('change', queue);
     still.addEventListener('change', seat);
 
     const watcher = new IntersectionObserver((entries) => {
@@ -84,6 +87,7 @@
 
     let pending;
     function travel() {
+        keep();
         clearTimeout(pending);
         pending = setTimeout(() => chapters[0].scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth', block: wide.matches ? 'center' : 'start' }), still.matches ? 0 : 220);
     }
@@ -91,7 +95,7 @@
     App.frontDay.box.addEventListener('click', (e) => { if (e.target.matches('input') && e.detail > 0) { travel(); } });
     App.frontDay.box.addEventListener('keydown', (e) => { if (e.key === 'Enter') { travel(); } });
     // A label click reaches its input with detail 0 in some browsers, so listen on the block too.
-    App.frontDay.box.addEventListener('pointerup', (e) => { if (e.target.closest('input:enabled + .slot-block')) { travel(); } });
+    App.frontDay.box.addEventListener('pointerup', (e) => { if (e.button === 0 && e.target.closest('input:enabled + .slot-block')) { travel(); } });
     document.getElementById('take-btn').addEventListener('click', travel);
     App.frontDay.box.addEventListener('daypick', queue);
 
