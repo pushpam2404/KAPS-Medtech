@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Book a visit at the campus clinic. A student project with sample data.">
+    <meta name="color-scheme" content="light dark">
+    <title>KAPS MedTech: book a visit at the campus clinic</title>
+    <link rel="icon" href="img/mark.svg" type="image/svg+xml">
+    <meta name="theme-color" content="#cfe2f6" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#1f2d47" media="(prefers-color-scheme: dark)">
+    <link rel="preload" href="fonts/andika-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/andika-700.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/rosario.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/words.css">
+    <link rel="stylesheet" href="css/option-shared.css">
+    <link rel="stylesheet" href="css/option-b.css">
+    <script src="js/app.js"></script>
+</head>
+<body>
+    <a class="skip-link" href="#sign-in">Skip to sign in</a>
+    <header class="topbar">
+        <div class="shell topbar-inner">
+            <div class="brand">
+                <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect class="mark-tile" width="32" height="32" rx="6"/><rect class="mark-sheet" x="6" y="6" width="20" height="4" rx="1"/><rect class="mark-tablet" x="6" y="12" width="20" height="8" rx="1.5"/><rect class="mark-sheet" x="6" y="22" width="20" height="4" rx="1"/></svg>
+                <span class="brand-name">KAPS MedTech</span>
+            </div>
+            <a class="call" href="tel:112">Emergency<span class="call-wide">? Call</span> 112</a>
+            <a class="btn btn-quiet btn-sm" href="#sign-in">Sign in</a>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero" aria-labelledby="h-hero">
+            <div class="shell hero-top">
+                <div class="hero-said">
+                    <h1 id="h-hero">See a doctor on campus</h1>
+                    <p>Tell us what's wrong and we'll find the right department at the campus clinic.</p>
+                </div>
+                <picture>
+                    <source type="image/avif" srcset="img/stethoscope.avif">
+                    <img class="still stethoscope" src="img/stethoscope.webp" alt="A stethoscope with wine-red tubing" width="1200" height="492" decoding="async">
+                </picture>
+            </div>
+            <form class="shell" id="ask-form" novalidate>
+                <div class="bar">
+                    <label class="visually-hidden" for="ask-input">What's wrong?</label>
+                    <textarea id="ask-input" class="ask-input words" rows="1" maxlength="255" autocomplete="off" placeholder="My knee hurts after football" aria-describedby="ask-answer"></textarea>
+                    <button type="submit" class="btn btn-primary" id="ask-go">Book a visit</button>
+                </div>
+                <div id="ask-answer" class="ask-answer" role="status"></div>
+            </form>
+        </section>
+
+        <section class="shell index" id="departments" aria-labelledby="h-index">
+            <h2 id="h-index">Or start from a department</h2>
+            <div class="index-grid">
+                <ul class="depts" id="depts" data-tries></ul>
+                <div class="demo quick" id="demo-quick-box">
+                    <p class="who" id="demo-quick-title">Try it with a demo account</p>
+                    <ul class="demo-list" id="demo-quick" aria-labelledby="demo-quick-title"></ul>
+                    <p class="form-error" id="demo-error-quick" role="alert" hidden></p>
+                </div>
+            </div>
+        </section>
+
+        <section class="visit-band" aria-labelledby="h-visit">
+            <div class="shell visit-grid">
+                <h2 id="h-visit">What a visit looks like</h2>
+                <ol class="visit">
+                    <li>
+                        <h3>Meera books</h3>
+                        <p class="words">Home blood pressure readings around 150/95</p>
+                        <p>Meera Nair works on campus. She typed this and took a 10:00 slot in Cardiology.</p>
+                    </li>
+                    <li>
+                        <h3>Dr. Arjun Patel sees her</h3>
+                        <p class="visit-dx">Stage 1 hypertension</p>
+                        <p>Less salt, 30 minutes of walking most days, and a blood pressure reading each morning.</p>
+                    </li>
+                    <li>
+                        <h3>She gets a prescription</h3>
+                        <p class="visit-dx">Amlodipine 5 mg</p>
+                        <p>Once a day for a month. It's saved in her account with the doctor's notes.</p>
+                    </li>
+                </ol>
+                    <picture>
+                <source type="image/avif" srcset="img/tablets.avif">
+                <img class="still tablets" src="img/tablets.webp" alt="A strip of white tablets with two loose ones beside it" width="1200" height="619" loading="lazy" decoding="async">
+            </picture>
+            </div>
+        </section>
+
+        <section class="shell doctors" aria-labelledby="h-doctors">
+            <div>
+                <h2 id="h-doctors">If you're the doctor</h2>
+                <p>You get your list for the day, with each patient's symptom and past visits. You write the record and the prescription in the same place, and set your own hours and days off.</p>
+            </div>
+            <div>
+                <h3>Dr. Arjun Patel, Cardiology</h3>
+                <ol class="queue">
+                    <li class="queue-row"><b>11:00</b><span><span class="words">Chest tightness on stairs</span><small>Rohan Iyer</small></span></li>
+                    <li class="queue-row"><b>12:00</b><span><span class="words">Heart racing at night</span><small>Ishita Rao</small></span></li>
+                    <li class="queue-row"><b>15:00</b><span><span class="words">Palpitations after exercise</span><small>Meera Nair</small></span></li>
+                </ol>
+            </div>
+        </section>
+
+        <section class="signin-band" id="sign-in" tabindex="-1" aria-labelledby="h-signin">
+            <div class="shell signin">
+                <div class="signin-said">
+                    <h2 id="h-signin">Sign in to pick a time</h2>
+                    <div id="said" hidden>
+                        <p class="who">Your symptom</p>
+                        <p class="words said-text" id="said-text"></p>
+                        <p><a href="#ask-input" id="said-change">Change it</a></p>
+                    </div>
+                </div>
+
+                <div>
+                <div class="tabs" role="tablist" aria-label="Account">
+                    <button type="button" class="tab" role="tab" id="tab-login" aria-selected="true" aria-controls="login-form">Sign in</button>
+                    <button type="button" class="tab" role="tab" id="tab-signup" aria-selected="false" aria-controls="signup-form" tabindex="-1">Create account</button>
+                </div>
+
+                <form id="login-form" role="tabpanel" aria-labelledby="tab-login" novalidate>
+                    <div class="field">
+                        <label for="l-email">Email</label>
+                        <input type="email" id="l-email" class="input" autocomplete="username" required>
+                    </div>
+                    <div class="field">
+                        <label for="l-password">Password</label>
+                        <input type="password" id="l-password" class="input" autocomplete="current-password" required>
+                    </div>
+                    <p class="form-error" id="login-error" role="alert" hidden></p>
+                    <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+                </form>
+
+                <form id="signup-form" role="tabpanel" aria-labelledby="tab-signup" novalidate hidden>
+                    <fieldset class="segmented">
+                        <legend>I am a</legend>
+                        <label><input type="radio" name="role" value="student" checked><span>Student</span></label>
+                        <label><input type="radio" name="role" value="staff"><span>Staff</span></label>
+                        <label><input type="radio" name="role" value="doctor"><span>Doctor</span></label>
+                    </fieldset>
+
+                    <div class="field">
+                        <label for="s-name">Full name</label>
+                        <input type="text" id="s-name" class="input" autocomplete="name" maxlength="100" required>
+                    </div>
+                    <div class="field">
+                        <label for="s-email">Email</label>
+                        <input type="email" id="s-email" class="input" autocomplete="email" maxlength="100" required>
+                    </div>
+                    <div class="field">
+                        <label for="s-password">Password</label>
+                        <input type="password" id="s-password" class="input" autocomplete="new-password" minlength="8" maxlength="72" aria-describedby="s-password-hint" required>
+                        <p class="hint" id="s-password-hint">At least 8 characters.</p>
+                    </div>
+
+                    <div id="doctor-fields" hidden>
+                        <div class="field">
+                            <label for="s-dept">Department</label>
+                            <select id="s-dept" class="input"></select>
+                        </div>
+                        <div class="field">
+                            <label for="s-specialty">Specialty</label>
+                            <input type="text" id="s-specialty" class="input" maxlength="100">
+                        </div>
+                        <div class="field">
+                            <label for="s-code">Registration code</label>
+                            <input type="password" id="s-code" class="input" autocomplete="off" aria-describedby="s-code-hint">
+                            <p class="hint" id="s-code-hint">Doctor accounts are invitation only. Ask the person who runs this server for the code.</p>
+                        </div>
+                    </div>
+
+                    <p class="form-error" id="signup-error" role="alert" hidden></p>
+                    <button type="submit" class="btn btn-primary btn-block">Create account</button>
+                </form>
+                </div>
+
+                <section class="demo" id="demo-accounts" aria-labelledby="demo-title">
+                    <h3 id="demo-title">Or use a demo account</h3>
+                    <ul class="demo-list" id="demo-list"></ul>
+                    <p class="form-error" id="demo-error" role="alert" hidden></p>
+                </section>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="shell">
+            <p>Student project with sample data. Not medical advice. In an emergency call 112.</p>
+        </div>
+    </footer>
+
+    <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
+
+    <script src="js/ask.js"></script>
+    <script src="js/option_front.js"></script>
+    <script src="js/option_b.js"></script>
+    <script src="js/login.js"></script>
+</body>
+</html>
