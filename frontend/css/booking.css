@@ -86,7 +86,8 @@
 .day[aria-pressed="true"], .time[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
 .times { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr)); gap: 6px; margin-bottom: 1rem; }
 #times h3 { margin: 0.5rem 0; font-size: 1rem; }
-@media (min-width: 1100px) { .days-row { grid-template-columns: repeat(14, minmax(0, 1fr)); } .day { padding-inline: 0.4rem; } }
+@media (min-width: 1100px) { .days-row { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+@media (min-width: 1440px) { .days-row { grid-template-columns: repeat(14, minmax(0, 1fr)); } .day { padding-inline: 0.4rem; } }
 
 @media (max-width: 640px) {
     .sentence { font-size: 1.5rem; }

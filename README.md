@@ -6,7 +6,7 @@ A university clinic booking app. Students and staff type what is wrong in their 
 
 Hosted copy: https://kaps-medtech.vercel.app. It runs on free tiers. The database behind it can be paused or removed, and `/api/health` on that URL shows whether it is reachable. If it is down, [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) explains how to bring up a new one.
 
-![Front page asking what the trouble is](docs/screenshots/login-desktop.png)
+![Front page: a box for what is wrong, and each Neurology doctor's next free times](docs/screenshots/login-desktop.png)
 
 ## Not for real patients
 
@@ -14,7 +14,7 @@ This is a student project with fictional demo data. It gives no medical advice a
 
 ## What it does
 
-The front page asks "What's the trouble?" and answers before sign-in: it matches the words against the symptom list and names a department. The sentence then follows the visitor through sign-in into booking. Booking is one sentence that fills in ("I have headache for three days, so I'm seeing Dr. Mohit Khanna on Sat 26 Dec at 10:30"), and every filled part can be reopened. Each doctor is listed with their next free time, and tapping it fills the doctor, day and time at once. The page says so if the words point to a different department than the one chosen. Words such as "chest pain" also show a line telling the person to call 112.
+The front page asks "What's the trouble?" and answers before sign-in: it matches the words against the symptom list and names a department. Beside the box is that department's real timetable: every doctor's free times, open to anyone, and tapping one carries it into booking. The sentence then follows the visitor through sign-in into booking. Booking is one sentence that fills in ("I have headache for three days, so I'm seeing Dr. Mohit Khanna on Sat 26 Dec at 10:30"), and every filled part can be reopened. Each doctor is listed with their next free time, and tapping it fills the doctor, day and time at once. The page says so if the words point to a different department than the one chosen. Words such as "chest pain" also show a line telling the person to call 112.
 
 The Today page shows upcoming visits, the medicines that are still running (a prescription drops off the list when its duration ends) and any doctor who asked to see the patient again, with a button that opens that booking with the doctor and day filled in. Past visits read as an exchange: what the patient said, what the doctor wrote, the medicines and any attached report. They can be searched by words or dates. Booked visits can be rescheduled or cancelled.
 
