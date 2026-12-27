@@ -1,6 +1,6 @@
 /* Today and past visits. */
 
-.h-sub { padding-bottom: 0.6rem; border-bottom: 3px solid var(--ink); margin: 0; }
+.h-sub { padding-bottom: 0.6rem; border-bottom: 1px solid var(--line-strong); margin: 0; }
 
 .today-cols { display: grid; gap: 2.25rem clamp(1.5rem, 4vw, 5rem); align-items: start; }
 @media (min-width: 760px) { .today-cols { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); } .today-cols > :first-child { grid-row: span 2; } }
@@ -18,8 +18,8 @@
 .visit-when { font-weight: 700; }
 .visit-when b { display: block; font-size: 1.75rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .visit-words { margin-bottom: 0.4rem; font-size: 1.5rem; }
-.visit.is-first .visit-words { font-size: clamp(1.75rem, 2.8vw, 2.75rem); }
-.visit.is-first .visit-when b { font-size: 2.5rem; }
+.visit.is-first .visit-words { font-size: clamp(1.625rem, 2.2vw, 2.125rem); }
+.visit.is-first .visit-when b { font-size: 2.125rem; }
 .visit .visit-words[data-len="mid"] { font-size: 1.5rem; }
 .visit .visit-words[data-len="long"] { font-size: 1.125rem; }
 .visit-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.85rem; }
@@ -28,10 +28,10 @@
 
 .comeback { padding: 1rem 0; }
 .comeback + .comeback { border-top: 1px solid var(--line); }
-.comeback.is-due { margin-top: 1rem; padding: 1.1rem 1.25rem 1.25rem; background: var(--rust); color: var(--on-rust); border-radius: var(--radius); }
+.comeback.is-due { margin-top: 1rem; padding: 1.1rem 1.25rem 1.25rem; background: linear-gradient(var(--navy), var(--navy-deep)); color: var(--on-navy); border-radius: 12px; box-shadow: var(--shadow); }
 .comeback-ask { font-size: 1.3125rem; font-weight: 700; line-height: 1.35; margin-bottom: 0.85rem; }
-.comeback.is-due .btn { background: var(--on-rust); color: var(--rust); }
-.comeback.is-due .btn:focus-visible { outline-color: var(--on-rust); }
+.comeback.is-due .btn { background: var(--mark); color: #2b2003; }
+.comeback.is-due .btn:focus-visible { outline-color: var(--on-navy); }
 
 /* ---------- Past visits as an exchange ---------- */
 
@@ -41,6 +41,7 @@
 .filters .field { margin: 0; }
 #history-scope:not(:empty) { margin-bottom: 1rem; }
 .exchange { display: grid; gap: 1rem clamp(1.5rem, 3vw, 3.5rem); padding: 1.75rem 0; border-top: 1px solid var(--line); }
+.exchange-when.with-sign { align-self: start; align-items: flex-start; }
 .exchange:first-child { border-top: 0; padding-top: 0.25rem; }
 .said .words { margin-top: 0.15rem; font-size: 1.75rem; }
 .said .words[data-len="mid"] { font-size: 1.375rem; }
@@ -52,11 +53,11 @@
 .report { margin-top: 0.5rem; }
 .report-img { display: block; width: 100%; max-width: 22rem; margin-top: 0.5rem; border: 1px solid var(--line); border-radius: var(--radius); }
 @media (min-width: 760px) {
-    .exchange { grid-template-columns: 10rem minmax(0, 1fr); }
+    .exchange { grid-template-columns: 13rem minmax(0, 1fr); }
     .exchange > :nth-child(n + 3) { grid-column: 2; }
 }
 @media (min-width: 1200px) {
-    .exchange { grid-template-columns: 11rem minmax(0, 1.1fr) minmax(0, 1.3fr) minmax(0, 1fr); }
+    .exchange { grid-template-columns: 13rem minmax(0, 1.1fr) minmax(0, 1.3fr) minmax(0, 1fr); }
     .exchange > :nth-child(n + 3) { grid-column: auto; }
 }
 @media (max-width: 640px) {

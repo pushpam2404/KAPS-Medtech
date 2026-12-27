@@ -3,106 +3,129 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Campus clinic appointments for students, staff and doctors. A student project with demo data.">
+    <meta name="description" content="Book a visit at the campus clinic. A student project with sample data.">
     <meta name="color-scheme" content="light dark">
-    <title>KAPS MedTech: what's the trouble?</title>
+    <title>KAPS MedTech: book a visit at the campus clinic</title>
     <link rel="icon" href="img/mark.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
     <link rel="manifest" href="manifest.webmanifest">
-    <meta name="theme-color" content="#f0c2ba">
+    <meta name="theme-color" content="#cfe2f6">
     <link rel="preload" href="fonts/andika-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/andika-700.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/rosario.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="css/base.css">
     <link rel="stylesheet" href="css/words.css">
+    <link rel="stylesheet" href="css/signin.css">
     <link rel="stylesheet" href="css/front.css">
     <!-- After the stylesheets, so it waits for them: Chrome has to see the view-transition opt-in before the body. -->
     <script src="js/app.js"></script>
 </head>
-<body class="front">
+<body>
     <a class="skip-link" href="#sign-in">Skip to sign in</a>
-    <header class="topbar">
+    <header class="topbar front-bar">
         <div class="shell topbar-inner">
             <div class="brand">
                 <img class="brand-mark" src="img/mark.svg" alt="" width="32" height="32">
                 <span class="brand-name">KAPS MedTech</span>
             </div>
+            <a class="call" href="tel:112"><span class="call-wide">Emergency</span><span class="call-short">Call</span> <b>112</b></a>
             <a class="btn btn-quiet btn-sm" href="#sign-in">Sign in</a>
         </div>
     </header>
 
     <main>
-        <section class="shell hero" aria-labelledby="h-hero">
-            <form class="ask" id="ask-form" novalidate>
-                <h1 id="h-hero"><label class="ask-q" for="ask-input">What's the trouble?</label></h1>
-                <textarea id="ask-input" class="ask-input words" rows="1" maxlength="255" autocomplete="off" placeholder="Headaches after late-night study" aria-describedby="ask-answer"></textarea>
-                <div class="ask-foot">
-                    <div>
-                        <p class="tries" id="tries">
-                            <button type="button">Knee pain</button>
-                            <button type="button">Blurry vision</button>
-                            <button type="button">Persistent cough</button>
-                        </p>
-                        <div id="ask-answer" class="ask-answer" role="status"></div>
-                    </div>
+        <section class="hero" aria-labelledby="h-hero">
+            <div class="hero-ask">
+                <h1 id="h-hero">Book a visit at the campus clinic</h1>
+                <form id="ask-form" novalidate>
+                    <label class="ask-label" for="ask-input">What's the trouble?</label>
+                    <textarea id="ask-input" class="ask-input words" rows="1" maxlength="255" autocomplete="off" placeholder="Headaches after late-night study" aria-describedby="ask-answer"></textarea>
+                    <p class="tries" data-tries>
+                        <button type="button">Knee pain</button>
+                        <button type="button">Blurry vision</button>
+                        <button type="button">Persistent cough</button>
+                    </p>
+                    <div id="ask-answer" class="ask-answer" role="status"></div>
                     <button type="submit" class="btn btn-primary btn-big" id="ask-go">Book a visit</button>
-                </div>
-            </form>
-            <div class="hero-foot">
-                <p class="about">Book a visit at the campus clinic. Student project, demo data.</p>
-                <div class="demo" id="demo-quick-box">
-                    <div class="demo-line"><p class="who" id="demo-quick-title">Try the demo</p>
-                    <ul class="demo-list" id="demo-quick" aria-labelledby="demo-quick-title"></ul></div>
+                </form>
+                <picture class="hero-object">
+                    <source type="image/avif" srcset="img/stethoscope.avif">
+                    <img class="still" src="img/stethoscope.webp" alt="" width="1200" height="492" decoding="async">
+                </picture>
+                <div class="quick" id="demo-quick-box">
+                    <p id="demo-quick-title">Try it with a demo account</p>
+                    <ul class="demo-list" id="demo-quick" aria-labelledby="demo-quick-title"></ul>
                     <p class="form-error" id="demo-error-quick" role="alert" hidden></p>
                 </div>
             </div>
+
+            <section class="board" id="board" aria-labelledby="h-board">
+                <h2 id="h-board" class="visually-hidden">Doctors and times</h2>
+                <div class="board-head">
+                    <svg class="pictogram" aria-hidden="true"><use id="board-sign"/></svg>
+                    <label class="board-pick"><span>Doctors in</span><select id="board-dept"></select></label>
+                </div>
+                <ul class="board-rows" id="board-rows"></ul>
+                <div class="board-foot">
+                    <p id="board-more"></p>
+                    <p>These times are from a sample Wednesday. <a href="#sign-in">Sign in</a> to see what's free this week.</p>
+                </div>
+            </section>
         </section>
 
-        <section class="band-white" aria-labelledby="h-desk">
-            <div class="shell desk">
-                <div class="desk-said">
-                    <h2 id="h-desk">Your doctor reads exactly that.</h2>
-                    <picture>
-                        <source type="image/avif" srcset="img/stethoscope.avif">
-                        <img class="still" src="img/stethoscope.webp" alt="A stethoscope with wine-red tubing" width="1200" height="492" loading="lazy" decoding="async">
-                    </picture>
-                </div>
+        <section class="signs-band" aria-labelledby="h-signs">
+            <div class="shell">
+                <h2 id="h-signs">Find a department</h2>
+                <ul class="signs" id="signs"></ul>
+            </div>
+        </section>
+
+        <section class="day-band" aria-labelledby="h-day">
+            <div class="shell day">
                 <div>
-                    <p class="list-head"><b>Dr. Mohit Khanna's day</b> <span>Example</span></p>
+                    <h2 id="h-day">Your doctor sees what you typed</h2>
+                    <p>This is Dr. Mohit Khanna's list for a morning in Neurology. Each patient's own words sit next to their time.</p>
+                </div>
+                <div class="list-card" data-dept="Neurology">
+                    <p class="list-head"><svg class="pictogram" aria-hidden="true"><use href="img/departments.svg#neurology"/></svg><b>Dr. Mohit Khanna</b><span>Wednesday</span></p>
                     <ol class="queue">
-                    <li class="queue-row"><b>09:30</b><span><span class="words">Trouble sleeping</span><small>Rohan Iyer</small></span></li>
-                    <li class="queue-row is-yours" id="row-example"><b>11:00</b><span><span class="words">Headaches after late-night study</span><small>Aarav Menon</small></span></li>
-                    <li class="queue-row" id="row-typed" hidden><b>12:00</b><span><span class="words"></span><small>You</small></span></li>
-                    <li class="queue-row"><b>14:00</b><span><span class="words">Tremor in right hand</span><small>Vivaan Gupta</small></span></li>
+                        <li class="queue-row"><b>09:00</b><span><span class="words">Numbness in left hand</span><small>Diya Kapoor</small></span></li>
+                        <li class="queue-row"><b>09:30</b><span><span class="words">Trouble sleeping, frequent headaches</span><small>Rohan Iyer</small></span></li>
+                        <li class="queue-row"><b>10:00</b><span><span class="words">Dizziness when standing up</span><small>Sana Qureshi</small></span></li>
+                        <li class="queue-row"><b>10:30</b><span><span class="words">Tingling in both feet</span><small>Kabir Shah</small></span></li>
+                        <li class="queue-row"><b>11:00</b><span><span class="words">Migraine with sensitivity to light</span><small>Ishita Rao</small></span></li>
                     </ol>
                 </div>
             </div>
         </section>
 
-        <section class="shell answer" id="answer" aria-labelledby="h-answer">
-            <h2 id="h-answer">The answer comes back under it.</h2>
-            <p class="words answer-words" id="answer-words">Headaches after late-night study</p>
-            <div class="reply">
-                <div>
-                    <p class="who">Dr. Mohit Khanna to Aarav, example</p>
-                    <p class="reply-dx">Tension-type headache</p>
-                    <p class="reply-rx">Paracetamol 500 mg for 5 days. Take a screen break every hour.</p>
-                </div>
+        <section class="record-band" aria-labelledby="h-record">
+            <div class="shell record">
                 <picture>
                     <source type="image/avif" srcset="img/tablets.avif">
-                    <img class="still" src="img/tablets.webp" alt="A strip of white tablets with two loose ones beside it" width="1200" height="619" loading="lazy" decoding="async">
+                    <img class="still tablets" src="img/tablets.webp" alt="A strip of white tablets with two loose ones beside it" width="1200" height="619" loading="lazy" decoding="async">
                 </picture>
+                <div>
+                    <h2 id="h-record">Your record stays in your account</h2>
+                    <p>Aarav Menon came in with headaches after late-night study. This is what Dr. Khanna wrote down.</p>
+                    <dl class="record-lines">
+                        <div><dt>Diagnosis</dt><dd>Tension-type headache</dd></div>
+                        <div><dt>Advice</dt><dd>Screen breaks every hour, two litres of water a day, regular sleep.</dd></div>
+                        <div><dt>Paracetamol</dt><dd>500 mg, up to 3 times a day for 5 days</dd></div>
+                        <div><dt>Magnesium</dt><dd>250 mg, once at night for 2 weeks</dd></div>
+                    </dl>
+                </div>
             </div>
         </section>
 
-        <section class="band-white" id="sign-in" tabindex="-1" aria-labelledby="h-signin">
+        <section class="signin-band" id="sign-in" tabindex="-1" aria-labelledby="h-signin">
             <div class="shell signin">
                 <div class="signin-said">
-                    <h2 id="h-signin">Sign in and pick a time</h2>
-                    <div data-if="typed" hidden>
-                        <p class="who">You said</p>
+                    <h2 id="h-signin">Sign in to pick a time</h2>
+                    <div id="said" hidden>
+                        <p class="who">Your symptom</p>
                         <p class="words said-text" id="said-text"></p>
-                        <p><a href="#h-hero" id="said-change">Change it</a></p>
+                        <p><a href="#ask-input" id="said-change">Change it</a></p>
                     </div>
                 </div>
 
@@ -113,7 +136,7 @@
                 </div>
 
                 <form id="login-form" role="tabpanel" aria-labelledby="tab-login" novalidate>
-                                        <div class="field">
+                    <div class="field">
                         <label for="l-email">Email</label>
                         <input type="email" id="l-email" class="input" autocomplete="username" required>
                     </div>
@@ -126,7 +149,7 @@
                 </form>
 
                 <form id="signup-form" role="tabpanel" aria-labelledby="tab-signup" novalidate hidden>
-                                        <fieldset class="segmented">
+                    <fieldset class="segmented">
                         <legend>I am a</legend>
                         <label><input type="radio" name="role" value="student" checked><span>Student</span></label>
                         <label><input type="radio" name="role" value="staff"><span>Staff</span></label>
@@ -169,7 +192,7 @@
                 </div>
 
                 <section class="demo" id="demo-accounts" aria-labelledby="demo-title">
-                    <h3 id="demo-title">No account? Borrow one</h3>
+                    <h3 id="demo-title">Or use a demo account</h3>
                     <ul class="demo-list" id="demo-list"></ul>
                     <p class="form-error" id="demo-error" role="alert" hidden></p>
                 </section>
@@ -179,16 +202,15 @@
 
     <footer class="site-footer">
         <div class="shell">
-            <p>Student project. Not medical advice. In an emergency call 112.</p>
+            <p>Student project with sample data. Not medical advice. In an emergency call 112.</p>
         </div>
     </footer>
-
 
     <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
 
     <script src="js/ask.js"></script>
     <script src="js/front.js"></script>
-    <script src="js/front_travel.js"></script>
+    <script src="js/front_board.js"></script>
     <script src="js/login.js"></script>
 </body>
 </html>

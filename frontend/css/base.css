@@ -4,39 +4,46 @@
 @font-face { font-family: "Andika"; src: url("../fonts/andika-700.woff2") format("woff2"); font-weight: 700 800; font-display: swap; }
 @font-face { font-family: "Rosario"; src: url("../fonts/rosario.woff2") format("woff2"); font-weight: 300 700; font-display: swap; unicode-range: U+0020-002F, U+003B-00FF, U+2018-201D, U+2026; }
 
-/* KAPS MedTech: tokens and shared parts. Calamine pink ground, white working
-   surfaces, oxblood ink; iodine rust marks what needs attention. */
+/* KAPS MedTech: tokens and shared parts. Daylight blue walls over a navy one, white working surfaces,
+   cherry from the stethoscope tubing for emergencies, and one sign colour per department. */
 
 :root {
-    --paper: #f0c2ba;
+    --paper: #cfe2f6;
+    --linen: #fbfaf7;
+    --navy: #14264a;
+    --navy-deep: #0d1a36;
+    --on-navy: #eef3fb;
+    --on-navy-soft: #b4c3dd;
     --surface: #ffffff;
-    --ink: #3b0d14;
-    --ink-soft: #5c3236;
-    --line: #e5cbc6;
-    --line-strong: #85645e;
+    --ink: #14264a;
+    --ink-soft: #4a5a78;
+    --line: #d5dfec;
+    --line-strong: #6a7c9b;
 
-    --brand: #3b0d14;
-    --brand-hover: #5e1c25;
+    --brand: #1f4fa3;
+    --brand-hover: #183f84;
     --on-brand: #ffffff;
-    --brand-wash: #fae3df;
+    --brand-wash: #e6effa;
+    --mark: #ffc24d;
+    --cherry: #b02a45;
 
-    --rust: #973a0e;
+    --rust: #b02a45;
     --on-rust: #ffffff;
 
     --ok: #17603c;
     --ok-wash: #dff0e4;
     --warn: #6d4600;
     --warn-wash: #fbeecb;
-    --danger: #8d0b33;
-    --danger-wash: #fbe2e9;
+    --danger: #a3173a;
+    --danger-wash: #fbe4ea;
 
-    --focus: #3b0d14;
-    --shadow: 0 12px 32px -16px rgb(59 13 20 / 45%);
+    --focus: #1f4fa3;
+    --shadow: 0 1px 2px rgb(13 26 54 / 8%), 0 8px 20px -10px rgb(13 26 54 / 22%), 0 32px 56px -28px rgb(13 26 54 / 40%);
 
     --gutter: clamp(1rem, 2.2vw, 2.5rem);
     --font: "Andika", sans-serif;
     --font-display: "Rosario", "Andika", sans-serif;
-    --radius: 6px;
+    --radius: 8px;
     --ease: cubic-bezier(0.2, 0, 0, 1);
     --t-fast: 0.12s;
     --t: 0.2s;
@@ -45,19 +52,22 @@
 
 @media (prefers-color-scheme: dark) {
     :root {
-        --paper: #2b0a0f;
-        --surface: #3e141a;
-        --ink: #f8e3df;
-        --ink-soft: #dcbdb8;
-        --line: #6a3036;
-        --line-strong: #b98a86;
+        --paper: #1f2d47;
+        --linen: #151c2a;
+        --navy: #101a30;
+        --navy-deep: #0b1324;
+        --surface: #1c2537;
+        --ink: #e6ecf6;
+        --ink-soft: #adbad0;
+        --line: #344158;
+        --line-strong: #7f90ae;
 
-        --brand: #f0c2ba;
-        --brand-hover: #f9d9d3;
-        --on-brand: #2b0a0f;
-        --brand-wash: #59212a;
+        --brand: #a9c7f6;
+        --brand-hover: #c4d9fa;
+        --on-brand: #11203c;
+        --brand-wash: #2a3853;
 
-        --rust: #f4975f;
+        --rust: #ff9fb0;
         --on-rust: #220d00;
 
         --ok: #84d8aa;
@@ -67,10 +77,18 @@
         --danger: #ffa3b9;
         --danger-wash: #4a1626;
 
-        --focus: #f0c2ba;
-        --shadow: 0 12px 32px -16px rgb(0 0 0 / 70%);
+        --focus: #a9c7f6;
+        --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 32px 56px -28px rgb(0 0 0 / 70%);
     }
 }
+
+/* Every department has one colour, on the signs, the board and the lists. */
+[data-dept] { --zone: #1f4fa3; }
+[data-dept="Cardiology"], [data-dept="Endocrinology"] { --zone: #b02a45; }
+[data-dept="Pulmonology"], [data-dept="ENT"], [data-dept="Dentistry"] { --zone: #0f7069; }
+[data-dept="Gastroenterology"], [data-dept="Dermatology"] { --zone: #9a5200; }
+[data-dept="Neurology"], [data-dept="Psychiatry"] { --zone: #6a4590; }
+[data-dept="Orthopedics"], [data-dept="Nephrology"] { --zone: #4a6b22; }
 
 @view-transition { navigation: auto; }
 
@@ -124,6 +142,9 @@ button { cursor: pointer; }
 .brand { display: flex; align-items: center; gap: 0.6rem; }
 .brand-mark { width: 32px; height: 32px; flex: none; }
 .brand-name { font-weight: 800; font-size: 1.1875rem; letter-spacing: -0.02em; }
+
+.sign-tile { display: block; flex: none; width: 2.5rem; height: 2.5rem; padding: 0.4rem; background: var(--zone); color: #fff; border-radius: 6px; }
+.with-sign { display: flex; align-items: center; gap: 0.75rem; }
 
 /* ---------- Buttons and fields ---------- */
 
@@ -233,7 +254,7 @@ main { flex: 1; display: flex; flex-direction: column; }
     box-shadow: var(--shadow);
     overflow: auto;
 }
-.dialog::backdrop { background: rgb(32 6 10 / 68%); }
+.dialog::backdrop { background: rgb(13 26 54 / 62%); }
 .dialog[open] { animation: dialog-in var(--t) var(--ease); }
 @keyframes dialog-in { from { opacity: 0; transform: translateY(12px); } }
 .dialog-body { padding: 1.25rem; }

@@ -43,7 +43,7 @@ App.patientHistory = ({ onMove, onCancel }) => {
 
     const exchange = (a, records) => `
         <li class="exchange is-${esc(a.status.toLowerCase())}">
-            <p class="exchange-when"><b>${esc(formatDate(a.appointment_date))}</b><br>${esc(a.appointment_time)}, ${esc(a.department)}</p>
+            <p class="exchange-when with-sign">${App.sign(a.department)}<span><b>${esc(formatDate(a.appointment_date))}</b><br>${esc(a.appointment_time)}, ${esc(a.department)}</span></p>
             <div class="said">
                 <p class="who">You said</p>
                 <p class="words" data-len="${App.lengthOf(a.symptom_description || '')}">${esc(a.symptom_description || 'No reason given')}</p>

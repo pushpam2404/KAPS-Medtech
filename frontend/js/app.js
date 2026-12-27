@@ -21,6 +21,9 @@ const App = {
     },
 
     // Escape text before it goes into an innerHTML template.
+    // A department's pictogram on its own colour.
+    sign: (dept) => `<svg class="sign-tile" data-dept="${dept}" aria-hidden="true"><use href="${App.signHref(dept)}"/></svg>`,
+    signHref: (dept) => `img/departments.svg#${dept.toLowerCase().replace(' ', '-')}`,
     esc: (value) => String(value ?? '').replaceAll(/[&<>"']/g, (c) => (
         { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
     )),

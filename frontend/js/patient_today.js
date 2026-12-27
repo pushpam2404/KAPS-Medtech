@@ -17,7 +17,7 @@ App.patientToday = ({ onMove, onCancel, onComeBack }) => {
             <p class="visit-when"><b>${esc(a.appointment_time)}</b> ${esc(dayName(a.appointment_date))}</p>
             <div>
                 <p class="words visit-words" data-len="${App.lengthOf(a.symptom_description || '')}">${esc(a.symptom_description || 'No reason given')}</p>
-                <p>${esc(a.doctor_name)}, ${esc(a.department)}</p>
+                <p class="with-sign">${App.sign(a.department)}<span>${esc(a.doctor_name)}, ${esc(a.department)}</span></p>
                 ${buttons(a)}
             </div>
         </li>`;

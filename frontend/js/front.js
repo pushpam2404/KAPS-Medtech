@@ -1,43 +1,35 @@
-// Front page: the question works before anyone signs in, and what is typed follows the visitor to the sign-in form.
+// The symptom box, its department, and the way to sign in.
 
 App.front = (() => {
     const $ = (id) => document.getElementById(id);
     const input = $('ask-input');
     const said = $('said-text');
 
-    // The example visit keeps its own words. Typed words get their own row and never an answer.
-    function place(text) {
-        document.querySelector('[data-if="typed"]').hidden = !text;
-        const len = App.lengthOf(text);
-        const row = $('row-typed');
-        row.hidden = !text;
-        row.classList.toggle('is-yours', Boolean(text));
-        $('row-example').classList.toggle('is-yours', !text);
-        for (const el of [row.querySelector('.words'), said]) {
-            el.textContent = text;
-            el.dataset.len = len;
-        }
-    }
-
     const ask = App.ask({
         input,
         answer: $('ask-answer'),
         onChange({ text, dept }) {
-            if (dept === undefined) { App.words.set(text); place(text); }
+            if (dept === undefined) {
+                App.words.set(text);
+                $('said').hidden = !text;
+                said.textContent = text;
+                said.dataset.len = App.lengthOf(text);
+            }
             $('ask-go').textContent = dept ? `Book with ${dept}` : 'Book a visit';
-            document.dispatchEvent(new Event('words-changed'));
+            document.dispatchEvent(new CustomEvent('department', { detail: dept }));
         },
         onEnter: () => $('ask-form').requestSubmit(),
     });
-    ask.set(App.words.get());
 
-    $('tries').addEventListener('click', (e) => {
+    const onScreen = (el) => { const r = el.getBoundingClientRect(); return r.height > 0 && r.bottom > 0 && r.top < innerHeight; };
+    const toInput = () => { window.scrollTo({ top: 0, behavior: 'instant' }); input.focus({ preventScroll: true }); };
+
+    document.querySelector('[data-tries]').addEventListener('click', (e) => {
         const b = e.target.closest('button');
-        if (b) { ask.set(b.textContent); }
+        if (!b) { return; }
+        ask.set(b.textContent);
+        if (!onScreen(input)) { toInput(); }
     });
-
-    const visible = (el) => { const r = el.getBoundingClientRect(); return r.height > 0 && r.bottom > 0 && r.top < innerHeight; };
-
     $('ask-form').addEventListener('submit', (e) => {
         e.preventDefault();
         App.carry(input, () => {
@@ -47,13 +39,15 @@ App.front = (() => {
     });
     $('said-change').addEventListener('click', (e) => {
         e.preventDefault();
-        App.carry(said, () => { window.scrollTo({ top: 0, behavior: 'instant' }); input.focus({ preventScroll: true }); }, () => input);
+        App.carry(said, toInput, () => input);
     });
 
     return {
+        toInput,
+        start: () => ask.set(App.words.get()),
         // Name the sentence on screen so the browser can carry it into the booking page.
         leaving(role) {
-            const from = role !== 'doctor' && App.words.get() && [said, input].find((el) => visible(el));
+            const from = role !== 'doctor' && App.words.get() && [said, input].find((el) => onScreen(el));
             if (from) { from.style.viewTransitionName = 'words'; }
         },
     };

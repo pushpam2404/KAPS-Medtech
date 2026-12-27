@@ -1,31 +1,8 @@
-/* Parts both front page options use: symptom box, queue rows, sign-in form, demo accounts. */
-
-html { scroll-padding-top: 1rem; }
-main { display: block; }
-h1 { font-size: clamp(2.25rem, 3.8vw, 3.5rem); line-height: 1.08; letter-spacing: -0.015em; text-wrap: balance; margin: 0; }
-h2 { font-size: clamp(1.625rem, 2.3vw, 2.25rem); line-height: 1.15; text-wrap: balance; }
-.topbar-inner { flex-wrap: nowrap; }
-.topbar .btn-quiet { flex: none; border-color: var(--line-strong); }
-.mark-tile { fill: var(--brand); }
-.mark-sheet { fill: var(--on-brand); }
-.mark-tablet { fill: var(--mark); }
-.call { margin-left: auto; min-height: 44px; align-content: center; color: var(--ink); white-space: nowrap; text-underline-offset: 0.2em; }
-
-.ask-input { font-family: var(--font); font-weight: 400; letter-spacing: 0; line-height: 1.4; }
-.ask-input, .ask-input[data-len] { --ask-size: 1.25rem; }
-.ask-input::placeholder { opacity: 1; }
-.ask-answer { min-height: 0; font-size: 1.0625rem; }
-.ask-answer strong { font-size: inherit; }
-.urgent { border-width: 2px; }
-
-.queue-row { grid-template-columns: 4rem minmax(0, 1fr); padding: 1rem 0; }
-.queue-row > b { font-size: 1.0625rem; }
-.queue-row .words { font-size: 1.25rem; font-weight: 600; }
-.queue-row small { font-size: 0.9375rem; }
+/* The sign-in part of the front page: the form, the tabs and the demo accounts. */
 
 .demo-list { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .demo-chip { min-height: 56px; padding: 0.4rem 1rem; text-align: left; line-height: 1.35; background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong); border-radius: var(--radius); transition: background-color var(--t-fast) var(--ease); }
-.demo-chip:hover { background: var(--brand-wash); }
+.demo-chip:hover { background: var(--brand-wash); border-color: var(--brand); }
 .demo-chip:disabled { opacity: 0.55; }
 .demo-chip strong, .demo-chip span { display: block; }
 .demo-chip span { font-size: 0.9375rem; color: var(--ink-soft); }
@@ -61,9 +38,4 @@ h2 { font-size: clamp(1.625rem, 2.3vw, 2.25rem); line-height: 1.15; text-wrap: b
 @media (max-width: 640px) {
     .demo-chip { width: 100%; }
     .demo-list li { flex: 1 1 9rem; }
-    .call-wide { display: none; }
-    .call { font-size: 0.875rem; }
-    .topbar .brand-name { font-size: 1.0625rem; }
-    .topbar .btn-sm { padding-inline: 0.7rem; }
-    .topbar .brand { gap: 0.4rem; }
 }

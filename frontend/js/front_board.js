@@ -1,7 +1,7 @@
-// The board beside the symptom box: a department's doctors and one sample day of their times.
+// The department signs, and the board of doctors beside the symptom box that they switch.
 
 (() => {
-    // shortcut: names, hours and taken times are copied from the demo seed, because openings need a login. Replace with a public openings endpoint if this option is chosen.
+    // shortcut: names, hours and taken times are copied from the demo seed, because openings need a login. Replace with a public openings endpoint.
     const DOCTORS = {
         'General Medicine': ['Anil Sharma', 'Kavya Rao', 'Neha Verma', 'Rohan Mehta', 'Suresh Iyer'],
         Cardiology: ['Arjun Patel', 'Aman Gupta', 'Pooja Nair', 'Sneha Kulkarni', 'Vikram Singh'],
@@ -32,7 +32,10 @@
     const list = new Intl.ListFormat('en-GB');
 
     const clock = (hour) => `${String(Math.floor(hour)).padStart(2, '0')}:${hour % 1 ? '30' : '00'}`;
+    const board = document.getElementById('board');
+    board.tabIndex = -1;
     const select = document.getElementById('board-dept');
+    const signs = document.getElementById('signs');
 
     function rowHtml(name) {
         const { days = [1, 2, 3, 4, 5], from = 9, to = 17 } = HOURS[name] || {};
@@ -48,14 +51,30 @@
     }
 
     function show(dept) {
+        if (board.dataset.dept === dept) { return; }
+        board.dataset.dept = dept;
         select.value = dept;
+        document.getElementById('board-sign').setAttribute('href', App.signHref(dept));
         const names = DOCTORS[dept];
         document.getElementById('board-rows').innerHTML = names.slice(0, SHOWN).map(rowHtml).join('');
-        document.getElementById('board-more').textContent = `Also in ${dept}: ${list.format(names.slice(SHOWN).map((n) => `Dr. ${n}`))}.`;
+        document.getElementById('board-more').textContent = `Also here: ${list.format(names.slice(SHOWN).map((n) => `Dr. ${n}`))}.`;
+        for (const b of signs.querySelectorAll('[data-dept]')) { b.setAttribute('aria-pressed', String(b.dataset.dept === dept)); }
     }
 
     select.innerHTML = Object.keys(DOCTORS).map((d) => `<option>${d}</option>`).join('');
+    signs.innerHTML = `${Object.keys(DOCTORS).map((d) => `
+        <li><button type="button" class="sign" data-dept="${d}"><svg class="pictogram" aria-hidden="true"><use href="${App.signHref(d)}"/></svg><span>${d}</span></button></li>`).join('')}
+        <li class="sign-unsure"><button type="button" class="sign"><b aria-hidden="true">?</b><span>Not sure? Type what's wrong</span></button></li>`;
+
     select.addEventListener('change', () => show(select.value));
+    signs.addEventListener('click', (e) => {
+        const b = e.target.closest('.sign');
+        if (!b) { return; }
+        if (!b.dataset.dept) { App.front.toInput(); return; }
+        show(b.dataset.dept);
+        board.scrollIntoView({ block: 'center' });
+        board.focus({ preventScroll: true });
+    });
     document.addEventListener('department', (e) => { if (e.detail) { show(e.detail); } });
     show('Neurology');
     App.front.start();
