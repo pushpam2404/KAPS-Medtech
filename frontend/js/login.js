@@ -1,10 +1,5 @@
 // Sign-in and sign-up page.
 
-const DEPARTMENTS = [
-    'General Medicine', 'Cardiology', 'Pulmonology', 'Gastroenterology', 'Neurology', 'Orthopedics',
-    'Dermatology', 'Psychiatry', 'ENT', 'Ophthalmology', 'Endocrinology', 'Nephrology', 'Dentistry',
-];
-
 (() => {
     if (App.state.token) {
         window.location.replace(App.state.role === 'doctor' ? 'dashboard_doctor.html' : 'dashboard_user.html');
@@ -32,7 +27,7 @@ const DEPARTMENTS = [
         });
     });
 
-    document.getElementById('s-dept').innerHTML = DEPARTMENTS.map((d) => `<option>${App.esc(d)}</option>`).join('');
+    document.getElementById('s-dept').innerHTML = App.DEPARTMENTS.map((d) => `<option>${App.esc(d)}</option>`).join('');
 
     const doctorFields = document.getElementById('doctor-fields');
     document.querySelectorAll('input[name="role"]').forEach((radio) => {

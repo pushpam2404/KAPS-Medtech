@@ -90,9 +90,11 @@
 
     // Words typed before signing in go straight on to booking, already in the sentence at first paint.
     const words = App.words.get();
-    if (words) {
+    const picked = App.picked.get();
+    App.picked.set(null);
+    if (words || picked) {
         show('view-book');
-        booking.start({ reason: words });
+        booking.start({ reason: words, picked });
         App.arrive(booking.words());
     }
     void today.refresh();

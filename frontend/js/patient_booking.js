@@ -144,29 +144,12 @@ App.patientBooking = ({ onDone, onLeave }) => {
     $('dept-select').addEventListener('change', (e) => void openDepartment(e.target.value, { focus: false }));
 
     // Today's times that have gone by are still in the list the server sends.
-    function dropPast(days) {
-        const today = App.todayISO();
-        const now = new Date().toTimeString().slice(0, 5);
-        return days.map((d) => (d.date === today ? { ...d, free: d.free.filter((t) => t > now) } : d));
-    }
-
-    async function loadDepartment(dept) {
-        const q = encodeURIComponent(dept);
-        const [people, openings] = await Promise.all([
-            App.load(`/appointments/doctors?department=${q}`),
-            App.load(`/appointments/openings?department=${q}&from=${App.todayISO()}`),
-        ]);
-        if (!people || !openings) { return null; }
-        const days = new Map(openings.map((o) => [o.doctor_id, dropPast(o.days)]));
-        return people.map((d) => ({ ...d, days: days.get(d.id) || [] }));
-    }
-
     let deptRun = 0;
     async function openDepartment(dept, { focus = true } = {}) {
         deptRun += 1;
         const mine = deptRun;
         goOn = false;
-        const found = await loadDepartment(dept);
+        const found = await App.loadDoctors(dept);
         if (mine !== deptRun || state.mode !== 'book') { return; }
         if (!found) {
             showError(`The ${dept} doctors did not load. Pick the department again to retry.`);
@@ -261,7 +244,7 @@ App.patientBooking = ({ onDone, onLeave }) => {
         const found = await App.load(`/appointments/openings?doctor_id=${state.doctor.id}&from=${from}`);
         if (!found) { return false; }
         stripFrom = from;
-        state.doctor = { ...state.doctor, days: dropPast(found[0].days) };
+        state.doctor = { ...state.doctor, days: App.dropPast(found[0].days) };
         return true;
     }
 
@@ -370,9 +353,27 @@ App.patientBooking = ({ onDone, onLeave }) => {
     }
 
     // From the question: `dept` when the match is already known, otherwise it is looked up here.
-    function start({ reason, dept }) {
+    // A time picked on the front page, if it is still free after signing in.
+    async function takePicked({ dept, doctorId, date, time }) {
+        await openDepartment(dept, { focus: false });
+        if (!doctors.length) { return; }
+        const doctor = doctors.find((d) => d.id === doctorId);
+        if (!doctor?.days.find((d) => d.date === date)?.free.includes(time)) {
+            showError('Someone else took that time. Here is who is free.');
+            return;
+        }
+        Object.assign(state, { doctor, date, time });
+        advance();
+    }
+
+    function start({ reason, dept, picked }) {
         reset({ reason, dept: '' });
         ask.set(reason);
+        if (picked) {
+            open(null, { focus: false });
+            void takePicked(picked);
+            return;
+        }
         goOn = !dept && reason.length > 2;
         if (!dept && !goOn) { open('reason'); return; }
         open(null, { focus: false }); // nothing below until the doctors are here
@@ -382,7 +383,7 @@ App.patientBooking = ({ onDone, onLeave }) => {
     // A doctor asked the patient back: doctor and date are known, only the time is open.
     async function comeBack({ visit, follow_up_date: date }) {
         const reason = `Follow-up: ${visit.symptom_description || 'last visit'}`.slice(0, 255);
-        const found = await loadDepartment(visit.department);
+        const found = await App.loadDoctors(visit.department);
         const doctor = found?.find((d) => d.id === visit.doctor_id);
         if (!doctor) { return false; }
         reset({ reason, dept: visit.department, doctor });

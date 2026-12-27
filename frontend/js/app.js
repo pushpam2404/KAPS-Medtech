@@ -21,6 +21,11 @@ const App = {
     },
 
     // Escape text before it goes into an innerHTML template.
+    DEPARTMENTS: [
+        'General Medicine', 'Cardiology', 'Pulmonology', 'Gastroenterology', 'Neurology', 'Orthopedics',
+        'Dermatology', 'Psychiatry', 'ENT', 'Ophthalmology', 'Endocrinology', 'Nephrology', 'Dentistry',
+    ],
+
     // A department's pictogram on its own colour.
     sign: (dept) => `<svg class="sign-tile" data-dept="${dept}" aria-hidden="true"><use href="${App.signHref(dept)}"/></svg>`,
     signHref: (dept) => `img/departments.svg#${dept.toLowerCase().replace(' ', '-')}`,
@@ -77,6 +82,30 @@ const App = {
     },
 
     calm: () => matchMedia('(prefers-reduced-motion: reduce)').matches,
+
+    // A free time picked on the front page: { dept, doctorId, doctor, date, time }. It waits for the sign-in too.
+    picked: {
+        get: () => JSON.parse(sessionStorage.getItem('picked')),
+        set: (slot) => { if (slot) { sessionStorage.setItem('picked', JSON.stringify(slot)); } else { sessionStorage.removeItem('picked'); } },
+    },
+
+    dropPast(days) {
+        const today = App.todayISO();
+        const now = new Date().toTimeString().slice(0, 5);
+        return days.map((d) => (d.date === today ? { ...d, free: d.free.filter((t) => t > now) } : d));
+    },
+
+    // A department's doctors, each with `days`: two weeks of { date, free }. Null when the call failed.
+    async loadDoctors(dept) {
+        const q = encodeURIComponent(dept);
+        const [people, openings] = await Promise.all([
+            App.load(`/appointments/doctors?department=${q}`),
+            App.load(`/appointments/openings?department=${q}&from=${App.todayISO()}`),
+        ]);
+        if (!people || !openings) { return null; }
+        const days = new Map(openings.map((o) => [o.doctor_id, App.dropPast(o.days)]));
+        return people.map((d) => ({ ...d, days: days.get(d.id) || [] }));
+    },
 
     // Change the page while the words move from `from` to wherever `to()` finds them afterwards.
     carry(from, change, to) {
@@ -204,6 +233,7 @@ const App = {
 
     logout() {
         App.words.set('');
+        App.picked.set(null);
         ['token', 'role', 'user'].forEach((k) => localStorage.removeItem(k));
         window.location.href = 'index.html';
     },

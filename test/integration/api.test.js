@@ -124,8 +124,8 @@ test('doctor self-registration needs the invite code', async () => {
 });
 
 test('protected routes require a valid token', async () => {
-    assert.equal((await api('GET', '/appointments/doctors')).status, 401);
-    assert.equal((await api('GET', '/appointments/doctors', { token: 'garbage' })).status, 401);
+    assert.equal((await api('GET', '/appointments/my-appointments')).status, 401);
+    assert.equal((await api('GET', '/appointments/my-appointments', { token: 'garbage' })).status, 401);
     assert.equal((await api('GET', '/doctor/queue', { token: state.student.token })).status, 403);
 });
 
@@ -208,7 +208,8 @@ test('openings give two weeks per doctor and agree with the slots route', async 
     assert.equal((await get(`doctor_id=999999&from=${futureDate}`)).status, 404);
     assert.equal((await get(`department=Nope&from=${futureDate}`)).status, 400);
     assert.equal((await get('department=Neurology&from=2030-02-30')).status, 400);
-    assert.equal((await api('GET', `/appointments/openings?department=Neurology&from=${futureDate}`)).status, 401);
+    const visitor = await api('GET', `/appointments/openings?department=Neurology&from=${futureDate}`);
+    assert.deepEqual(visitor.data, dept.data, 'visitors see the same free times without signing in');
 });
 
 test('patient lists, reschedules and is stopped from touching others', async () => {

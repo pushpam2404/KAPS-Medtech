@@ -28,9 +28,9 @@ Returns 201 on success, 400 for bad input, 403 for a doctor signup without a val
 | Route | What it does |
 | --- | --- |
 | `GET /api/appointments/symptoms?q=` | Symptom dictionary. With `q`, up to 10 rows ranked by how well they match the text. No login needed. |
-| `GET /api/appointments/doctors?department=` | Doctors, optionally for one department, with `working_days` (ISO, 1 = Monday), `start_time` and `end_time`. |
+| `GET /api/appointments/doctors?department=` | Public. Doctors, optionally for one department, with `working_days` (ISO, 1 = Monday), `start_time` and `end_time`. |
 | `GET /api/appointments/slots?doctor_id=&date=` | Free slots for that doctor and day. Empty on a non-working weekday or a day off; 404 for an unknown doctor. |
-| `GET /api/appointments/openings?department=&from=` | Free slots for 14 days from `from`, per doctor: `[{ doctor_id, days: [{ date, free }] }]`. Use `doctor_id=` instead of `department=` for one doctor. |
+| `GET /api/appointments/openings?department=&from=` | Public. Free slots for 14 days from `from`, per doctor: `[{ doctor_id, days: [{ date, free }] }]`. Use `doctor_id=` instead of `department=` for one doctor. |
 | `POST /api/appointments/book` | Body `{ doctor_id, date, time, symptom }`. 201, or 409 if the slot is taken, 400 for a past date, a time outside the doctor's hours or working days (or a day off), or an unknown doctor. |
 | `GET /api/appointments/my-appointments` | Booked appointments. `?filter=date&start=&end=` or `?filter=reason&q=` returns every status. |
 | `PUT /api/appointments/:id/reschedule` | Body `{ date, time }`. Own, still-booked appointments only; same rules as booking. |

@@ -20,8 +20,8 @@ router.get('/symptoms', async (req, res) => {
     res.json(q ? matchSymptoms(q, rows).slice(0, 10) : rows);
 });
 
-// GET /api/appointments/doctors?department=
-router.get('/doctors', authenticateToken, async (req, res) => {
+// GET /api/appointments/doctors?department=  (public: the front page lists who works here)
+router.get('/doctors', async (req, res) => {
     const { department } = req.query;
     if (department !== undefined && !DEPARTMENTS.includes(department)) {
         return res.status(400).json({ error: 'Unknown department' });
@@ -50,7 +50,8 @@ router.get('/slots', authenticateToken, async (req, res) => {
 
 // GET /api/appointments/openings?department= | doctor_id= &from=
 // Two weeks of free slots per doctor, so a page can show the next free time without asking day by day.
-router.get('/openings', authenticateToken, async (req, res) => {
+// Public, and only ever free times: a taken one is left out without saying whose it is.
+router.get('/openings', async (req, res) => {
     const { department } = req.query;
     const doctorId = toId(req.query.doctor_id);
     const from = toDate(req.query.from);
