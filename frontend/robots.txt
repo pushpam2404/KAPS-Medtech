@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kaps-medtech.vercel.app/sitemap.xml
